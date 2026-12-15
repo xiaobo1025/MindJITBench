@@ -1,0 +1,16 @@
+workload,first_total,last_total,config
+torchbench/resnet50,1,210,eager
+torchbench/resnet50,211,1827,ast_O0
+torchbench/resnet50,1828,,ast_O1
+torchbench/resnet152,1,181,eager
+torchbench/resnet152,182,,trace_O1
+torchbench/phlippe_densenet,1,248,eager
+torchbench/phlippe_densenet,249,,ast_O0
+torchbench/mobilenet_v2,1,231,eager
+torchbench/mobilenet_v2,232,343,ast_O1
+torchbench/mobilenet_v2,344,,ast_O0
+torchbench/speech_transformer,1,294,eager
+torchbench/speech_transformer,295,502,ast_O1
+torchbench/speech_transformer,503,,ast_O0
+torchbench/torch_multimodal_clip,1,350,eager
+torchbench/torch_multimodal_clip,351,,ast_O0
