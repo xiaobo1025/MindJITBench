@@ -1,4 +1,4 @@
-"""Recompute the paper's 18 paired cases and paper figures from saved step timings."""
+"""Recompute the paper's 30 paired cases and paper figures from saved step timings."""
 import csv
 import math
 import sys
@@ -12,6 +12,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
+matplotlib.rcParams["svg.hashsalt"] = "MindJITBench"
+matplotlib.rcParams["savefig.dpi"] = 120
+
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parents[1] / "experiments"
 sys.path.insert(0, str(EXP))
@@ -20,15 +23,17 @@ from analyze import collect
 BATCH = EXP / "data/20261208_114721_746682"
 CASES = {
     "Operators": [(f"ops/{name}/1024", name) for name in
-                  ("relu", "reduce_sum", "matmul", "conv2d", "gather", "transpose")],
+                  ("relu", "reduce_sum", "matmul", "batch_matmul", "conv2d", "gather", "transpose", "layer_norm", "softmax", "topk")],
     "Subgraphs": [(f"subgraph/{name}", label) for name, label in (
-        ("resnet_block", "ResNet block"), ("geglu", "GEGLU"), ("gqa", "GQA"),
+        ("resnet_block", "ResNet block"), ("geglu", "GEGLU"), ("gqa", "GQA"), ("mqa", "MQA"),
+        ("falcon_block", "Falcon"), ("cbam_block", "CBAM"), ("darts_cell", "DARTS"),
         ("embedding_mixer", "Embedding mixer"), ("fanout_branch_fusion", "Fan-out"),
         ("moe_routed", "MoE branches"))],
-    "Models": [("torchbench/resnet50", "ResNet-50"), ("torchbench/resnet152", "ResNet-152"),
-               ("torchbench/phlippe_densenet", "DenseNet"), ("torchbench/mobilenet_v2", "MobileNetV2"),
-               ("torchbench/speech_transformer", "Speech Transformer"),
-               ("torchbench/torch_multimodal_clip", "Multimodal CLIP")],
+    "Models": [("torchbench/resnet18", "ResNet-18"), ("torchbench/resnet50", "ResNet-50"), ("torchbench/resnet152", "ResNet-152"),
+               ("torchbench/resnext50_32x4d", "ResNeXt-50"), ("torchbench/timm_regnet", "RegNet"),
+               ("torchbench/timm_efficientnet", "EfficientNet"), ("torchbench/phlippe_densenet", "DenseNet"), ("torchbench/mobilenet_v2", "MobileNetV2"),
+               ("torchbench/speech_transformer", "Speech TF"),
+               ("torchbench/torch_multimodal_clip", "CLIP")],
 }
 CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level in ("O0", "O1")]
 
@@ -48,23 +53,23 @@ def coverage_bars(rows):
                       label=("PyNative", "AST", "Bytecode", "Trace")[j])
         ax.bar_label(bars, fontsize=8, padding=1)
     ax.set_xticks(range(3), CASES.keys())
-    ax.set_ylim(0, 7)
-    ax.set_yticks([0, 2, 4, 6])
-    ax.set_ylabel("Completed cases (of 6)")
+    ax.set_ylim(0, 11.5)
+    ax.set_yticks(range(0, 11, 2))
+    ax.set_ylabel("Completed cases (of 10)")
     ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     ax.spines[["right", "top"]].set_visible(False)
-    fig.savefig(HERE / "coverage.svg")
+    fig.savefig(HERE / "coverage.svg", metadata={"Date": None})
     plt.close(fig)
 
 
 def steady_bars(rows):
-    fig, axes = plt.subplots(3, 1, figsize=(9.4, 6.8), sharey=True)
+    fig, axes = plt.subplots(3, 1, figsize=(11.8, 7.3))
     fig.subplots_adjust(left=.10, right=.98, top=.91, bottom=.06, hspace=.58)
     palette = {"ast": "#236783", "bytecode": "#ac5c39", "trace": "#3c7966"}
     mode_names = {"ast": "AST", "bytecode": "Bytecode", "trace": "Trace"}
     handles = []
-    floor = 1 / 512
     for ax, (group, cases) in zip(axes, CASES.items()):
+        floor = 0 if group == "Models" else 1 / 512
         for j, cfg in enumerate(CONFIGS):
             mode, level = cfg.split("_")
             color = palette[mode]
@@ -79,69 +84,54 @@ def steady_bars(rows):
                     ax.plot(x, floor * 1.5, "x", color=color, markersize=4)
                 else:
                     ax.bar(x, row["steady_speedup"] - floor, bottom=floor, width=.102, **style)
-        ax.set_yscale("log", base=2)
-        ax.set_ylim(floor, 6)
-        ax.set_yticks([1/256, 1/64, 1/16, 1/4, 1, 4], ["1/256","1/64","1/16","1/4","1","4"])
+        if group == "Models":
+            ax.set_ylim(0, 3.2)
+            ax.set_yticks([0, 1, 2, 3])
+        else:
+            ax.set_yscale("log", base=2)
+            ax.set_ylim(floor, 1.6)
+            ax.set_yticks([1/256, 1/64, 1/16, 1/4, 1], ["1/256","1/64","1/16","1/4","1"])
         ax.set_xlim(-.52, len(cases) - .48)
         ax.set_xticks(range(len(cases)), [label for _, label in cases])
-        ax.set_title(group, loc="left", fontsize=10, weight="bold")
+        ax.set_title(group + (" (linear)" if group == "Models" else " (log₂)"), loc="left", fontsize=10, weight="bold")
         ax.set_axisbelow(True)
         ax.grid(axis="y", color="#dce3e5", linewidth=.6)
         ax.axhline(1, color="#34424b", linestyle="--", linewidth=.9)
         ax.tick_params(length=0, labelsize=8)
         ax.spines[:].set_visible(False)
     fig.legend(handles=handles, loc="upper center", ncol=6, frameon=False, fontsize=9)
-    fig.supylabel("Steady-state speedup over PyNative (×, log scale)", x=.008, fontsize=10)
-    fig.savefig(HERE / "steady.svg")
+    fig.supylabel("Steady-state speedup over PyNative (×)", x=.008, fontsize=10)
+    fig.savefig(HERE / "steady.svg", metadata={"Date": None})
     plt.close(fig)
 
 
-def phase_bars():
-    fig, axes = plt.subplots(1, 2, figsize=(8.3, 3.45), layout="constrained")
-    phases = ("First call", "Calls 2–20", "Calls 21–100")
-    colors = ("#24546d", "#d8aa64", "#75ada4")
-    for ax, (case, name) in zip(axes, (CASES["Models"][0], CASES["Models"][-1])):
-        for y, cfg in enumerate(["eager"] + CONFIGS):
-            with (BATCH / case / cfg / "step_raw.csv").open() as f:
-                steps = [float(row["duration_ms"])/1000 for row in csv.DictReader(f)]
-            widths = (steps[0], sum(steps[1:20]), sum(steps[20:]))
-            left = 0
-            for width, color in zip(widths, colors):
-                ax.barh(y, width, left=left, height=.63, color=color)
-                left += width
-            ax.annotate(f"{left:.1f}", (left,y), xytext=(3,0), textcoords="offset points", va="center", fontsize=8)
-        ax.set_title(name, loc="left", weight="bold")
-        ax.set_yticks(range(7), ["PyNative","AST-O0","AST-O1","Bytecode-O0","Bytecode-O1","Trace-O0","Trace-O1"])
-        ax.invert_yaxis()
-        ax.set_xlim(left=0, right=ax.get_xlim()[1]*1.12)
-        ax.set_xlabel("Measured cumulative time (s)")
-        ax.spines[:].set_visible(False)
-        ax.tick_params(length=0, labelsize=8)
-        ax.set_axisbelow(True)
-        ax.grid(axis="x", color="#e1e5e5", lw=.6)
-    axes[0].legend(handles=[Patch(facecolor=c,label=l) for l,c in zip(phases,colors)],
-                   bbox_to_anchor=(0,1.10),loc="lower left",ncol=3,frameon=False,fontsize=8)
-    fig.savefig(HERE / "phase-cost.svg")
-    plt.close(fig)
-
-
-def break_even_bars(rows):
-    fig, ax = plt.subplots(figsize=(9.5, 3.6), layout="constrained")
+def model_bars(rows, first=False):
+    fig, ax = plt.subplots(figsize=(11.6, 3.8), layout="constrained")
     cases = CASES["Models"]
     centers = np.arange(len(cases))
+    if first:
+        ax.bar(centers - .375, [rows[case, "eager"]["first_ms"]/1000 for case, _ in cases],
+               width=.11, color="#899397", label="PyNative")
     for j, cfg in enumerate(CONFIGS):
-        values = [rows[case, cfg]["estimated_extra_calls"] for case, _ in cases]
+        values = [rows[case, cfg]["first_ms"]/1000 if first else rows[case, cfg]["estimated_extra_calls"]
+                  for case, _ in cases]
         color = ("#236783", "#ac5c39", "#3c7966")[j // 2]
-        ax.bar(centers + (j - 2.5) * .13, values, width=.12, edgecolor=color,
+        ax.bar(centers + (j - (2 if first else 2.5)) * .125, values, width=.11, edgecolor=color,
                facecolor="white" if j % 2 == 0 else color, hatch="////" if j % 2 == 0 else None,
                label=cfg.replace("ast", "AST").replace("bytecode", "Bytecode").replace("trace", "Trace").replace("_", "-"))
-    ax.set_xticks(centers, [label for _, label in cases])
-    ax.set_ylabel("Estimated calls after the first")
+    ax.set_xticks(centers, [label for _, label in cases], fontsize=9)
+    if first:
+        ax.set_ylabel("First-call latency (s)")
+    else:
+        ax.set_yscale("log")
+        ax.set_ylim(100, 20000)
+        ax.set_yticks([100,300,1000,3000,10000], ["100","300","1k","3k","10k"])
+        ax.set_ylabel("Estimated calls after the first")
     ax.set_axisbelow(True)
     ax.grid(axis="y", color="#dce3e5", linewidth=.6)
     ax.spines[["right", "top"]].set_visible(False)
-    ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=6, fontsize=8, frameon=False)
-    fig.savefig(HERE / "break-even.svg")
+    ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=7, fontsize=8, frameon=False)
+    fig.savefig(HERE / ("first-call.svg" if first else "break-even.svg"), metadata={"Date": None})
     plt.close(fig)
 
 
@@ -192,10 +182,10 @@ def budget_figures(rows):
     labels = ["PyNative", "AST-O0", "AST-O1", "Bytecode-O0", "Bytecode-O1", "Trace-O0", "Trace-O1"]
     colors = ["#899397", "#236783", "#236783", "#ac5c39", "#ac5c39", "#3c7966", "#3c7966"]
     budgets = [250, 500, 1000, 3000]
-    curve, axes = plt.subplots(2, 3, figsize=(10, 5.1))
-    curve.subplots_adjust(left=.08, right=.97, bottom=.13, top=.82, wspace=.27, hspace=.47)
-    bars, ax = plt.subplots(figsize=(9.4, 3.1), layout="constrained")
-    regions, reg = plt.subplots(figsize=(9.4, 3.3), layout="constrained")
+    curve, axes = plt.subplots(5, 2, figsize=(10, 10.8))
+    curve.subplots_adjust(left=.09, right=.97, bottom=.06, top=.93, wspace=.18, hspace=.53)
+    bars, ax = plt.subplots(figsize=(11, 3.3), layout="constrained")
+    regions, reg = plt.subplots(figsize=(10, 5.6), layout="constrained")
     ranges, results = [], []
     for i, (case, name) in enumerate(cases):
         entries = {cfg: rows[case, cfg] for cfg in configs}
@@ -213,7 +203,7 @@ def budget_figures(rows):
             end = intervals[k+1][0] if k+1 < len(intervals) else None
             ranges.append(dict(workload=case, first_total=start, last_total=end-1 if end else "", config=cfg))
             j = configs.index(cfg)
-            reg.barh(i, (end or 2001)-start, left=start, height=.68, color=colors[j],
+            reg.barh(i, (end or 20001)-max(start, 100), left=max(start, 100), height=.68, color=colors[j],
                      edgecolor="white", hatch="////" if j % 2 else None)
             if start > 1:
                 reg.text(start, i-.36, str(start), ha="center", va="bottom", fontsize=8)
@@ -228,24 +218,29 @@ def budget_figures(rows):
     curve.legend(*axes.flat[0].get_legend_handles_labels(), loc="upper center", ncol=7, fontsize=8, frameon=False)
     curve.supylabel("Estimated total time (s)", fontsize=10)
     curve.supxlabel("Total forward calls", fontsize=10)
-    ax.set_xticks(range(6), [name for _,name in cases], fontsize=8)
+    ax.set_xticks(range(len(cases)), [name for _,name in cases], fontsize=8)
     ax.axhline(1, color="#343b40", linestyle="--", lw=1)
     ax.set_ylabel("Best JIT speedup over PyNative (×)")
     ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=4, frameon=False)
-    reg.set_yticks(range(6), [name for _,name in cases])
-    reg.set(xlim=(0,2000), ylim=(5.55,-.94), xlabel="Total forward calls")
+    reg.set_yticks(range(len(cases)), [name for _,name in cases])
+    reg.set_xscale("log")
+    reg.set_xticks([100,200,500,1000,2000,5000,10000,20000],
+                   ["100","200","500","1k","2k","5k","10k","20k"])
+    reg.minorticks_off()
+    reg.set(xlim=(100,20000), ylim=(len(cases)-.45,-.94), xlabel="Total forward calls")
     reg.legend(handles=[Patch(facecolor=colors[j], edgecolor="white", hatch="////" if j%2 else None,
                               label=labels[j]) for j in (0,1,2,6)],
                ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     for axis in [ax, reg, *axes.flat]:
         axis.spines[["right","top"]].set_visible(False)
     for fig, stem in [(curve,"total-time"), (bars,"budget-speedups"), (regions,"configuration-ranges")]:
-        fig.savefig(HERE / f"{stem}.svg")
+        fig.savefig(HERE / f"{stem}.svg", metadata={"Date": None})
         plt.close(fig)
 
 
 if __name__ == "__main__":
     rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
+    assert {len(cases) for cases in CASES.values()} == {10}
     common_models(rows)
     with (HERE / "metrics.csv").open("w", newline="") as stream:
         fields = ["workload","config","status","first_ms","steady_ms","total_ms","steady_speedup","cumulative_speedup","extra_first_ms","saving_per_call_ms","estimated_extra_calls","estimated_total_calls"]
@@ -268,6 +263,6 @@ if __name__ == "__main__":
 
     coverage_bars(rows)
     steady_bars(rows)
-    phase_bars()
-    break_even_bars(rows)
+    model_bars(rows, first=True)
+    model_bars(rows)
     budget_figures(rows)

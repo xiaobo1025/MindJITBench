@@ -1,4 +1,8 @@
 workload,total_calls,fastest_jit,predicted_speedup
+torchbench/resnet18,250,ast_O0,1.0079961734708096
+torchbench/resnet18,500,ast_O0,1.1142998165004683
+torchbench/resnet18,1000,ast_O0,1.2762737327178564
+torchbench/resnet18,3000,ast_O0,1.6096091080695334
 torchbench/resnet50,250,ast_O0,1.041377400349928
 torchbench/resnet50,500,ast_O0,1.2555621844806295
 torchbench/resnet50,1000,ast_O0,1.5338199767778087
@@ -7,6 +11,18 @@ torchbench/resnet152,250,trace_O1,1.1372055227947426
 torchbench/resnet152,500,trace_O1,1.5060477517792303
 torchbench/resnet152,1000,trace_O1,1.923302025265843
 torchbench/resnet152,3000,trace_O1,2.4726623999263992
+torchbench/resnext50_32x4d,250,ast_O0,1.0382822316302591
+torchbench/resnext50_32x4d,500,ast_O0,1.2477357144500454
+torchbench/resnext50_32x4d,1000,ast_O0,1.5230874948084636
+torchbench/resnext50_32x4d,3000,ast_O0,1.9671057232639761
+torchbench/timm_regnet,250,ast_O0,1.0269053627254072
+torchbench/timm_regnet,500,ast_O0,1.2067728278985657
+torchbench/timm_regnet,1000,ast_O0,1.4627836185819485
+torchbench/timm_regnet,3000,ast_O0,1.930419696907126
+torchbench/timm_efficientnet,250,ast_O1,0.9963794798941225
+torchbench/timm_efficientnet,500,ast_O1,1.1624588226968509
+torchbench/timm_efficientnet,1000,ast_O0,1.368388468294094
+torchbench/timm_efficientnet,3000,ast_O0,1.6764002694247295
 torchbench/phlippe_densenet,250,ast_O0,1.0009772704315463
 torchbench/phlippe_densenet,500,ast_O0,1.1823539384057826
 torchbench/phlippe_densenet,1000,ast_O0,1.41759107519596
