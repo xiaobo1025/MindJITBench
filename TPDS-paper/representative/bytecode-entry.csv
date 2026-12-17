@@ -1,0 +1,21 @@
+case,config,wrapped_batch,wrapped,direct_batch,direct,direct_rc,direct_phase,direct_ir_op,direct_max_abs,direct_distinct_pairs
+ops/relu/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_ReLU,0.0 / 0.0 / 0.0,3
+ops/relu/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_ReLU,0.0 / 0.0 / 0.0,3
+ops/reduce_sum/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_SumExt,0.0 / 0.0 / 0.0,3
+ops/reduce_sum/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_SumExt,0.0 / 0.0 / 0.0,3
+ops/matmul/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_MatMulExt,0.0 / 0.0 / 0.0,3
+ops/matmul/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_MatMulExt,0.0 / 0.0 / 0.0,3
+ops/batch_matmul/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_BatchMatMulExt,0.0 / 0.0 / 0.0,3
+ops/batch_matmul/1024,bytecode_O1,20261217_133851_738601,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_BatchMatMulExt,0.0 / 0.0 / 0.0,3
+ops/conv2d/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_Conv2DExt,0.0 / 0.0 / 0.0,3
+ops/conv2d/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_135425_855089_direct_ops,checked,0,complete,PrimFunc_Conv2DExt,0.0 / 0.0 / 0.0,3
+ops/gather/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_135336_969616_direct_ops,checked,0,complete,PrimFunc_GatherD,0.0 / 0.0 / 0.0,3
+ops/gather/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_GatherD,0.0 / 0.0 / 0.0,3
+ops/transpose/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_TransposeExtView,0.0 / 0.0 / 0.0,3
+ops/transpose/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_TransposeExtView,0.0 / 0.0 / 0.0,3
+ops/layer_norm/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_LayerNormExt,0.0 / 0.0 / 0.0,3
+ops/layer_norm/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_LayerNormExt,0.0 / 0.0 / 0.0,3
+ops/softmax/1024,bytecode_O0,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_Softmax,0.0 / 0.0 / 0.0,3
+ops/softmax/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_Softmax,0.0 / 0.0 / 0.0,3
+ops/topk/1024,bytecode_O0,20261217_133801_808417,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_TopkExt,0.0 / 0.0 / 0.0,3
+ops/topk/1024,bytecode_O1,20261217_113012_324038,function_unsupported,20261217_133939_011693_direct_ops,checked,0,complete,PrimFunc_TopkExt,0.0 / 0.0 / 0.0,3

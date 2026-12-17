@@ -28,6 +28,9 @@ PARTS = {"pre_ms": "Before first task", "device_union_ms": "Kernel union",
 def main():
     fig, axes = plt.subplots(1, 3, figsize=(10, 2.45))
     fig.subplots_adjust(left=.09, right=.98, bottom=.39, top=.82, wspace=.85)
+    manifest = json.loads((BATCH / "manifest.json").read_text())
+    start = manifest["profiler_warmup"]
+    expected_steps = list(range(start, start + manifest["steady_active_steps"]))
     records = []
     for ax, (case, label, jit) in zip(axes, CASES):
         for y, cfg in enumerate(("eager", jit)):
@@ -40,7 +43,7 @@ def main():
             clean_ms = mean(sorted(times[20:])[20:60])
             folder = root / "steady"
             steps = profile_steps(folder)
-            assert [s["step"] for s in steps] == [1, 2, 3, 4]
+            assert [s["step"] for s in steps] == expected_steps
             kernel_file, = folder.rglob("ASCEND_PROFILER_OUTPUT/kernel_details.csv")
             with kernel_file.open() as stream:
                 kernels = list(csv.DictReader(stream))

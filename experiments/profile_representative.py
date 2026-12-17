@@ -22,6 +22,8 @@ CASES = {
     "qwen3": ("model/LLMs/qwen3", ("eager", "ast_O0", "ast_O1")),
 }
 STAGES = ("timing", "steady", "cold", "ir")
+PROFILE_STEPS = dict(warmup_for_steady=20, profiler_warmup=2, steady_active_steps=10,
+                     cold_active_steps=1)
 MAIN_BATCH = "20261208_114721_746682"
 
 
@@ -32,20 +34,9 @@ def save(path, value):
 
 
 def check_output(forward, run, inputs, out):
-    """All four selected forward adapters return a single tensor."""
-    import numpy as np
-    expected = forward(*inputs).asnumpy()
-    actual = run(*inputs).asnumpy()
-    same = expected.shape == actual.shape and expected.dtype == actual.dtype
-    tol = 1e-2 if expected.dtype.itemsize <= 2 else 1e-4
-    report = dict(reference_shape=expected.shape, shape=actual.shape, dtype=str(actual.dtype),
-                  reference_dtype=str(expected.dtype), atol=tol, rtol=tol, passed=False)
-    if same:
-        ref, got = expected.astype(np.float64), actual.astype(np.float64)
-        diff = np.abs(ref - got)
-        finite = bool(np.isfinite(diff).all())
-        report.update(max_abs=float(diff.max()) if finite else None,
-                      passed=finite and bool(np.allclose(got, ref, atol=tol, rtol=tol)))
+    from paper_outputs import compare, snapshot
+    expected = snapshot(forward(*inputs))
+    report = compare(expected, snapshot(run(*inputs)))
     save(out / "numerics.json", report)
     if not report["passed"]:
         raise ValueError("Replay differs from paired PyNative reference; see numerics.json")
@@ -81,10 +72,11 @@ def worker(case, config, stage, device):
         ms.runtime.synchronize()
         return
     if stage == "steady":
-        for _ in range(20):
+        for _ in range(PROFILE_STEPS["warmup_for_steady"]):
             run(*inputs)
             ms.runtime.synchronize()
-    warmup, active = (1, 4) if stage == "steady" else (0, 1)
+    warmup = PROFILE_STEPS["profiler_warmup"] if stage == "steady" else 0
+    active = PROFILE_STEPS[f"{stage}_active_steps"]
     with ms.profiler.profile(
         activities=[ms.profiler.ProfilerActivity.CPU, ms.profiler.ProfilerActivity.NPU],
         schedule=ms.profiler.schedule(wait=0, warmup=warmup, active=active, repeat=1),
@@ -160,7 +152,7 @@ def main():
     save(batch / "manifest.json", dict(main_batch=MAIN_BATCH, jobs=jobs, device=args.device_id,
          python=sys.executable, platform=platform.platform(), mindspore=release, module=module,
          script_sha256=hashlib.sha256(SCRIPT.read_bytes()).hexdigest(), seed=0,
-         warmup_for_steady=20, profiler_warmup=1, steady_active_steps=4, cold_active_steps=1,
+         **PROFILE_STEPS,
          environment={k:v for k,v in env.items() if k.startswith("QWEN3_") or k in
                       ("ASCEND_RT_VISIBLE_DEVICES","MINDONE_PATH","ASCEND_HOME_PATH","PYTHONPATH")}))
     status = []

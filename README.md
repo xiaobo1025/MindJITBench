@@ -19,6 +19,9 @@ MindJITBench 在 Ascend NPU 上比较 MindSpore 的 PyNative 与六种 JIT 配�
 | 想了解的问题 | 图表与数据 |
 | --- | --- |
 | 哪些配置完成了测试？ | [执行覆盖](TPDS-paper/representative/coverage.svg) |
+| 哪些用例通过整图或重放验证？ | [整图与重放](TPDS-paper/representative/capture.svg) · [逐例核验](TPDS-paper/representative/capture-cases.csv) |
+| 直接编译算子函数后，延迟如何变化？ | [入口对照](TPDS-paper/representative/entry-performance.svg) · [逐例结果](TPDS-paper/representative/entry-pairs.csv) |
+| 首次开销和稳态差异出现在哪些阶段？ | [时间线核验](TPDS-paper/representative/Profile6-notes.md) · [模型分解图](TPDS-paper/representative/profile6-models.svg) · [代表步](TPDS-paper/representative/profile6-selected.csv) |
 | 首次执行耗时多少？ | [首次调用延迟](TPDS-paper/representative/first-call.svg) |
 | 首次成本何时能收回？ | [回本次数](TPDS-paper/representative/break-even.svg) · [累计时间预测](TPDS-paper/representative/total-time.svg) |
 | 给定调用次数，哪种配置预计最快？ | [预算加速比](TPDS-paper/representative/budget-speedups.svg) · [配置选择区间](TPDS-paper/representative/configuration-ranges.svg) |
@@ -31,8 +34,11 @@ MindJITBench 在 Ascend NPU 上比较 MindSpore 的 PyNative 与六种 JIT 配�
 python3 -m pip install numpy matplotlib
 python3 experiments/analyze.py experiments/data/20261208_114721_746682
 python3 TPDS-paper/representative/build_figures.py
+python3 TPDS-paper/representative/analyze_fullgraph.py --plot-only
+python3 TPDS-paper/representative/analyze_entries.py --plot-only
+python3 TPDS-paper/representative/plot_profile6.py
 ```
 
-第一条 Python 脚本命令从逐步计时重建完整配对表，第二条重建论文图 2–8 和代表案例统计。图 1 由 GitHub 直接渲染论文中的 Mermaid 代码。
+第一条 Python 脚本命令从逐步计时重建完整配对表，第二条重建论文图 2、4、6–10 和代表案例统计，最后三条从导出数据重建图 3、5 和 11。图 1 由 GitHub 直接渲染论文中的 Mermaid 代码。
 
-当前为中文工作稿，重点是性能测量与观察。机制分析留待后续验证。仓库保留主批次计时、失败记录和分析脚本，历史归档、模型权重、设备日志、原始 profiling 和 IR 文件留在本地。
+中文工作稿第 8 节结合 3 个子图和 3 个模型的 42 个首次调用与 420 个稳态步分析耗时差异。仓库保留主批次计时、失败记录和分析脚本，历史归档、模型权重、设备日志、原始 profiling 和 IR 文件留在本地。
