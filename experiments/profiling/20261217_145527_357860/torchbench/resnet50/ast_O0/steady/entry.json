@@ -1,0 +1,21 @@
+{
+  "case": "torchbench/resnet50",
+  "config": "ast_O0",
+  "stage": "steady",
+  "device": 0,
+  "batch_size": 4,
+  "forward": "ResNet.construct",
+  "inputs": [
+    {
+      "shape": [
+        4,
+        3,
+        224,
+        224
+      ],
+      "dtype": "Float32"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}

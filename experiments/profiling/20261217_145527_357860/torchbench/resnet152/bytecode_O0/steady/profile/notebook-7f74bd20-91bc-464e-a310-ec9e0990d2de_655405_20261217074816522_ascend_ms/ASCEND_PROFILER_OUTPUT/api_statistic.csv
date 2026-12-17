@@ -1,0 +1,24 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,runtime,CtxGetOverflowAddr,2389.38,8230,0.29,0.12,1.75,0.025
+host,runtime,DeviceSynchronize,472.66,21,22.508,7.41,95.24,304.908
+host,runtime,KernelLaunchWithHandle,47354.75,9790,4.837,2.16,29.7,3.909
+host,acl,MaxPool3DWithArgmaxV2_Tiling,619.7,20,30.985,0.42,67.85,936.416
+host,runtime,MemCopySync,2624.16,10,262.416,228.97,289.36,365.457
+host,runtime,StreamSyncTaskFinish,0,1,0,0,0,0
+host,runtime,StreamSynchronize,28.86,20,1.443,1,2.2,0.15
+host,acl,aclCreateDataBuffer,5836.24,9300,0.628,0.56,1.17,0.006
+host,acl,aclCreateTensorDesc,8028.41,9300,0.863,0.62,18.77,0.127
+host,acl,aclDestroyTensorDesc,8753.31,9300,0.941,0.66,16.73,0.096
+host,acl,aclnnAdd,9294.89,500,18.59,16.58,32.92,1.355
+host,acl,aclnnAddmm,173.61,10,17.361,16.21,19.43,1.216
+host,acl,aclnnConvolution,61032.68,1550,39.376,34.11,97.3,12.946
+host,acl,aclnnMaxPool2dWithMask,653.18,10,65.318,57.22,74.06,34.099
+host,acl,aclnnMaxPool2dWithMaskGetWorkspaceSize,1499.94,10,149.994,128.87,167.81,221.692
+host,acl,aclnnMean,276.72,10,27.672,24.07,34.29,10.986
+host,acl,aclnnRelu,26387.84,1510,17.475,13.28,40.35,4.205
+host,acl,aclopCompileAndExecute,75607.31,1550,48.779,42.08,502.18,142.707
+host,acl,aclrtMemcpyAsync,2822.65,10,282.265,247.38,311.62,400.647
+host,acl,aclrtSynchronizeDeviceWithTimeout,653.35,21,31.112,11.97,105.3,326.519
+host,acl,aclrtSynchronizeStreamWithTimeout,47.47,10,4.747,4.28,5.34,0.129
+host,node,launch,92757.11,9790,9.475,4.78,45.3,12.887
+host,acl,opCompile,14568.52,1550,9.399,8.07,28.74,1.203

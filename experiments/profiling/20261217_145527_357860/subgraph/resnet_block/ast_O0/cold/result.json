@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "returncode": 0,
+  "files": [
+    "profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_506603_20261217065718905_ascend_ms/ASCEND_PROFILER_OUTPUT/trace_view.json",
+    "profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_506603_20261217065718905_ascend_ms/ASCEND_PROFILER_OUTPUT/kernel_details.csv"
+  ],
+  "directory": "subgraph/resnet_block/ast_O0/cold",
+  "timeout_seconds": 1800
+}

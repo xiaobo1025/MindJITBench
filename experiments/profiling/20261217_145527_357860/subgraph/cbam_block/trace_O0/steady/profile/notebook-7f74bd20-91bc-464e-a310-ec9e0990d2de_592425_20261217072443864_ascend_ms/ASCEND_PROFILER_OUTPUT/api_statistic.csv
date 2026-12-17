@@ -1,0 +1,21 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,runtime,CtxGetOverflowAddr,101.36,300,0.338,0.12,2.15,0.059
+host,runtime,DeviceSynchronize,194.62,11,17.693,7.02,73.78,317.379
+host,runtime,KernelLaunch,221.18,40,5.53,2.61,22.08,16.932
+host,runtime,KernelLaunchWithHandle,2144.49,260,8.248,2.59,71.89,65.73
+host,runtime,MemCopySync,80941.43,170,476.126,19.63,21967.44,8069776.548
+host,runtime,StreamSyncTaskFinish,0,11,0,0,0,0
+host,runtime,StreamSynchronize,681.8,340,2.005,0.48,35.46,18.873
+host,acl,aclnnAdd,334.71,20,16.736,13.32,27.5,21.003
+host,acl,aclnnAmax,529.9,30,17.663,13.85,45.47,32.472
+host,acl,aclnnCat,159.95,10,15.995,13.15,25.96,11.764
+host,acl,aclnnConvolution,1557.7,20,77.885,46.12,143.95,586.198
+host,acl,aclnnMatmul,696.31,40,17.408,13.54,57.76,62.275
+host,acl,aclnnMean,668.32,30,22.277,14.75,87.29,174.585
+host,acl,aclnnMul,326.4,20,16.32,13.42,29.65,18.415
+host,acl,aclnnRelu,487.64,30,16.255,12.97,30.16,14.071
+host,acl,aclnnSigmoid,330.14,20,16.507,13.01,25.57,17.819
+host,acl,aclrtMemcpyAsync,83545.97,170,491.447,27.48,21986.79,8072881.267
+host,acl,aclrtSynchronizeDeviceWithTimeout,270.78,11,24.616,11.4,80.85,322.658
+host,acl,aclrtSynchronizeStreamWithTimeout,614.23,170,3.613,2.66,5.59,0.322
+host,node,launch,4040.07,300,13.467,5.18,82.32,84.411

@@ -1,0 +1,48 @@
+{
+  "case": "subgraph/mqa",
+  "config": "ast_O0",
+  "stage": "steady",
+  "device": 0,
+  "batch_size": "",
+  "forward": "workload",
+  "inputs": [
+    {
+      "shape": [
+        4,
+        128,
+        256
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        256,
+        64
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        256,
+        64
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        256,
+        256
+      ],
+      "dtype": "Float16"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}

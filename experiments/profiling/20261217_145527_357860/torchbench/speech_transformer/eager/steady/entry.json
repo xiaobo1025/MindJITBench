@@ -1,0 +1,27 @@
+{
+  "case": "torchbench/speech_transformer",
+  "config": "eager",
+  "stage": "steady",
+  "device": 0,
+  "batch_size": 1,
+  "forward": "SpeechTransformerNet.construct",
+  "inputs": [
+    {
+      "shape": [
+        1,
+        128,
+        80
+      ],
+      "dtype": "Float32"
+    },
+    {
+      "shape": [
+        1,
+        32
+      ],
+      "dtype": "Int32"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}

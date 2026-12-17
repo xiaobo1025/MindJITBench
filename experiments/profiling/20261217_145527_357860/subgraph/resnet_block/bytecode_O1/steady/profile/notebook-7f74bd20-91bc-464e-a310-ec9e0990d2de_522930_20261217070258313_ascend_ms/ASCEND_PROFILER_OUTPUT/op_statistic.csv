@@ -1,0 +1,6 @@
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,TransData,AI_VECTOR_CORE,90,437.887,2.42,4.865,12.84,44.857
+0,MemSet,AI_VECTOR_CORE,30,265.648,5.94,8.854,13.04,27.213
+0,Conv2D,AI_CORE,30,133.2,3.78,4.44,5.06,13.645
+0,AutomaticBufferFusionOp,AI_VECTOR_CORE,10,70.201,6.9,7.02,7.16,7.191
+0,Relu,AI_VECTOR_CORE,10,69.24,6.84,6.924,7,7.093

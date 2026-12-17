@@ -1,0 +1,23 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,runtime,ContextSetCurrent,20.36,20,1.018,0.73,1.65,0.061
+host,runtime,CtxGetOverflowAddr,40.44,160,0.253,0.12,1.88,0.054
+host,runtime,DeviceSynchronize,275.2,31,8.877,4.51,35.21,30.942
+host,model,InputCopy,168.02,10,16.802,15.82,20.13,1.379
+host,runtime,KernelLaunch,229.48,60,3.825,2.3,12.78,5.546
+host,runtime,KernelLaunchWithHandle,527.14,100,5.271,2.14,23.41,19.312
+host,runtime,MemcpyAsync,68.71,10,6.871,6.63,7.23,0.033
+host,runtime,MemcpyAsync_Huge,153.58,20,7.679,4.24,20.99,16.586
+host,runtime,ModelExecute,71.3,10,7.13,4.5,16.49,19.076
+host,model,ModelExecute,170.3,10,17.03,11.89,24.9,29.532
+host,model,ModelLoad,9889.56,1,9889.56,9889.56,9889.56,0
+host,model,OutputCopy,4.59,10,0.459,0.39,0.88,0.02
+host,runtime,StreamSyncTaskFinish,0,41,0,0,0,0
+host,runtime,StreamSynchronize,937.12,80,11.714,0.34,50.33,160.749
+host,acl,aclnnConvolution,1425.18,30,47.506,38.32,109.52,158.942
+host,acl,aclnnRelu,283.46,10,28.346,20.91,51.94,83.769
+host,acl,aclrtMemcpyAsync,270.13,20,13.506,8.89,25.84,19.687
+host,acl,aclrtSetCurrentContext,89.89,20,4.494,3.38,6.21,0.634
+host,acl,aclrtSynchronizeDeviceWithTimeout,444.13,31,14.327,7.56,43.32,48.738
+host,acl,aclrtSynchronizeStreamWithTimeout,1164.97,80,14.562,1.99,53.81,171.931
+host,node,launch,1548.61,161,9.619,4.79,164.85,180.723
+host,node,step_info,245.8,40,6.145,1.12,20.13,26.3

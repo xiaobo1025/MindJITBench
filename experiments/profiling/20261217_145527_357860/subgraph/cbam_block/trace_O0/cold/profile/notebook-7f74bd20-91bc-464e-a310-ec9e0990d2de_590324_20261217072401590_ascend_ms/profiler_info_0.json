@@ -1,0 +1,48 @@
+{
+    "profiler_parameters": {
+        "is_set_schedule": true,
+        "output_path": "/home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/trace_O0/cold/profile",
+        "profiler_level": "Level2",
+        "activities": [
+            "CPU",
+            "NPU"
+        ],
+        "aic_metrics": "PipeUtilization",
+        "with_stack": false,
+        "profile_memory": false,
+        "data_process": false,
+        "parallel_strategy": false,
+        "start_profile": true,
+        "l2_cache": false,
+        "hbm_ddr": false,
+        "pcie": false,
+        "sys_io": false,
+        "sys_interconnection": false,
+        "host_sys": [],
+        "sync_enable": true,
+        "data_simplification": true,
+        "record_shapes": false,
+        "export_type": [
+            "text"
+        ],
+        "mstx": false,
+        "mstx_domain_include": [],
+        "mstx_domain_exclude": [],
+        "schedule": {
+            "wait": 0,
+            "active": 1,
+            "warmup": 0,
+            "repeat": 1,
+            "skip_first": 0
+        }
+    },
+    "ms_profiler_info": {
+        "rank_id": "0",
+        "device_id": "0"
+    },
+    "cann_profiler_info": {},
+    "analysis_cost_time": {},
+    "ms_version": "2.8.0",
+    "cann_version": "8.3.RC1",
+    "jit_level": ""
+}

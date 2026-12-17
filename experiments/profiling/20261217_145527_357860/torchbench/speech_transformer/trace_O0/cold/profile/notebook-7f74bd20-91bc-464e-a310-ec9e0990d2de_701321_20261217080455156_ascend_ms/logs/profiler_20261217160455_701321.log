@@ -1,0 +1,100 @@
+[2026-12-17-16:04:55] [INFO] [log.py:108] Profiler logger initialized at: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/logs/profiler_20261217160455_701321.log
+[2026-12-17-16:04:55] [INFO] [npu_profiler.py:88] NpuProfiler init profiler backend params {
+    "profile_memory": false,
+    "aicore_metrics": "PipeUtilization",
+    "l2_cache": false,
+    "hbm_ddr": false,
+    "pcie": false,
+    "sys_io": false,
+    "sys_interconnection": false,
+    "host_sys": "",
+    "parallel_strategy": false,
+    "profiler_level": "Level2",
+    "with_stack": false,
+    "record_shapes": false,
+    "mstx": false,
+    "mstx_domain_include": [],
+    "mstx_domain_exclude": [],
+    "cpu_trace": true,
+    "npu_trace": true,
+    "framework_path": "/home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/FRAMEWORK",
+    "rank_id": 0,
+    "device_id": 0
+}
+[2026-12-17-16:04:55] [INFO] [cpu_profiler.py:51] CpuProfiler start.
+[2026-12-17-16:04:55] [INFO] [cpu_profiler.py:53] CpuProfiler framework_path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/FRAMEWORK
+[2026-12-17-16:04:55] [INFO] [npu_profiler.py:106] NpuProfiler start.
+[2026-12-17-16:04:55] [INFO] [npu_profiler.py:113] NpuProfiler start enable framework
+[2026-12-17-16:05:08] [INFO] [cpu_profiler.py:64] CpuProfiler stop.
+[2026-12-17-16:05:08] [INFO] [npu_profiler.py:126] NpuProfiler stop.
+[2026-12-17-16:05:08] [INFO] [npu_profiler.py:136] NpuProfiler stop disable framework
+[2026-12-17-16:05:08] [INFO] [cpu_profiler.py:76] CpuProfiler finalize.
+[2026-12-17-16:05:08] [INFO] [npu_profiler.py:170] NpuProfiler finalize.
+[2026-12-17-16:05:10] [INFO] [npu_profiler.py:162] NpuProfiler analyse.
+[2026-12-17-16:05:10] [INFO] [task_manager.py:89] TaskManager run flow [cann_flow] [pid: 702871] start
+[2026-12-17-16:05:15] [INFO] [ascend_cann_parser.py:73] AscendMsprofExporter export done.
+[2026-12-17-16:05:15] [INFO] [ascend_cann_parser.py:75] AscendMsprofParser parse op summary done.
+[2026-12-17-16:05:16] [INFO] [ascend_cann_parser.py:77] AscendMsprofParser parse msprof timeline done.
+[2026-12-17-16:05:16] [INFO] [base_parser.py:116] Parser [AscendMsprofParser] post hook [AscendMemoryViewer.save] start
+[2026-12-17-16:05:16] [INFO] [ascend_memory_viewer.py:181] AscendMemoryViewer start
+[2026-12-17-16:05:16] [INFO] [base_parser.py:116] Parser [AscendMsprofParser] post hook [AscendOpMemoryViewer.save] start
+[2026-12-17-16:05:16] [INFO] [ascend_op_memory_viewer.py:216] AscendOpMemoryViewer start
+[2026-12-17-16:05:16] [INFO] [base_parser.py:129] Parser [AscendMsprofParser] post hook [AscendMemoryViewer.save] completed
+[2026-12-17-16:05:16] [INFO] [base_parser.py:129] Parser [AscendMsprofParser] post hook [AscendOpMemoryViewer.save] completed
+[2026-12-17-16:05:16] [INFO] [ms_framework_parser.py:98] FrameworkParser parse op range done, op_range_list length: 25305
+[2026-12-17-16:05:16] [INFO] [ms_framework_parser.py:69] FrameworkParser parse op range done.
+[2026-12-17-16:05:16] [INFO] [ms_framework_parser.py:71] FrameworkParser parse cpu op done.
+[2026-12-17-16:05:16] [INFO] [base_parser.py:116] Parser [FrameworkParser] post hook [MsDatasetViewer.save] start
+[2026-12-17-16:05:16] [INFO] [ms_dataset_viewer.py:50] MsDatasetViewer start
+[2026-12-17-16:05:16] [INFO] [ms_dataset_viewer.py:57] MsDatasetViewer end
+[2026-12-17-16:05:16] [INFO] [base_parser.py:129] Parser [FrameworkParser] post hook [MsDatasetViewer.save] completed
+[2026-12-17-16:05:18] [INFO] [framework_cann_relation_parser.py:39] FrameworkCannRelationParser assemble done
+[2026-12-17-16:05:18] [INFO] [framework_cann_relation_parser.py:41] FrameworkCannRelationParser get trace view container done
+[2026-12-17-16:05:18] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendTimelineViewer.save] start
+[2026-12-17-16:05:18] [INFO] [ascend_timeline_viewer.py:42] AscendTimelineViewer start
+[2026-12-17-16:05:18] [INFO] [ascend_timeline_viewer.py:56] Trace view saved start
+[2026-12-17-16:05:18] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendKernelDetailsViewer.save] start
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:79] AscendKernelDetailsViewer start
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:154] Update kernel name start
+[2026-12-17-16:05:18] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendStepTraceTimeViewer.save] start
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:225] Update kernel name done
+[2026-12-17-16:05:18] [INFO] [ascend_step_trace_time_viewer.py:114] AscendStepTraceTimeViewer start
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:110] Kernel details saved start
+[2026-12-17-16:05:18] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendIntegrateViewer.save] start
+[2026-12-17-16:05:18] [INFO] [ascend_step_trace_time_viewer.py:130] Write step trace time data start
+[2026-12-17-16:05:18] [INFO] [ascend_step_trace_time_viewer.py:138] Write step trace time data done, 1 rows saved, save path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/ASCEND_PROFILER_OUTPUT/step_trace_time.csv
+[2026-12-17-16:05:18] [INFO] [ascend_step_trace_time_viewer.py:124] AscendStepTraceTimeViewer end
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:120] Kernel details saved done
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:87] Kernel details saved done
+[2026-12-17-16:05:18] [INFO] [ascend_kernel_details_viewer.py:90] AscendKernelDetailsViewer end
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:46] AscendIntegrateViewer start
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:61] Copy csv files start
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:68] Copy csv file /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/PROF_000001_20261217160455162_JHDONLFPKEABBDMB/mindstudio_profiler_output/api_statistic_20261217160513.csv to /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/ASCEND_PROFILER_OUTPUT/api_statistic.csv
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:68] Copy csv file /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/PROF_000001_20261217160455162_JHDONLFPKEABBDMB/mindstudio_profiler_output/op_statistic_20261217160513.csv to /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/ASCEND_PROFILER_OUTPUT/op_statistic.csv
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:69] Copy csv files done
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:88] Copy msprof csv files done
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:81] Copy aicpu csv files done
+[2026-12-17-16:05:18] [INFO] [ascend_integrate_viewer.py:52] AscendIntegrateViewer end
+[2026-12-17-16:05:18] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendCommunicationViewer.save] start
+[2026-12-17-16:05:18] [INFO] [ascend_communication_viewer.py:88] AscendCommunicationViewer start
+[2026-12-17-16:05:18] [INFO] [ascend_communication_viewer.py:135] Save ascend communication data start
+[2026-12-17-16:05:18] [INFO] [ascend_communication_viewer.py:96] AscendCommunicationViewer end
+[2026-12-17-16:05:18] [INFO] [ascend_timeline_viewer.py:58] Trace view saved done, save path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/torchbench/speech_transformer/trace_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_701321_20261217080455156_ascend_ms/ASCEND_PROFILER_OUTPUT/trace_view.json
+[2026-12-17-16:05:18] [INFO] [ascend_timeline_viewer.py:49] Trace viewer save trace_view.json done
+[2026-12-17-16:05:18] [INFO] [ascend_timeline_viewer.py:52] AscendTimelineViewer end
+[2026-12-17-16:05:18] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendTimelineViewer.save] completed
+[2026-12-17-16:05:18] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendKernelDetailsViewer.save] completed
+[2026-12-17-16:05:18] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendStepTraceTimeViewer.save] completed
+[2026-12-17-16:05:18] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendIntegrateViewer.save] completed
+[2026-12-17-16:05:18] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendCommunicationViewer.save] completed
+[2026-12-17-16:05:19] [INFO] [task_manager.py:93] TaskManager flow [cann_flow] [pid: 702871] join
+[2026-12-17-16:05:19] [INFO] [npu_profiler.py:287] {
+    "cann_flow": {
+        "total_time_seconds": 8.36,
+        "parser_times_seconds": {
+            "AscendMsprofParser": 5.99,
+            "FrameworkParser": 0.46,
+            "FrameworkCannRelationParser": 1.63
+        }
+    }
+}

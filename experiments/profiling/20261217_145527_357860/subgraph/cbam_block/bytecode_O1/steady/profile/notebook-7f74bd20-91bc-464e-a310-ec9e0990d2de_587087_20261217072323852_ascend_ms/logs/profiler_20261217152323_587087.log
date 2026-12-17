@@ -1,0 +1,181 @@
+[2026-12-17-15:23:23] [INFO] [log.py:108] Profiler logger initialized at: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/logs/profiler_20261217152323_587087.log
+[2026-12-17-15:23:23] [INFO] [npu_profiler.py:88] NpuProfiler init profiler backend params {
+    "profile_memory": false,
+    "aicore_metrics": "PipeUtilization",
+    "l2_cache": false,
+    "hbm_ddr": false,
+    "pcie": false,
+    "sys_io": false,
+    "sys_interconnection": false,
+    "host_sys": "",
+    "parallel_strategy": false,
+    "profiler_level": "Level2",
+    "with_stack": false,
+    "record_shapes": false,
+    "mstx": false,
+    "mstx_domain_include": [],
+    "mstx_domain_exclude": [],
+    "cpu_trace": true,
+    "npu_trace": true,
+    "framework_path": "/home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/FRAMEWORK",
+    "rank_id": 0,
+    "device_id": 0
+}
+[2026-12-17-15:23:23] [INFO] [cpu_profiler.py:51] CpuProfiler start.
+[2026-12-17-15:23:23] [INFO] [cpu_profiler.py:53] CpuProfiler framework_path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/FRAMEWORK
+[2026-12-17-15:23:23] [INFO] [npu_profiler.py:106] NpuProfiler start.
+[2026-12-17-15:23:23] [INFO] [npu_profiler.py:113] NpuProfiler start enable framework
+[2026-12-17-15:23:24] [INFO] [cpu_profiler.py:64] CpuProfiler stop.
+[2026-12-17-15:23:24] [INFO] [npu_profiler.py:126] NpuProfiler stop.
+[2026-12-17-15:23:24] [INFO] [npu_profiler.py:136] NpuProfiler stop disable framework
+[2026-12-17-15:23:24] [INFO] [cpu_profiler.py:76] CpuProfiler finalize.
+[2026-12-17-15:23:24] [INFO] [npu_profiler.py:170] NpuProfiler finalize.
+[2026-12-17-15:23:25] [INFO] [npu_profiler.py:162] NpuProfiler analyse.
+[2026-12-17-15:23:26] [INFO] [task_manager.py:89] TaskManager run flow [cann_flow] [pid: 589317] start
+[2026-12-17-15:23:31] [INFO] [ascend_cann_parser.py:73] AscendMsprofExporter export done.
+[2026-12-17-15:23:31] [INFO] [ascend_cann_parser.py:75] AscendMsprofParser parse op summary done.
+[2026-12-17-15:23:31] [INFO] [ascend_cann_parser.py:77] AscendMsprofParser parse msprof timeline done.
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [AscendMsprofParser] post hook [AscendMemoryViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_memory_viewer.py:181] AscendMemoryViewer start
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [AscendMsprofParser] post hook [AscendOpMemoryViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_op_memory_viewer.py:216] AscendOpMemoryViewer start
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [AscendMsprofParser] post hook [AscendMemoryViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [AscendMsprofParser] post hook [AscendOpMemoryViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [ms_framework_parser.py:98] FrameworkParser parse op range done, op_range_list length: 4939
+[2026-12-17-15:23:32] [INFO] [ms_framework_parser.py:69] FrameworkParser parse op range done.
+[2026-12-17-15:23:32] [INFO] [ms_framework_parser.py:71] FrameworkParser parse cpu op done.
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkParser] post hook [MsDatasetViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ms_dataset_viewer.py:50] MsDatasetViewer start
+[2026-12-17-15:23:32] [INFO] [ms_dataset_viewer.py:57] MsDatasetViewer end
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkParser] post hook [MsDatasetViewer.save] completed
+[2026-12-17-15:23:32] [WARNING] [ascend_timeline_assembler.py:141] The number of launch op threads in MindSpore framework is inconsistent with the CANN layer.
+[2026-12-17-15:23:32] [INFO] [framework_cann_relation_parser.py:39] FrameworkCannRelationParser assemble done
+[2026-12-17-15:23:32] [INFO] [framework_cann_relation_parser.py:41] FrameworkCannRelationParser get trace view container done
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendTimelineViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_timeline_viewer.py:42] AscendTimelineViewer start
+[2026-12-17-15:23:32] [INFO] [ascend_timeline_viewer.py:56] Trace view saved start
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendKernelDetailsViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:79] AscendKernelDetailsViewer start
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:154] Update kernel name start
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203937846.622
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203939310.372
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203940762.821
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203942059.886
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203942067.627
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203942074.807
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203942083.087
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203943236.210
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203945848.382
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203947293.351
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203948722.360
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203949996.565
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203950004.145
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203950011.305
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203950020.026
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203951150.968
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203953687.559
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203955125.428
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203956538.336
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203957825.382
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203957833.042
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203957840.202
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203957848.642
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203958980.985
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203961571.416
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203963013.085
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203964495.975
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203965806.881
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203965814.541
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203965821.841
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203965830.342
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203966951.844
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203969558.976
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203970961.064
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203972353.372
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203973618.677
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203973626.217
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203973633.337
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203973641.638
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203974745.200
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203977211.569
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203978598.877
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203979987.264
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203981273.410
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203981280.970
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203981288.150
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203981296.510
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203982428.213
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203985008.785
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203986421.753
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203987778.780
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203989048.565
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203989056.266
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203989063.686
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203989072.106
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203990218.929
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203992736.519
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492203994145.267
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492203995521.795
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492203996814.400
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492203996821.981
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492203996829.641
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492203996837.961
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492203997929.763
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492204000451.853
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492204001827.301
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492204003177.208
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492204004434.233
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492204004441.813
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492204004448.953
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492204004457.353
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492204005548.495
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492204008044.025
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReLU-op0, ts 1797492204009439.333
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0Default/Sigmoid-op0, ts 1797492204010791.420
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Mul-op0, ts 1797492204012023.284
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/ReduceMax-op0, ts 1797492204012030.764
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Expand/_MeanExt/ReduceMean-op0, ts 1797492204012038.045
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Concat-op1, ts 1797492204012046.465
+[2026-12-17-15:23:32] [WARNING] [ascend_kernel_details_viewer.py:200] Can not find fwk launch op for dev kernel Default/Sigmoid-op0Default/Mul-op0Expand/_AddExt/Mul-op0Expand/_AddExt/Add-op0, ts 1797492204013158.087
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:225] Update kernel name done
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:110] Kernel details saved start
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendStepTraceTimeViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_step_trace_time_viewer.py:114] AscendStepTraceTimeViewer start
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:120] Kernel details saved done
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:87] Kernel details saved done
+[2026-12-17-15:23:32] [INFO] [ascend_kernel_details_viewer.py:90] AscendKernelDetailsViewer end
+[2026-12-17-15:23:32] [INFO] [ascend_step_trace_time_viewer.py:130] Write step trace time data start
+[2026-12-17-15:23:32] [INFO] [ascend_step_trace_time_viewer.py:138] Write step trace time data done, 10 rows saved, save path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/ASCEND_PROFILER_OUTPUT/step_trace_time.csv
+[2026-12-17-15:23:32] [INFO] [ascend_step_trace_time_viewer.py:124] AscendStepTraceTimeViewer end
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendIntegrateViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:46] AscendIntegrateViewer start
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:61] Copy csv files start
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:68] Copy csv file /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/PROF_000001_20261217152323870_CEJNIHGRNFLAJQFC/mindstudio_profiler_output/api_statistic_20261217152329.csv to /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/ASCEND_PROFILER_OUTPUT/api_statistic.csv
+[2026-12-17-15:23:32] [INFO] [ascend_timeline_viewer.py:58] Trace view saved done, save path: /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/ASCEND_PROFILER_OUTPUT/trace_view.json
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:68] Copy csv file /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/PROF_000001_20261217152323870_CEJNIHGRNFLAJQFC/mindstudio_profiler_output/op_statistic_20261217152329.csv to /home/ma-user/work/MindJITBench/experiments/profiling/20261217_145527_357860/subgraph/cbam_block/bytecode_O1/steady/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_587087_20261217072323852_ascend_ms/ASCEND_PROFILER_OUTPUT/op_statistic.csv
+[2026-12-17-15:23:32] [INFO] [ascend_timeline_viewer.py:49] Trace viewer save trace_view.json done
+[2026-12-17-15:23:32] [INFO] [ascend_timeline_viewer.py:52] AscendTimelineViewer end
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:69] Copy csv files done
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:88] Copy msprof csv files done
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:81] Copy aicpu csv files done
+[2026-12-17-15:23:32] [INFO] [ascend_integrate_viewer.py:52] AscendIntegrateViewer end
+[2026-12-17-15:23:32] [INFO] [base_parser.py:116] Parser [FrameworkCannRelationParser] post hook [AscendCommunicationViewer.save] start
+[2026-12-17-15:23:32] [INFO] [ascend_communication_viewer.py:88] AscendCommunicationViewer start
+[2026-12-17-15:23:32] [INFO] [ascend_communication_viewer.py:135] Save ascend communication data start
+[2026-12-17-15:23:32] [INFO] [ascend_communication_viewer.py:96] AscendCommunicationViewer end
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendTimelineViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendKernelDetailsViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendStepTraceTimeViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendIntegrateViewer.save] completed
+[2026-12-17-15:23:32] [INFO] [base_parser.py:129] Parser [FrameworkCannRelationParser] post hook [AscendCommunicationViewer.save] completed
+[2026-12-17-15:23:33] [INFO] [task_manager.py:93] TaskManager flow [cann_flow] [pid: 589317] join
+[2026-12-17-15:23:33] [INFO] [npu_profiler.py:287] {
+    "cann_flow": {
+        "total_time_seconds": 7.01,
+        "parser_times_seconds": {
+            "AscendMsprofParser": 5.96,
+            "FrameworkParser": 0.18,
+            "FrameworkCannRelationParser": 0.45
+        }
+    }
+}

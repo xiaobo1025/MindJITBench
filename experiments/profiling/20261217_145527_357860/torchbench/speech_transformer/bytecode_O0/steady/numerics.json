@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "leaves": [
+    {
+      "path": "out",
+      "shape": [
+        1,
+        32,
+        4096
+      ],
+      "dtype": "float32",
+      "actual_shape": [
+        1,
+        32,
+        4096
+      ],
+      "actual_dtype": "float32",
+      "passed": true,
+      "atol": 0.0001,
+      "rtol": 0.0001,
+      "finite": true,
+      "max_abs": 0.0
+    }
+  ]
+}

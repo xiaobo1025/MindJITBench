@@ -1,0 +1,102 @@
+# ===============================================================================================
+# The following shows the last analyze fail log message.
+# ===============================================================================================
+
+----------------------------------------------------
+- Caught exception:
+----------------------------------------------------
+The parameters number of the function is 3, but the number of provided arguments is 2.
+FunctionGraph ID : 3_matmul_ext_24
+NodeInfo: In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:7816~7820
+def matmul_ext(input, other):
+
+----------------------------------------------------
+- C++ Call Stack: (For framework developers)
+----------------------------------------------------
+mindspore/ccsrc/frontend/jit/ps/static_analysis/stack_frame.cc:98 DoJump
+
+----------------------------------------------------
+- The Traceback of Net Construct Code:
+----------------------------------------------------
+# 0 In file /home/ma-user/work/mindspore/build/package/mindspore/ops/function/math_func.py:8454, 11~49
+    return auto_generate.matmul_ext(input, other)
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ===============================================================================================
+# The following shows the IR when the function graphs evaluation fails to help locate the problem.
+# You can search the last ------------------------> to the node which is evaluated failure.
+# Refer to https://www.mindspore.cn/search?inputValue=analyze_fail.ir to get more instructions.
+# ===============================================================================================
+
+# IR entry: @1_1I.<compile[0]>_scaled_attention_23
+# Total subgraphs: 1
+
+# Total params: 3
+# Params:
+%para1__scaled_attention_45_19_input_0: <null>
+%para2__scaled_attention_45_19_input_1: <null>
+%para3__scaled_attention_45_19_input_2: <null>
+
+subgraph attr:
+subgraph instance: 1_1I.<compile[0]>_scaled_attention_23 : 0x595aee70
+# SideEffect: { memory load }
+# In file /home/ma-user/work/MindJITBench/experiments/subgraph/mqa/source_model.py:45/def _scaled_attention(q, k, v):/
+subgraph @1_1I.<compile[0]>_scaled_attention_23() {
+  %0(CNode_28) = PrimFunc_TransposeExtView(%para2_Parameter_26, I64(1), I64(2), UMonad[U]) primitive_attrs: {side_effect_mem: Bool(1)}
+      : (<Ref[Tensor[Float16]], (4, 128, 64)>, <Int64, NoShape>, <Int64, NoShape>, <UMonad, NoShape>) -> (<Ref[Tensor[Float16]], (4, 64, 128)>)
+      #scope: (Default)
+      # In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:1114/    return transpose_ext_view_op(input, dim0, dim1)/
+
+#------------------------> 0
+  %1(CNode_29) = call @3_matmul_ext_24(%para1_Parameter_25, %0)
+      : (<Tensor[Float16], (4, 128, 64)>, <Ref[Tensor[Float16]], (4, 64, 128)>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/work/mindspore/build/package/mindspore/ops/function/math_func.py:8454, 11~49/    return auto_generate.matmul_ext(input, other)/
+  %2(CNode_30) = UpdateState(UMonad[U], %0)
+      : (<UMonad, NoShape>, <Ref[Tensor[Float16]], (4, 64, 128)>) -> (<null>)
+      #scope: (Default)
+  %3(CNode_31) = Depend(%1, %2) primitive_attrs: {side_effect_propagate: I64(1)}
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+  Return(%3)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/work/MindJITBench/experiments/subgraph/mqa/source_model.py:45/def _scaled_attention(q, k, v):/
+}
+
+
+# ===============================================================================================
+# The total of function graphs in evaluation stack: 1
+# ===============================================================================================
+
+
+# ===============================================================================================
+# The rest function graphs are the following:
+# ===============================================================================================
+subgraph attr:
+undeterminate: 0
+subgraph instance: 3_matmul_ext_24 : 0x595b4d60
+# SideEffect: { load }
+# In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:7816~7820/def matmul_ext(input, other):/
+subgraph @3_matmul_ext_24(%para0_input, %para0_other, %para0_u) {
+  %0(CNode_32) = Load(%para0_other, %para0_u)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+  %1(CNode_33) = PrimFunc_MatMulExt(%para0_input, %0)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:7820, 11~38/    return matmul_ext_op(input, other)/
+  %2(CNode_34) = UpdateState(%para0_u, %0)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+  %3(CNode_35) = Depend(%1, %2) primitive_attrs: {side_effect_propagate: I64(1)}
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:7820, 11~38/    return matmul_ext_op(input, other)/
+  Return(%3)
+      : (<null>)
+      #scope: (Default)
+      # In file /home/ma-user/work/mindspore/build/package/mindspore/ops/auto_generate/gen_ops_def.py:7820, 4~38/    return matmul_ext_op(input, other)/
+}
+
+

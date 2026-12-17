@@ -1,0 +1,65 @@
+{
+  "case": "subgraph/cbam_block",
+  "config": "trace_O1",
+  "stage": "steady",
+  "device": 0,
+  "batch_size": "",
+  "forward": "workload",
+  "inputs": [
+    {
+      "shape": [
+        4,
+        32,
+        28,
+        28
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        32,
+        32,
+        3,
+        3
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        32
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        32,
+        8
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        8,
+        32
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "dtype": "Float16"
+    },
+    {
+      "shape": [
+        1
+      ],
+      "dtype": "Float16"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}
