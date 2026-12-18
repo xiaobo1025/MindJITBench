@@ -52,8 +52,8 @@ def union(intervals):
     return total
 
 
-def parse(case, cfg, stage):
-    folder = BATCH/case/cfg/stage
+def parse(case, cfg, stage, batch=BATCH):
+    folder = batch/case/cfg/stage
     trace, = folder.glob("profile/*/ASCEND_PROFILER_OUTPUT/trace_view.json")
     path = trace.parent
     spans = defaultdict(list)
@@ -83,7 +83,7 @@ def parse(case, cfg, stage):
     assert windows.keys() == times.keys()
     durations = sorted(d for t,d in windows.values())
     chosen = sorted(windows, key=lambda i:(windows[i][1], i))[(len(windows)-1)//2]
-    summary = dict(trace=trace.relative_to(BATCH), csv_tasks=len(kernels),
+    summary = dict(trace=trace.relative_to(batch), csv_tasks=len(kernels),
                    op_count=sum(int(r["Count"]) for r in ops),
                    top_op=max(ops,key=lambda r:float(r["Total Time(us)"]))["OP Type"],
                    api_stream_sync=sum(int(r["Count"]) for r in apis if r["API Name"]=="StreamSynchronize"),
@@ -92,6 +92,7 @@ def parse(case, cfg, stage):
     for i,(t,d) in sorted(windows.items()):
         end = t+d
         tasks = []
+        raw_tasks = []
         outside = 0
         types = Counter()
         sequence = []
@@ -101,6 +102,7 @@ def parse(case, cfg, stage):
                 continue
             a = ns(r["Start Time(us)"])
             b = a+ns(r["Duration(us)"])
+            raw_tasks.append((a,b))
             if b<=t or a>=end:
                 outside += 1
                 continue
@@ -125,19 +127,30 @@ def parse(case, cfg, stage):
             row[k+"_ms"] = union(clips)/1e6
             if k == "store":
                 row["store_before_first_ms"] = union((a,min(b,left)) for a,b in clips if a<left)/1e6
-        assert row["computing_ms"] == row["device_ms"]
+        assert ns(times[i]["Computing"]) in (busy, union(raw_tasks))
+        if batch == BATCH:
+            assert ns(times[i]["Computing"]) == busy
+        else:
+            row["clipped_ns"] = union(raw_tasks)-busy
+            for key in ("numpy","guard","opcompile","capture","compiler","run"):
+                for side,x,y in [("before",t,left),("after",right,end),("between",left,right)]:
+                    clips = [(max(x,a),min(y,b)) for a,b in spans[key] if a<y and b>x and y>x]
+                    row[f"{key}_{side}_ms"] = union(clips)/1e6
+            row["numpy_starts_ms"] = json.dumps(sorted((a-t)/1e6 for a,b in spans["numpy"] if t<=a<end))
+            row["numpy_after_run"] = sum(a>=b0 and a<end for a,b in spans["numpy"]
+                                         for a0,b0 in spans["run"] if t<=a0<end)
         yield row, dict(**row,min_ms=durations[0]/1e6,median_ms=median(durations)/1e6,
                         max_ms=durations[-1]/1e6,**summary)
 
 
-def main():
-    jobs = read(BATCH/"results.csv")
-    assert len(jobs)==84 and all(r["status"]=="ok" for r in jobs)
+def main(batch=BATCH, prefix="profile6", cases=6):
+    jobs = read(batch/"results.csv")
+    assert len(jobs)==cases*14 and all(r["status"]=="ok" for r in jobs)
     metrics = {(r["workload"],r["config"]):r for r in read(HERE/"metrics.csv")}
     steps, selected = [], []
     for job in jobs:
         key = job["case"],job["config"]
-        pairs = list(parse(*key,job["stage"]))
+        pairs = list(parse(*key,job["stage"],batch))
         assert sum(r["tasks"]+r["outside"] for r,s in pairs)==pairs[0][1]["csv_tasks"]
         assert abs(sum(r["opcompile_ms"] for r,s in pairs)-pairs[0][1]["api_opcompile_ms"]) < .001
         for r,s in pairs:
@@ -145,9 +158,9 @@ def main():
             if r["selected"]:
                 s["main_ms"] = metrics[key]["first_ms" if r["stage"]=="cold" else "steady_ms"]
                 selected.append(s)
-    assert len(steps)==462 and len(selected)==84
-    write("profile6-steps.csv",steps)
-    write("profile6-selected.csv",selected)
+    assert len(steps)==cases*77 and len(selected)==cases*14
+    write(prefix+"-steps.csv",steps)
+    write(prefix+"-selected.csv",selected)
 
 
 if __name__=="__main__":

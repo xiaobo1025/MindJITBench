@@ -1,4 +1,4 @@
-"""从论文已有的 910B1 日志及 IR 提取第 5 节的失败位置，不启动实验。"""
+"""从论文已有的 日志及 IR 提取第 5 节的失败位置，不启动实验。"""
 import csv
 import json
 import re
@@ -15,8 +15,8 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def inspect(case, cfg, study):
-    folder = (MAIN if study == "timing" else CAPTURE) / case / cfg
+def inspect(case, cfg, study, batch=CAPTURE):
+    folder = (MAIN if study == "timing" else batch) / case / cfg
     if study != "timing":
         folder /= "capture"
     log = (folder / "run.log").read_text(errors="replace")
@@ -82,11 +82,11 @@ def main():
         if r["fullgraph_ok"]=="0":
             assert r["config"].startswith("bytecode_") and r["case"].startswith("subgraph/")
             assert r["execute_ir"]=="0"
-            rec = inspect(r["case"],r["config"],"fullgraph")
+            rec = inspect(r["case"],r["config"],"fullgraph",CAPTURE.parent/r["batch"])
             site = rec["source"],rec["evidence"]
             assert sites.setdefault(r["case"],site)==site
             result.append(rec)
-    assert len(result)==28 and len(sites)==10
+    assert len(result)==34 and len(sites)==13
     with (HERE/"failure-evidence.csv").open("w",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(result[0]),lineterminator="\n")
         w.writeheader()

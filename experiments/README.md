@@ -45,11 +45,29 @@ GitHub 仅保留主批次的 `metadata.json`、`step_raw.csv`、`failures.csv` �
 
 [返回项目首页](../README.md)
 
-## 30 个论文负载的整图实验与性能剖析
+## 本轮增量实验
 
-[实验入口](paper30.py)直接读取[论文配对表](../TPDS-paper/representative/metrics.csv)中的 10 个算子、10 个子图和 10 个模型。每组独立启动进程，使用主实验的输入、种子 0、MindSpore 2.8.0、PyNative 模式、`dynamic=0` 和 `ms_backend`。每个批次独立保存命令所选的任务、源码校验值和设备信息。
+[paper39.py](paper39.py) 复用已有性能主批次。两条命令依次执行，各自创建独立批次，先前结果保留。命令末尾加 `--list` 只预览。先做整图，检查结果后再启动 profiling。
 
-### 第一步　整图捕获
+```bash
+cd /home/ma-user/work/MindJITBench/experiments
+PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
+"$PY" paper39.py fullgraph --device-id 0
+"$PY" paper39.py profile --device-id 0
+```
+
+| 任务 | 负载与配置 | 输出目录 |
+|---|---|---|
+| fullgraph | NonZero、Reshape、Split、NASNet、SENet、SwiGLU、BERT、DCGAN、AlexNet，各 6 种 JIT 配置，共 54 个进程 | `fullgraph/<批次>/` |
+| profile | BERT、DCGAN、AlexNet 各 7 种配置，分别采首次 1 步、稳态 10 步，共 42 个进程 | `profiling/<批次>/` |
+
+算子直接编译算子函数。整图实验不运行 PyNative 参考前向，Trace 单独记录缓存复用。profiling 不重复计时、不比对输出、不另跑 IR 导出。每个批次完成后查看 `results.csv`，整图另有 `coverage.csv`。若有任务失败，先保留日志用于分析。中断续跑按下方说明使用 `paper30.py` 和已保存的批次清单。
+
+## 39 个论文负载的通用运行器
+
+[实验入口](paper30.py)直接读取[论文配对表](../TPDS-paper/representative/metrics.csv)中的 13 个算子、13 个子图和 13 个模型。每组独立启动进程，使用主实验的输入、种子 0、MindSpore 2.8.0、PyNative 模式、`dynamic=0` 和 `ms_backend`。每个批次独立保存命令所选的任务、源码校验值和设备信息。
+
+### 全量整图捕获（本轮无需执行）
 
 在当前 Ascend 实验机上运行。默认卡号为 0，使用其他卡时传入 `--device-id`。
 
@@ -59,7 +77,7 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 "$PY" paper30.py fullgraph --device-id 0
 ```
 
-算子直接将 `create_op` 返回的函数传给 JIT。完整运行计划为 30 × 3 × 2，共 180 个隔离进程。先查看终端打印的 `fullgraph/<批次>/coverage.csv`，再用 `results.csv` 定位具体配置。每个配置下的 `capture/` 保存运行日志、Trace 缓存记录和 IR。主性能批次的执行结果和加速比以 `main_status`、`main_speedup` 关联，只用于交叉统计。
+算子直接将 `create_op` 返回的函数传给 JIT。完整运行计划为 39 × 3 × 2，共 234 个隔离进程。先查看终端打印的 `fullgraph/<批次>/coverage.csv`，再用 `results.csv` 定位具体配置。每个配置下的 `capture/` 保存运行日志、Trace 缓存记录和 IR。主性能批次的执行结果和加速比以 `main_status`、`main_speedup` 关联，只用于交叉统计。
 
 每个进程用同一个 JIT 实例依次执行原输入和两组换值输入。仅改变首个数据参数，浮点输入加入固定种子的扰动，嵌入索引沿末维循环移位，MoE 修改四个 token 桶。其余参数不变。
 
@@ -73,9 +91,9 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 
 [MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。重放检查只覆盖当前签名和所测路径。论文中报告路径级捕获前，仍须检查最终图输入至输出的依赖、主机端常量固化及图外执行。不同级别分别统计，整图成功率分母只包括进入 JIT 的任务。失败任务单独核对日志。
 
-当前论文按既有数据统计。AST 和 Bytecode 各计划 30 个用例，Trace 重放统计覆盖 20 个子图与模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
+论文合并了首轮数据和 910B2 批次 `20261218_130259_792728`。AST 和 Bytecode 各覆盖 39 个用例，Trace 重放覆盖 3 个算子、13 个子图和 13 个模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
 
-### 第二步　代表子图与模型的全配置性能剖析
+### 首轮 6 个负载的剖析（本轮无需重复）
 
 默认选择下表中的 3 个子图和 3 个模型，每个负载完整运行 PyNative、AST-O0/O1、Bytecode-O0/O1、Trace-O0/O1。沿用[主实验](../TPDS-paper/representative/metrics.csv)的输入、批量和 `fullgraph=False`，结果单独保存在 `profiling/<批次>/`。
 

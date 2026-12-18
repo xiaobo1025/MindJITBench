@@ -1,4 +1,4 @@
-"""Check fullgraph on 30 paper workloads or profile three subgraphs and three models."""
+"""Check fullgraph on 39 paper workloads or profile three subgraphs and three models."""
 import argparse
 import csv
 import hashlib
@@ -36,11 +36,11 @@ def matrix():
     with METRICS.open() as stream:
         rows = list(csv.DictReader(stream))
     cases = list(dict.fromkeys(r["workload"] for r in rows))
-    if (Counter(c.split("/")[0] for c in cases) != {"ops":10, "subgraph":10, "torchbench":10}
+    if (Counter(c.split("/")[0] for c in cases) != {"ops":13, "subgraph":13, "torchbench":13}
             or [(r["workload"], r["config"]) for r in rows] !=
             [(c, k) for c in cases for k in ["eager"] + CONFIGS]
             or any(".." in c or c.startswith("/") for c in cases)):
-        raise ValueError("Expected 30 × 7 paper entries in metrics.csv")
+        raise ValueError("Expected 39 × 7 paper entries in metrics.csv")
     return cases, {(r["workload"], r["config"]): r for r in rows}
 
 
@@ -302,7 +302,7 @@ def main():
     release, module = json.loads(version)
     if release != "2.8.0":
         parser.error(f"expected MindSpore 2.8.0, found {release} at {module}")
-    sources = [SCRIPT, METRICS, TIMING, TIMING.with_name("profile.py"), ROOT / "workloads.py",
+    sources = [SCRIPT, ROOT / "paper39.py", METRICS, TIMING, TIMING.with_name("profile.py"), ROOT / "workloads.py",
                ROOT / "profile_representative.py"]
     sources += [f for name in ("ops", "subgraph", "common", "model") for f in (ROOT/name).rglob("*.py")]
     hashes = {str(f.relative_to(ROOT.parent)): hashlib.sha256(f.read_bytes()).hexdigest() for f in sources}

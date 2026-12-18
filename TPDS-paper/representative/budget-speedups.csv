@@ -39,3 +39,15 @@ torchbench/torch_multimodal_clip,250,ast_O0,0.9686965244148295
 torchbench/torch_multimodal_clip,500,ast_O0,1.0435856501791825
 torchbench/torch_multimodal_clip,1000,ast_O0,1.169146201623065
 torchbench/torch_multimodal_clip,3000,ast_O0,1.4822483307990535
+torchbench/hf_Bert,250,ast_O1,1.085763693648708
+torchbench/hf_Bert,500,ast_O1,1.3003337222132803
+torchbench/hf_Bert,1000,ast_O1,1.5806993194276118
+torchbench/hf_Bert,3000,ast_O1,2.0287523854898573
+torchbench/dcgan,250,ast_O1,0.9763085123890654
+torchbench/dcgan,500,ast_O1,0.9937882895571531
+torchbench/dcgan,1000,ast_O1,1.0247820618643664
+torchbench/dcgan,3000,ast_O1,1.1127659010242386
+torchbench/alexnet,250,ast_O1,0.5068403653885423
+torchbench/alexnet,500,ast_O1,0.5375611758536926
+torchbench/alexnet,1000,ast_O1,0.5696822895885445
+torchbench/alexnet,3000,ast_O0,0.6140512110207818

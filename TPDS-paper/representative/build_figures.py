@@ -1,4 +1,4 @@
-"""Recompute the paper's 30 paired cases and paper figures from saved step timings."""
+"""Recompute the paper's 39 paired cases and paper figures from saved step timings."""
 import csv
 import math
 import sys
@@ -19,11 +19,13 @@ HERE = Path(__file__).resolve().parent
 EXP = HERE.parents[1] / "experiments"
 sys.path.insert(0, str(EXP))
 from analyze import collect
+from paper39 import ADDED
 
 BATCH = EXP / "data/20261208_114721_746682"
 CASES = {
-    "Operators": [(f"ops/{name}/1024", name) for name in
-                  ("relu", "reduce_sum", "matmul", "batch_matmul", "conv2d", "gather", "transpose", "layer_norm", "softmax", "topk")],
+    "Operators": [(f"ops/{name}/1024", label) for name, label in zip(
+                  ("relu", "reduce_sum", "matmul", "batch_matmul", "conv2d", "gather", "transpose", "layer_norm", "softmax", "topk"),
+                  ("ReLU","ReduceSum","MatMul","BatchMatMul","Conv2D","Gather","Transpose","LayerNorm","Softmax","TopK"), strict=True)],
     "Subgraphs": [(f"subgraph/{name}", label) for name, label in (
         ("resnet_block", "ResNet block"), ("geglu", "GEGLU"), ("gqa", "GQA"), ("mqa", "MQA"),
         ("falcon_block", "Falcon"), ("cbam_block", "CBAM"), ("darts_cell", "DARTS"),
@@ -35,6 +37,8 @@ CASES = {
                ("torchbench/speech_transformer", "Speech TF"),
                ("torchbench/torch_multimodal_clip", "CLIP")],
 }
+for group, additions in ADDED.items():
+    CASES[group].extend(additions)
 CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level in ("O0", "O1")]
 
 
@@ -53,17 +57,17 @@ def coverage_bars(rows):
                       label=("PyNative", "AST", "Bytecode", "Trace")[j])
         ax.bar_label(bars, fontsize=8, padding=1)
     ax.set_xticks(range(3), CASES.keys())
-    ax.set_ylim(0, 11.5)
-    ax.set_yticks(range(0, 11, 2))
-    ax.set_ylabel("Completed cases (of 10)")
+    ax.set_ylim(0, 14.6)
+    ax.set_yticks([0, 3, 6, 9, 13])
+    ax.set_ylabel("Completed cases (of 13)")
     ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     ax.spines[["right", "top"]].set_visible(False)
-    fig.savefig(HERE / "coverage.svg", metadata={"Date": None})
+    save_figure(fig, "coverage.svg")
     plt.close(fig)
 
 
 def steady_bars(rows):
-    fig, axes = plt.subplots(3, 1, figsize=(11.8, 7.3))
+    fig, axes = plt.subplots(3, 1, figsize=(13.8, 7.6))
     fig.subplots_adjust(left=.10, right=.98, top=.91, bottom=.06, hspace=.58)
     palette = {"ast": "#236783", "bytecode": "#ac5c39", "trace": "#3c7966"}
     mode_names = {"ast": "AST", "bytecode": "Bytecode", "trace": "Trace"}
@@ -101,22 +105,26 @@ def steady_bars(rows):
         ax.spines[:].set_visible(False)
     fig.legend(handles=handles, loc="upper center", ncol=6, frameon=False, fontsize=9)
     fig.supylabel("Steady-state speedup over PyNative (×)", x=.008, fontsize=10)
-    fig.savefig(HERE / "steady.svg", metadata={"Date": None})
+    save_figure(fig, "steady.svg")
     plt.close(fig)
 
 
 def model_bars(rows, first=False):
-    fig, ax = plt.subplots(figsize=(11.6, 3.8), layout="constrained")
+    fig, ax = plt.subplots(figsize=(13.6, 3.8), layout="constrained")
     cases = CASES["Models"]
     centers = np.arange(len(cases))
     if first:
         ax.bar(centers - .375, [rows[case, "eager"]["first_ms"]/1000 for case, _ in cases],
                width=.11, color="#899397", label="PyNative")
     for j, cfg in enumerate(CONFIGS):
-        values = [rows[case, cfg]["first_ms"]/1000 if first else rows[case, cfg]["estimated_extra_calls"]
+        values = [rows[case, cfg]["first_ms"]/1000 if first else rows[case, cfg].get("estimated_extra_calls", np.nan)
                   for case, _ in cases]
         color = ("#236783", "#ac5c39", "#3c7966")[j // 2]
-        ax.bar(centers + (j - (2 if first else 2.5)) * .125, values, width=.11, edgecolor=color,
+        x = centers + (j - (2 if first else 2.5)) * .125
+        if not first:
+            ax.scatter(x[np.isnan(values)], [.035]*sum(np.isnan(values)), marker="x",
+                       transform=ax.get_xaxis_transform(), color=color, s=22, linewidths=1.3, zorder=3)
+        ax.bar(x, values, width=.11, edgecolor=color,
                facecolor="white" if j % 2 == 0 else color, hatch="////" if j % 2 == 0 else None,
                label=cfg.replace("ast", "AST").replace("bytecode", "Bytecode").replace("trace", "Trace").replace("_", "-"))
     ax.set_xticks(centers, [label for _, label in cases], fontsize=9)
@@ -131,13 +139,13 @@ def model_bars(rows, first=False):
     ax.grid(axis="y", color="#dce3e5", linewidth=.6)
     ax.spines[["right", "top"]].set_visible(False)
     ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=7, fontsize=8, frameon=False)
-    fig.savefig(HERE / ("first-call.svg" if first else "break-even.svg"), metadata={"Date": None})
+    save_figure(fig, ("first-call.svg" if first else "break-even.svg"))
     plt.close(fig)
 
 
 def write_records(name, records):
     with (HERE / name).open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(records[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(records[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
 
@@ -146,13 +154,27 @@ def common_models(rows):
     models = [w for w, c in rows if c == "eager" and not w.startswith(("ops/", "subgraph/"))]
     common = [w for w in models if all(rows[w, c]["status"] == "ok" for c in ["eager"] + CONFIGS)]
     winners = [w for w in common if all(rows[w, c]["steady_speedup"] > 1 for c in CONFIGS)]
-    assert all(w in winners for w, _ in CASES["Models"])
+    assert all(w in common for w, _ in CASES["Models"])
     records = []
     for cfg in CONFIGS:
         values = [rows[w, cfg]["steady_speedup"] for w in common]
         records.append(dict(config=cfg, models=len(models), common=len(common), all_faster=len(winners),
                             faster=sum(v > 1 for v in values), geomean=geometric_mean(values)))
     write_records("common-models.csv", records)
+    selected = {w for w, _ in CASES["Models"]}
+    write_records("model-coverage.csv", [
+        dict(workload=w, selected=int(w in selected),
+             faster_configs=sum(rows[w,c]["steady_speedup"]>1 for c in CONFIGS),
+             **{c:rows[w,c]["steady_speedup"] for c in CONFIGS}) for w in common])
+    summary = []
+    for group,cases in CASES.items():
+        paired = [w for w,_ in cases if all(rows[w,c]["status"]=="ok" for c in CONFIGS)]
+        for cfg in CONFIGS:
+            valid = [rows[w,cfg] for w,_ in cases if rows[w,cfg]["status"]=="ok"]
+            summary.append(dict(group=group,config=cfg,planned=len(cases),completed=len(valid),
+                                faster=sum(r["steady_speedup"]>1 for r in valid), common=len(paired),
+                                geomean=geometric_mean(rows[w,cfg]["steady_speedup"] for w in paired)))
+    write_records("level-summary.csv",summary)
 
 
 def total(row, calls):
@@ -182,10 +204,11 @@ def budget_figures(rows):
     labels = ["PyNative", "AST-O0", "AST-O1", "Bytecode-O0", "Bytecode-O1", "Trace-O0", "Trace-O1"]
     colors = ["#899397", "#236783", "#236783", "#ac5c39", "#ac5c39", "#3c7966", "#3c7966"]
     budgets = [250, 500, 1000, 3000]
-    curve, axes = plt.subplots(5, 2, figsize=(10, 10.8))
-    curve.subplots_adjust(left=.09, right=.97, bottom=.06, top=.93, wspace=.18, hspace=.53)
-    bars, ax = plt.subplots(figsize=(11, 3.3), layout="constrained")
-    regions, reg = plt.subplots(figsize=(10, 5.6), layout="constrained")
+    curve, axes = plt.subplots(7, 2, figsize=(11, 14))
+    axes.flat[-1].axis("off")
+    curve.subplots_adjust(left=.09, right=.97, bottom=.06, top=.97, wspace=.18, hspace=.53)
+    bars, ax = plt.subplots(figsize=(13, 3.4), layout="constrained")
+    regions, reg = plt.subplots(figsize=(11, 6.8), layout="constrained")
     ranges, results = [], []
     for i, (case, name) in enumerate(cases):
         entries = {cfg: rows[case, cfg] for cfg in configs}
@@ -215,7 +238,7 @@ def budget_figures(rows):
                    label=f"{n:,} calls" if i == 0 else None)
     write_records("configuration-ranges.csv", ranges)
     write_records("budget-speedups.csv", results)
-    curve.legend(*axes.flat[0].get_legend_handles_labels(), loc="upper center", ncol=7, fontsize=8, frameon=False)
+    axes.flat[-1].legend(*axes.flat[0].get_legend_handles_labels(), loc="center", ncol=2, fontsize=10, frameon=False)
     curve.supylabel("Estimated total time (s)", fontsize=10)
     curve.supxlabel("Total forward calls", fontsize=10)
     ax.set_xticks(range(len(cases)), [name for _,name in cases], fontsize=8)
@@ -229,22 +252,28 @@ def budget_figures(rows):
     reg.minorticks_off()
     reg.set(xlim=(100,20000), ylim=(len(cases)-.45,-.94), xlabel="Total forward calls")
     reg.legend(handles=[Patch(facecolor=colors[j], edgecolor="white", hatch="////" if j%2 else None,
-                              label=labels[j]) for j in (0,1,2,6)],
+                              label=labels[j]) for j in sorted({configs.index(r["config"]) for r in ranges})],
                ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     for axis in [ax, reg, *axes.flat]:
         axis.spines[["right","top"]].set_visible(False)
     for fig, stem in [(curve,"total-time"), (bars,"budget-speedups"), (regions,"configuration-ranges")]:
-        fig.savefig(HERE / f"{stem}.svg", metadata={"Date": None})
+        save_figure(fig, f"{stem}.svg")
         plt.close(fig)
+
+
+def save_figure(fig, name):
+    path = HERE / name
+    fig.savefig(path, metadata={"Date":None})
+    path.write_text("\n".join(s.rstrip() for s in path.read_text().splitlines())+"\n")
 
 
 if __name__ == "__main__":
     rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
-    assert {len(cases) for cases in CASES.values()} == {10}
+    assert {len(cases) for cases in CASES.values()} == {13}
     common_models(rows)
     with (HERE / "metrics.csv").open("w", newline="") as stream:
         fields = ["workload","config","status","first_ms","steady_ms","total_ms","steady_speedup","cumulative_speedup","extra_first_ms","saving_per_call_ms","estimated_extra_calls","estimated_total_calls"]
-        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
         for cases in CASES.values():
             for case, label in cases:

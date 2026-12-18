@@ -1,6 +1,6 @@
 # MindJITBench 全文研究进度与投稿前工作清单
 
-**评估日期：2026-12-17**　｜　[中文全文](MindJITBench-zh.md) · 录用摘要（本地 `TPDS-paper/Bench26-abstract-accepted.md`） · 原论文草稿（本地 `archive/paper/Bench26/Draft-note.pdf`） · 审稿意见（本地 `archive/paper/Bench26/reviewer-comment.md`）
+**评估日期：2026-12-18**　｜　[中文全文](MindJITBench-zh.md) · 录用摘要（本地 `TPDS-paper/Bench26-abstract-accepted.md`） · 原论文草稿（本地 `archive/paper/Bench26/Draft-note.pdf`） · 审稿意见（本地 `archive/paper/Bench26/reviewer-comment.md`）
 
 主目录为 `/home/ma-user/work/MindJITBench`。论文的实验数值统一来自新目录下的 `experiments/`。旧目录 `/home/ma-user/work/mindbench` 和归档材料用于查阅写作结构、实验方法和审稿意见。
 
@@ -10,9 +10,14 @@
 
 ### P0　优先完成
 
-- [x] 将第 3 节的共同模型统计表写入正文或附录，保留正文 10+10+10 的案例图。
+- [x] 三层各扩充至 13 个负载，以已有性能数据重建图 2、图 4–9 和表 1–4。
+- [x] 已核对[增量实验](../../experiments/README.md#本轮增量实验)的 54 条记录并更新第 5 节与图 3。批次 `20261218_130259_792728` 使用 910B2。
+- [x] [910B2 增量剖析](Profile3-notes.md)已覆盖 BERT、DCGAN、AlexNet 的 21 个首次步与 210 个稳态步，见第 8.1、8.5、8.6 节与[图 11](profile3-models.svg)。
+- [ ] 控制设备与插桩条件，核查 DCGAN 的 Bytecode 相对 PyNative 排名变化。验证 Trace 结果日志格式化的开销。
+
+- [x] 将第 3 节的共同模型统计表写入正文或附录，保留正文 13+13+13 的案例图。
 - [x] 将第 6 节的配置选择区间纳入可复算脚本，输出每个模型的最优配置及切换点。
-- [x] 绘制累计时间曲线、不同预算下的累计加速比柱状图、十模型最优配置区间图。
+- [x] 绘制累计时间曲线、不同预算下的累计加速比柱状图、13 个模型的最优配置区间图。
 - [x] 实现 30 个案例的[整图与剖析脚本](../../experiments/paper30.py)，支持换值重放及 IR 导出。[执行说明](../../experiments/README.md)
 - [x] 在 Ascend 上运行 180 个整图组合，区分 AST、Bytecode 严格执行与 Trace 重放证据，核查失败与未验证项后更新论文第 5 节。
 - [x] 首轮剖析 [3 个子图和 3 个模型](../../experiments/README.md)（ResNet Block、MQA、CBAM Block、ResNet-50、ResNet-152、Speech Transformer），每个负载覆盖 PyNative 和全部 6 种 JIT 配置，分别采集首次调用和稳态，复用统一主实验计时。
@@ -21,7 +26,7 @@
 
 ### P1　补充 NPU 实验
 
-- [ ] 对 30 个案例开展 3–5 轮独立进程重复测量，调整运行顺序。
+- [ ] 对 39 个案例开展 3–5 轮独立进程重复测量，调整运行顺序。
 - [ ] 在已完成的默认批量剖析基础上补 ResNet-50 和 ResNet-152 的相同批量对照。
 - [ ] 运行 GEGLU 辅助函数边界与内联消融。
 - [ ] 运行残差块重复深度实验，观测图规模与收益的关系。
@@ -40,12 +45,12 @@
 | 内容 | 当前状态 | 后续工作 |
 |---|---|---|
 | 研究动机、三个研究问题、中文全文 | 已有 | 根据最终发现强化贡献 |
-| 算子、子图、模型三级基准 | 各 10 个案例 | 明确模型定向筛选条件 |
-| 统一性能实验 | 30 个基线、180 个 JIT 实例，210 条记录已核对 | 补独立进程重复 |
-| 执行兼容性 | 176 个 JIT 实例完成，4 个失败 | 默认执行与严格整图分别统计 |
+| 算子、子图、模型三级基准 | 各 13 个案例 | 明确模型定向筛选条件 |
+| 统一性能实验 | 39 个基线、234 个 JIT 实例，273 条记录已核对 | 补独立进程重复 |
+| 执行兼容性 | 230 个 JIT 实例完成，4 个失败 | 默认执行与严格整图分别统计 |
 | 稳态性能 | 已有逐例加速比和几何平均 | 共同模型对照见表 3 |
-| 首次开销与摊销 | 60 个模型配置已计算回本点 | 预算选择已完成，待补首次阶段诊断和长序列验证 |
-| MindIR 与 CPU/NPU 剖析 | 910B1 六个负载全配置剖析已写入第 8 节，当前批次未导出 IR | 补跨前端对照与受控消融 |
+| 首次开销与摊销 | 78 个模型配置中 66 个有有限回本点 | 预算选择已完成，待补首次阶段诊断和长序列验证 |
+| MindIR 与 CPU/NPU 剖析 | 910B1 六个负载和 910B2 三个模型的全配置剖析已写入第 8 节，当前批次未导出 IR | 补跨前端对照与受控消融 |
 | 机制结论、英文全文、可复现包 | 部分完成或待开展 | 见 P1、P2 |
 
 | 数据与材料 | 设备及用途 |
@@ -55,34 +60,23 @@
 | [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 10](profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
 | 历史剖析批次（本地 `experiments/profiling/20261211_112408_261919/`） · [采集脚本](../../experiments/profile_representative.py) | Ascend 910B2，独立配对诊断 |
 | [剖析复算](analyze_profiles.py) · [逐步数据](profile-steps.csv) · [分解图](profile-breakdown.svg) | 每个配置 4 个稳态活动步 |
-| 已有长序列批次（本地 `experiments/validation/20261210_182905/`） | Ascend 910B2，已有 Qwen3 验证记录，当前十模型仍需独立验证 |
+| 已有长序列批次（本地 `experiments/validation/20261210_182905/`） | Ascend 910B2，已有 Qwen3 验证记录，当前 13 个模型仍需独立验证 |
 
 ## 3. 模型选择与审稿意见
 
 审稿人要求明确三种策略的图捕获判据，尤其是 Trace IR 审计和严格整图验证的可比性；同时要求在共同成功集合上比较不同策略的性能。
 
-主批次包含 69 个模型入口，56 个完成全部六种 JIT 配置，其中 13 个在六种配置下均取得稳态加速。正文从这 13 个候选中选择 ResNet-18、ResNet-50、ResNet-152、ResNeXt-50、RegNet、EfficientNet、phlippe_densenet、MobileNetV2、Speech Transformer 和 Multimodal CLIP。模型层用于研究已获得稳态收益时的策略差异及成本摊销。
-
-| 配置 | 56 个共同模型几何平均 | 10 个受益模型几何平均 | 共同模型中加速数 |
-|---|---:|---:|---:|
-| AST-O0 | 1.246× | 2.224× | 33/56 |
-| AST-O1 | 1.246× | 2.141× | 33/56 |
-| Bytecode-O0 | 1.017× | 1.600× | 27/56 |
-| Bytecode-O1 | 1.006× | 1.579× | 27/56 |
-| Trace-O0 | 0.365× | 1.559× | 14/56 |
-| Trace-O1 | 0.368× | 1.577× | 14/56 |
-
-Trace-O0 在两个集合上的均值分别为 0.365× 和 1.559×，说明取样条件直接影响结论。建议用全批次报告执行覆盖，用 56 个共同模型比较策略总体表现，用每层 10 个案例绘制具名柱状图、研究摊销和机制。模型层的六配置加速是入选条件，不能据此推断完整模型普遍加速或粒度本身的因果效果。
+主批次有 69 个模型，56 个完成全部配置。六种配置中有 6、4、2、0 种加速的模型分别有 13、15、5、23 个。正文保留 10 个全部加速模型，并加入 BERT、DCGAN 和 AlexNet 各代表其余一类。以 56 个模型衡量总体覆盖，13 个具名案例用于逐例比较。[模型分组](model-coverage.csv) · [分层统计](level-summary.csv) · [论文表 3](MindJITBench-zh.md#64-共同成功模型上的对照)
 
 ## 4. RQ1　执行兼容性与图捕获
 
 ### 4.1 整图捕获
 
-AST 和 Bytecode 按 `fullgraph=True` 下成功执行统计。O0、O1 各档 AST 30/30，Bytecode 20/30，差异全部来自子图。AST 算子使用 910B2 批次 `20261218_121626_179481`，其中 ReduceSum、Transpose 的 AST-O1 使用 `20261218_123142_421106` 的成功记录。[逐例记录](capture-cases.csv) · [配置汇总](capture-summary.csv)
+AST 和 Bytecode 按 `fullgraph=True` 下成功执行统计。O0、O1 各档 AST 39/39，Bytecode 26/39，差异全部来自子图。首轮 AST 算子使用 910B2 批次 `20261218_121626_179481`，其中 ReduceSum、Transpose 的 AST-O1 使用 `20261218_123142_421106` 的成功记录。[逐例记录](capture-cases.csv) · [配置汇总](capture-summary.csv)
 
 ### 4.2 Trace 重放
 
-每档 20 个子图和模型中，19 个完成执行，18 个复用原图。MoE 三次重新构图，Embedding mixer 首次执行失败。
+每档 29 个用例中，28 个完成执行，27 个复用原图，包括 3 个算子、11 个子图和 13 个模型。MoE 三次重新构图，Embedding mixer 首次执行失败。
 
 ## 5. RQ2　从性能观察到机制验证
 
@@ -125,7 +119,7 @@ PyNative 每步有 53 次 BNInfer，每次之后紧接 4 个 TensorMove，AST-O1
 
 设 F 为首次耗时，L 为稳态延迟，p 为 PyNative，j 为 JIT。记 H = Fⱼ − Fₚ，D = Lₚ − Lⱼ。当前主实验中成功配对的 H 均为正。若 D > 0，回本所需后续调用数为 K = ⌈H/D⌉，含首次总调用数为 1 + K。若 D ≤ 0，则无有限回本点。100 次仅为测量窗口，公式不限制预测次数。
 
-模型层 60 个配置的 K 为 181–14,401 次。对给定总调用数 N，进一步计算七个候选配置的累计耗时并取最小值。
+模型层 66 个配置的 K 为 169–14,401 次，另有 12 个无有限回本点。对给定总调用数 N，进一步计算七个候选配置的累计耗时并取最小值。
 
 $$
 T_c(N)=F_c+(N-1)L_c, \qquad c^*(N)=\arg\min_c T_c(N).
@@ -147,6 +141,9 @@ $$
 | MobileNetV2 | 1–231 PyNative，232–343 AST-O1，344 起 AST-O0 |
 | Speech Transformer | 1–294 PyNative，295–502 AST-O1，503 起 AST-O0 |
 | Multimodal CLIP | 1–350 PyNative，351 起 AST-O0 |
+| BERT | 1–169 PyNative，170 起 AST-O1 |
+| DCGAN | 1–594 PyNative，595 起 AST-O1 |
+| AlexNet | 全程 PyNative |
 
 这些区间按未取整的首次和稳态延迟计算，假设输入规格不变、持续复用和稳态节省稳定。切换点是模型预测。ResNet-18、ResNet-50、EfficientNet、MobileNetV2 和 Speech Transformer 的最优 JIT 配置会随预算变化，需进一步检验排名稳定性。
 

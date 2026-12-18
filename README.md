@@ -8,13 +8,15 @@ MindJITBench 在 Ascend NPU 上比较 MindSpore 的 PyNative 与六种 JIT 配�
 
 ## 性能结果
 
-主实验覆盖 348 个工作负载实例，每个实例测试 7 种配置。正文从算子、子图和完整模型各选 10 个案例，分析 180 个 JIT 配置与负载的组合，其中 176 个完成测试。
+主实验覆盖 348 个工作负载实例，每个实例测试 7 种配置。正文从算子、子图和完整模型各选 13 个案例，分析 234 个 JIT 配置与负载的组合，其中 230 个完成测试。
 
-![30 个代表案例的稳态加速比，按算子、子图和模型分组](TPDS-paper/representative/steady.svg)
+![39 个代表案例的稳态加速比，按算子、子图和模型分组](TPDS-paper/representative/steady.svg)
 
-- **算子和子图**的 116 个成功组合均慢于 PyNative。
-- **完整模型**的 10 个案例选自所有 JIT 配置均有稳态收益的模型。其结果仅描述这类模型。[56 个共同成功模型的统计](TPDS-paper/representative/common-models.csv)给出了更广范围的对照。
-- **回本次数**根据首次额外开销与稳态单次节省估算。十个模型预计需要在首次之后再调用 181 至 14,401 次。每组实测 100 次，超出实测窗口的部分属于预测。
+- **算子和子图**的 152 个成功组合均慢于 PyNative。
+- **完整模型**中有 10 个在全部六种配置下加速，BERT、DCGAN、AlexNet 分别有 4、2、0 种配置加速。[56 个共同成功模型的统计](TPDS-paper/representative/common-models.csv)给出了更广范围的对照。
+- **回本次数**根据首次额外开销与稳态单次节省估算。13 个代表模型的 78 个组合中，66 个预计需要在首次之后再调用 169 至 14,401 次，其余 12 个无有限回本点。每组实测 100 次，超出实测窗口的部分属于预测。
+
+当前严格整图分析覆盖 39 个负载，Trace 重放覆盖 29 个，时间线剖析覆盖其中 9 个。[新增 9 个负载的实验说明](experiments/README.md#本轮增量实验)
 
 | 想了解的问题 | 图表与数据 |
 | --- | --- |
@@ -35,10 +37,11 @@ python3 experiments/analyze.py experiments/data/20261208_114721_746682
 python3 TPDS-paper/representative/build_figures.py
 python3 TPDS-paper/representative/analyze_fullgraph.py --plot-only
 python3 TPDS-paper/representative/plot_profile6.py
+python3 TPDS-paper/representative/analyze_profile3.py --plot-only
 ```
 
-第一条 Python 脚本命令从逐步计时重建完整配对表，第二条重建论文图 2、4–9 和代表案例统计，最后两条从导出数据重建图 3 和图 10。图 1 由 GitHub 直接渲染论文中的 Mermaid 代码。
+第一条 Python 脚本命令从逐步计时重建完整配对表，第二条重建论文图 2、4–9 和代表案例统计，最后三条从导出数据重建图 3、10 和 11。图 1 由 GitHub 直接渲染论文中的 Mermaid 代码。
 
-中文工作稿第 8 节结合 3 个子图和 3 个模型的 42 个首次调用与 420 个稳态步分析耗时差异。[910B1 原始剖析数据](experiments/profiling/20261217_145527_357860/)对应论文第 8 节。
+中文工作稿第 8 节结合 3 个子图和 6 个模型的 63 个首次调用与 630 个稳态步分析耗时差异。[910B1 原始剖析数据](experiments/profiling/20261217_145527_357860/)对应首轮六个负载。[910B2 原始剖析数据](experiments/profiling/20261218_133502_286365/)、[时间线核验](TPDS-paper/representative/Profile3-notes.md)与[图 11](TPDS-paper/representative/profile3-models.svg)覆盖 BERT、DCGAN、AlexNet。
 
-该批次作为一次性快照收录。后续新增的 profiling 批次及已有快照的本地变动默认不提交，只有明确要求时才更新。
+这两个批次分别作为一次性快照收录。后续新增的 profiling 批次及已有快照的本地变动默认不提交，只有明确要求时才更新。

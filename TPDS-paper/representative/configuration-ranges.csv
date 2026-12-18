@@ -24,3 +24,8 @@ torchbench/speech_transformer,295,502,ast_O1
 torchbench/speech_transformer,503,,ast_O0
 torchbench/torch_multimodal_clip,1,350,eager
 torchbench/torch_multimodal_clip,351,,ast_O0
+torchbench/hf_Bert,1,169,eager
+torchbench/hf_Bert,170,,ast_O1
+torchbench/dcgan,1,594,eager
+torchbench/dcgan,595,,ast_O1
+torchbench/alexnet,1,,eager

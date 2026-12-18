@@ -1,15 +1,19 @@
-"""Offline audit of the 30-case capture batch. Does not run NPU workloads."""
+"""Offline audit of the 39-case capture batch. Does not run NPU workloads."""
 import argparse
 import csv
 import json
 import re
 from pathlib import Path
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]/"experiments"))
+from paper39 import ADDED
+
 BATCH = HERE.parents[1] / "experiments/fullgraph/20261217_113012_324038"
 
 
@@ -109,15 +113,23 @@ def records():
             "20261217_133939_011693_direct_ops", "20261217_135336_969616_direct_ops",
             "20261217_135425_855089_direct_ops", "20261218_121626_179481"))]
     retry = BATCH.parent/"20261218_123142_421106"
-    batches.append(retry)
+    extra = BATCH.parent/"20261218_130259_792728"
+    added = {w for group in ADDED.values() for w, _ in group}
+    batches.extend([retry, extra])
     for batch in batches:
         manifest = json.loads((batch/"manifest.json").read_text())
         common = lambda m: {k:v for k,v in m.items() if k not in ("jobs","hashes")}
         assert common(manifest) == common(base)
         allowed = {"experiments/paper30.py","experiments/workloads.py"} if batch.name=="20261218_121626_179481" else set()
-        if batch == retry:
+        if batch == extra:
+            allowed.update({"experiments/paper39.py", "TPDS-paper/representative/metrics.csv"})
+            assert len(manifest["jobs"]) == 54
+            assert {tuple(job) for job in manifest["jobs"]} == {
+                (case,cfg,"capture") for case,cfg in metrics if case in added}
+        if batch in (retry, extra):
             allowed.update({"experiments/paper30.py","experiments/workloads.py",
                             "experiments/profile_representative.py","experiments/paper_outputs.py"})
+        if batch == retry:
             assert {tuple(job) for job in manifest["jobs"]} == {
                 ("ops/"+name+"/1024","ast_O1","capture") for name in ("reduce_sum","transpose")}
         assert {k for k in manifest["hashes"].keys() | base["hashes"].keys()
@@ -131,7 +143,9 @@ def records():
             if key in rows:
                 assert rows[key]["outcome"]=="pre_jit_exit"
             rows[key] = audit(r,metrics[key],batch)
-    expected = {k for k in metrics if not k[0].startswith("ops/") or not k[1].startswith("trace_")}
+    expected = {k for k in metrics if k[0] in added or
+                not k[0].startswith("ops/") or not k[1].startswith("trace_")}
+    assert len(expected)==214
     assert set(rows)==expected
     return [rows[k] for k in metrics if k in rows]
 
@@ -148,6 +162,7 @@ def summarize(rows):
             subset = [r for r in part if r["case"].startswith(name+"/")]
             item[name+"_tested"] = len(subset)
             item[name+"_run_ok"] = sum(r["run_ok"] for r in subset) if subset else ""
+            item[name+"_reused"] = sum(r["trace_reuse"] is True for r in subset) if trace else ""
         reused = [r for r in part if r["trace_reuse"] is True]
         item["reused"] = len(reused) if trace else ""
         groups.append(item)
@@ -161,7 +176,7 @@ def plot(rows):
         low, high = groups[mode+"_O0"], groups[mode+"_O1"]
         assert all(low[k]==high[k] for k in low if k!="config")
     fig, axes = plt.subplots(1,2,figsize=(9.7,3.15),layout="constrained",
-                             gridspec_kw={"width_ratios":[1.4,1]})
+                             gridspec_kw={"width_ratios":[1,1]})
     ax = axes[0]
     for offset,mode,label,color in [(-.2,"ast","AST","#236783"),(.2,"bytecode","Bytecode","#b25f38")]:
         row = groups[mode+"_O0"]
@@ -172,18 +187,21 @@ def plot(rows):
             bars = ax.bar(x,value,width=.36,color=color,label=label if i==0 else None)
             ax.bar_label(bars,labels=[f"{value}/{tested}"],padding=3,fontsize=10)
     ax.set_xticks(range(3),["Operator","Subgraph","Model"])
-    ax.set_ylim(0,14)
-    ax.set_yticks(range(0,11,2))
+    ax.set_ylim(0,18)
+    ax.set_yticks(range(0,15,2))
     ax.legend(loc="upper center",ncol=2,frameon=False)
     ax.set_title("(a) Full-graph capture",loc="left",weight="bold")
     ax = axes[1]
     row = groups["trace_O0"]
-    bars = ax.bar(range(2),[int(row[k]) for k in ("run_ok","reused")],
-                  width=.48,color="#337862")
-    ax.bar_label(bars,labels=[f"{row[k]}/{row['tested']}" for k in ("run_ok","reused")],padding=3)
-    ax.set_xticks(range(2),["Completed","Graph reused"])
-    ax.set_ylim(0,23)
-    ax.set_yticks(range(0,21,5))
+    for offset,key,label,color in [(-.2,"run_ok","Completed","#738895"),(.2,"reused","Graph reused","#337862")]:
+        levels = ["ops","subgraph","torchbench"]
+        bars = ax.bar([i+offset for i in range(3)], [int(row[k+"_"+key]) for k in levels],
+                      width=.36,color=color,label=label)
+        ax.bar_label(bars,labels=[f"{row[k+'_'+key]}/{row[k+'_tested']}" for k in levels],padding=3,fontsize=10)
+    ax.set_xticks(range(3),["Operator","Subgraph","Model"])
+    ax.set_ylim(0,18)
+    ax.set_yticks(range(0,15,2))
+    ax.legend(loc="upper center",ncol=2,frameon=False)
     ax.set_title("(b) Trace replay",loc="left",weight="bold")
     for a in axes:
         a.set_axisbelow(True)
