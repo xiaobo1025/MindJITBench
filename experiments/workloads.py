@@ -18,7 +18,7 @@ def paper_cases():
     return cases + sorted(MODELS) + ["model/LLMs/qwen3"]
 
 
-def prepare(name, seed, batch_size):
+def prepare(name, seed, batch_size, *, operator_only=False):
     if name.startswith(("ops/", "subgraph/", "model/")):
         if name.startswith("ops/"):
             directory, size = name.rsplit("/", 1)
@@ -33,6 +33,9 @@ def prepare(name, seed, batch_size):
             op = module.create_op(int(size))
             if hasattr(op, "set_train"):
                 op.set_train(False)
+
+            if operator_only:
+                return op, module.make_inputs(int(size), seed), module.OP_NAME, ""
 
             def forward(*values):
                 return op(*values)

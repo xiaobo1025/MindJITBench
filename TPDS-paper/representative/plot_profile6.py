@@ -1,4 +1,4 @@
-"""Render Fig. 11 from the checked CSV, without requiring an Ascend device."""
+"""Render Fig. 10 from the checked CSV, without requiring an Ascend device."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

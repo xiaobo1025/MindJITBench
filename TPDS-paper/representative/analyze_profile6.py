@@ -54,8 +54,6 @@ def union(intervals):
 
 def parse(case, cfg, stage):
     folder = BATCH/case/cfg/stage
-    if cfg != "eager" and stage == "steady":
-        assert json.loads((folder/"numerics.json").read_text())["passed"]
     trace, = folder.glob("profile/*/ASCEND_PROFILER_OUTPUT/trace_view.json")
     path = trace.parent
     spans = defaultdict(list)

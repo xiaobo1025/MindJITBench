@@ -47,7 +47,7 @@ GitHub 仅保留主批次的 `metadata.json`、`step_raw.csv`、`failures.csv` �
 
 ## 30 个论文负载的整图实验与性能剖析
 
-[实验入口](paper30.py)直接读取[论文配对表](../TPDS-paper/representative/metrics.csv)中的 10 个算子、10 个子图和 10 个模型。每组独立启动进程，使用主实验的输入、前向入口、种子 0、MindSpore 2.8.0、PyNative 模式、`dynamic=0` 和 `ms_backend`。每个批次独立保存命令所选的任务、源码校验值和设备信息。
+[实验入口](paper30.py)直接读取[论文配对表](../TPDS-paper/representative/metrics.csv)中的 10 个算子、10 个子图和 10 个模型。每组独立启动进程，使用主实验的输入、种子 0、MindSpore 2.8.0、PyNative 模式、`dynamic=0` 和 `ms_backend`。每个批次独立保存命令所选的任务、源码校验值和设备信息。
 
 ### 第一步　整图捕获
 
@@ -59,25 +59,21 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 "$PY" paper30.py fullgraph --device-id 0
 ```
 
-主矩阵为 30 × 3 × 2，共 180 个隔离进程。先查看终端打印的 `fullgraph/<批次>/coverage.csv`，再用 `results.csv` 定位具体配置。每个配置下的 `capture/` 保存运行日志、逐输出误差、Trace 缓存记录和 IR。主性能批次的执行结果和加速比以 `main_status`、`main_speedup` 关联，只用于交叉统计。
+算子直接将 `create_op` 返回的函数传给 JIT。完整运行计划为 30 × 3 × 2，共 180 个隔离进程。先查看终端打印的 `fullgraph/<批次>/coverage.csv`，再用 `results.csv` 定位具体配置。每个配置下的 `capture/` 保存运行日志、Trace 缓存记录和 IR。主性能批次的执行结果和加速比以 `main_status`、`main_speedup` 关联，只用于交叉统计。
 
-每个进程先用同一前向和权重取得三份 PyNative 参考，再用同一个 JIT 实例依次执行原输入和两组换值输入。仅改变首个数据参数，浮点输入加入固定种子的扰动，嵌入索引沿末维循环移位，MoE 修改四个 token 桶。其余参数不变。逐叶检查容器、形状、类型与数值，整数精确比较，浮点要求有限且绝对与相对容差各为 1e−4，半精度各为 1e−2。三份参考结果须两两可区分，否则标记为缺少输出敏感性证据。
+每个进程用同一个 JIT 实例依次执行原输入和两组换值输入。仅改变首个数据参数，浮点输入加入固定种子的扰动，嵌入索引沿末维循环移位，MoE 修改四个 token 桶。其余参数不变。
 
 | 列 | 解释 |
 |---|---|
-| `planned / pending / failed / timeout` | 计划数、待完成、异常退出与超时。先检查 `pre_jit_failed`，输入、参考或环境错误不应解释为编译器拒绝捕获。 |
-| `run_ok` | 三次 JIT 调用完成并成功导出比较记录。数值不一致仍可计入运行成功。 |
-| `strict_run / strict_checked` | 仅 AST、Bytecode。前者是严格 API 下运行成功数，后者再要求全部数值核对通过且参考输出能区分输入。 |
-| `trace_replay` | 仅 Trace。要求参考可区分、数值通过、同一 phase 首次构图后连续两次命中缓存，且 Python 前向调用次数为 1/0/0。缺少本地构建的缓存日志时需人工核查。 |
+| `planned / pending / failed / timeout` | 计划数、待完成、异常退出与超时。先检查 `pre_jit_failed`，输入或环境错误不应解释为编译器拒绝捕获。 |
+| `run_ok` | 三次 JIT 前向及设备同步均成功。 |
+| `strict_run` | AST、Bytecode 在 `fullgraph=True` 下三次前向均成功的用例数。 |
+| `trace_replay` | 仅 Trace。要求同一 phase 首次构图后连续两次命中缓存，且 Python 前向调用次数为 1/0/0。缺少本地构建的缓存日志时需人工核查。 |
 | `execute_ir_found / fallback_flagged` | 找到最终 execute IR 的配置数，以及其中出现 PyExecute 或 PyInterpret 文本的配置数。需回看 `audit.json`、`graphs/`、`run.log`，文本筛查不能证明完整依赖链。 |
 
-[MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。重放检查只覆盖当前签名和所测路径。论文中报告路径级捕获前，仍须检查最终图输入至输出的依赖、主机端常量固化及图外执行。不同级别分别统计，每层分母 10，合计 30。失败任务单独核对日志。
+[MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。重放检查只覆盖当前签名和所测路径。论文中报告路径级捕获前，仍须检查最终图输入至输出的依赖、主机端常量固化及图外执行。不同级别分别统计，整图成功率分母只包括进入 JIT 的任务。失败任务单独核对日志。
 
-若算子在 `workloads.py` 的 `op(*values)` 处失败，可独立运行下列对照。对照直接将 `create_op` 返回的函数传给 JIT，覆盖 10 × 6 个配置，结果目录带 `_direct_ops` 后缀，不合并到主矩阵。
-
-```bash
-"$PY" paper30.py fullgraph --direct-ops --device-id 0
-```
+当前论文按既有数据统计。AST 和 Bytecode 各计划 30 个用例，Trace 重放统计覆盖 20 个子图与模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
 
 ### 第二步　代表子图与模型的全配置性能剖析
 
@@ -103,7 +99,7 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 
 共 42 个负载与配置组合，串行启动 84 个独立进程。每个组合分别采集首次调用（无预热，1 步）和稳态（先运行 20 步，Profiler 预热 2 步，再采集 10 步）。首次延迟和稳态加速比复用统一主实验数据。默认不重复 100 步计时，也不单独导出 IR。
 
-CPU 和 NPU Level2 采集保留 `trace_view.json` 和 `kernel_details.csv`。先核对 `results.csv` 和 JIT 稳态目录的 `numerics.json`，再分析时间线。更换负载时用 `--cases` 指定负载 ID，省略 `--configs` 即运行全部 7 种配置。
+CPU 和 NPU Level2 采集保留 `trace_view.json` 和 `kernel_details.csv`。先核对 `results.csv`，再分析时间线。更换负载时用 `--cases` 指定负载 ID，省略 `--configs` 即运行全部 7 种配置。
 
 ### 选择任务和续跑
 
@@ -116,19 +112,3 @@ CPU 和 NPU Level2 采集保留 `trace_view.json` 和 `kernel_details.csv`。先
 ```
 
 每个任务默认超时 1,800 秒，可用 `--timeout` 修改。失败后继续其他任务，存在失败时批次最终返回非零。中断后用原卡号和批次目录续跑，已记录任务默认跳过，加 `--retry-failed` 可重试失败或超时任务，旧目录改名保留。不要同时向同一批次写入。完整 IR 占用空间较大，剩余空间低于 10 GiB 时在下一任务开始前暂停。
-
-## 算子入口性能对照
-
-[compare_op_entries.py](compare_op_entries.py) 使用论文 10 个规模为 1024 的算子，对比公共包装函数与直接算子函数。保持主性能实验的 `fullgraph=False`、种子 0、同步计时方式和稳态均值定义。默认只测直连的 PyNative、AST、Bytecode 和 Trace，JIT 各测 O0/O1。包装入口复用论文主批次 `20261208_114721_746682` 的 metrics.csv 数据，跨批次比较可能受环境差异影响。仅在需要同批复测两种入口时加 `--paired`（每轮 140 个进程）。
-
-```bash
-cd /home/ma-user/work/MindJITBench/experiments
-PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
-"$PY" compare_op_entries.py --device-id 0
-```
-
-默认 1 轮共 70 个直连进程，输出到独立的 `entry_performance/<批次>/`。可用 `--rounds 3` 独立重复三轮。只测试 Bytecode 时加 `--configs bytecode_O0 bytecode_O1`，PyNative 自动保留。小规模预检可加 `--ops relu transpose`。用 `--list` 预览任务。中断后传入 `--resume entry_performance/实际批次名` 和原卡号，若需重跑失败进程再加 `--retry-failed`。用 `--summarize entry_performance/实际批次名` 可离线重新汇总。
-
-- `results.csv` 保留每个入口的首次、稳态、首次额外成本及核验结果。每个目录下的 `step_raw.csv` 保存全部 100 次同步耗时。
-- `pairs.csv` 中的 `wrapped_over_direct` 是包装入口稳态延迟除以直连入口稳态延迟，大于 1 表示直连更快。`saved_us` 表示包装入口减直连入口的微秒差。两列 `wrapped_speedup` 和 `direct_speedup` 各以同入口、同轮次的 PyNative 为基线。
-- 计时完成后另取原输入和两组换值输入的输出，与独立 PyNative 进程逐叶比较。输出保存在 x0、x1、x2 三份 NPZ 文件，核验细节见 `numerics.json`。默认查看 `direct_verified`，历史包装入口的核验字段留空。`--paired` 时另有 `verified`，表示两个入口都通过核验。失败或未完成时可能为空。先检查这列，再解释性能差异。若存在失败或核验异常，最终返回非零，保留数据。

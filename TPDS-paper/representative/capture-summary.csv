@@ -1,7 +1,7 @@
-config,planned,reference_abort,run_ok,numeric_ok,reused,reused_numeric,checked,checked_main_faster
-ast_O0,30,0,30,30,,,26,7
-ast_O1,30,0,30,30,,,26,7
-bytecode_O0,30,0,10,10,,,7,7
-bytecode_O1,30,0,10,10,,,7,7
-trace_O0,30,0,29,28,28,27,24,7
-trace_O1,30,0,29,28,28,27,24,7
+config,planned,pre_jit_failed,tested,run_ok,fullgraph_ok,ops_tested,ops_run_ok,subgraph_tested,subgraph_run_ok,torchbench_tested,torchbench_run_ok,reused
+ast_O0,30,0,30,30,30,10,10,10,10,10,10,
+ast_O1,30,0,30,30,30,10,10,10,10,10,10,
+bytecode_O0,30,0,30,20,20,10,10,10,0,10,10,
+bytecode_O1,30,0,30,20,20,10,10,10,0,10,10,
+trace_O0,20,0,20,19,,0,,10,9,10,10,18
+trace_O1,20,0,20,19,,0,,10,9,10,10,18

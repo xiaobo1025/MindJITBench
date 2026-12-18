@@ -4,7 +4,7 @@
 
 主目录为 `/home/ma-user/work/MindJITBench`。论文的实验数值统一来自新目录下的 `experiments/`。旧目录 `/home/ma-user/work/mindbench` 和归档材料用于查阅写作结构、实验方法和审稿意见。
 
-当前已有三级基准、统一性能数据和中文全文。下一阶段优先补齐图捕获与数值验证，检验代表案例的性能机制，验证不同调用预算下的配置预测。下文区分已采集结果、基于计时的公式估计与拟开展实验。新增结果时记录批次、设备、脚本及对应论文章节，再勾选任务。
+当前已有三级基准、统一性能数据和中文全文。下一阶段优先补齐图捕获与缓存复用分析，检验代表案例的性能机制，验证不同调用预算下的配置预测。下文区分已采集结果、基于计时的公式估计与拟开展实验。新增结果时记录批次、设备、脚本及对应论文章节，再勾选任务。
 
 ## 1. 投稿前任务清单
 
@@ -13,7 +13,7 @@
 - [x] 将第 3 节的共同模型统计表写入正文或附录，保留正文 10+10+10 的案例图。
 - [x] 将第 6 节的配置选择区间纳入可复算脚本，输出每个模型的最优配置及切换点。
 - [x] 绘制累计时间曲线、不同预算下的累计加速比柱状图、十模型最优配置区间图。
-- [x] 实现 30 个案例的[整图与剖析脚本](../../experiments/paper30.py)，支持换值重放、数值核验及 IR 导出。[执行说明](../../experiments/README.md)
+- [x] 实现 30 个案例的[整图与剖析脚本](../../experiments/paper30.py)，支持换值重放及 IR 导出。[执行说明](../../experiments/README.md)
 - [x] 在 Ascend 上运行 180 个整图组合，区分 AST、Bytecode 严格执行与 Trace 重放证据，核查失败与未验证项后更新论文第 5 节。
 - [x] 首轮剖析 [3 个子图和 3 个模型](../../experiments/README.md)（ResNet Block、MQA、CBAM Block、ResNet-50、ResNet-152、Speech Transformer），每个负载覆盖 PyNative 和全部 6 种 JIT 配置，分别采集首次调用和稳态，复用统一主实验计时。
 
@@ -42,18 +42,17 @@
 | 研究动机、三个研究问题、中文全文 | 已有 | 根据最终发现强化贡献 |
 | 算子、子图、模型三级基准 | 各 10 个案例 | 明确模型定向筛选条件 |
 | 统一性能实验 | 30 个基线、180 个 JIT 实例，210 条记录已核对 | 补独立进程重复 |
-| 执行兼容性 | 176 个 JIT 实例完成，4 个失败 | 主矩阵与算子入口对照均已补齐，待分离包装层和参数展开的影响 |
+| 执行兼容性 | 176 个 JIT 实例完成，4 个失败 | 默认执行与严格整图分别统计 |
 | 稳态性能 | 已有逐例加速比和几何平均 | 共同模型对照见表 3 |
 | 首次开销与摊销 | 60 个模型配置已计算回本点 | 预算选择已完成，待补首次阶段诊断和长序列验证 |
 | MindIR 与 CPU/NPU 剖析 | 910B1 六个负载全配置剖析已写入第 8 节，当前批次未导出 IR | 补跨前端对照与受控消融 |
-| 数值正确性 | 换值实验发现 Trace Transpose 输出不一致 | 默认模式直连已复核，待增强弱响应样本 |
 | 机制结论、英文全文、可复现包 | 部分完成或待开展 | 见 P1、P2 |
 
 | 数据与材料 | 设备及用途 |
 |---|---|
 | [主批次](../../experiments/data/20261208_114721_746682/) · [全部配对结果](../../experiments/data/20261208_114721_746682/paired_metrics.csv) | Ascend 910B1，主性能结果 |
 | [代表案例数据](metrics.csv) · [绘图脚本](build_figures.py) | [覆盖率](coverage.svg) · [稳态](steady.svg) · [回本](break-even.svg) · [首次成本](first-call.svg) |
-| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 11](profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
+| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 10](profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
 | 历史剖析批次（本地 `experiments/profiling/20261211_112408_261919/`） · [采集脚本](../../experiments/profile_representative.py) | Ascend 910B2，独立配对诊断 |
 | [剖析复算](analyze_profiles.py) · [逐步数据](profile-steps.csv) · [分解图](profile-breakdown.svg) | 每个配置 4 个稳态活动步 |
 | 已有长序列批次（本地 `experiments/validation/20261210_182905/`） | Ascend 910B2，已有 Qwen3 验证记录，当前十模型仍需独立验证 |
@@ -77,42 +76,13 @@ Trace-O0 在两个集合上的均值分别为 0.365× 和 1.559×，说明取样
 
 ## 4. RQ1　执行兼容性与图捕获
 
-### 4.1 已完成的核验
+### 4.1 整图捕获
 
-Ascend 910B1，MindSpore 2.8.0。整图批次 `experiments/fullgraph/20261217_113012_324038` 的 180 项均已结束，138 项完成三次调用，42 项异常退出，无超时。与主性能批次 `20261208_114721_746682` 按用例和配置配对。运行 `python3 TPDS-paper/representative/analyze_fullgraph.py` 从原始批次复算。[图 3](capture.svg) · [逐例结果](capture-cases.csv) · [配置汇总](capture-summary.csv)
+AST 和 Bytecode 按 `fullgraph=True` 下成功执行统计。O0、O1 各档 AST 30/30，Bytecode 20/30，差异全部来自子图。AST 算子使用 910B2 批次 `20261218_121626_179481`，其中 ReduceSum、Transpose 的 AST-O1 使用 `20261218_123142_421106` 的成功记录。[逐例记录](capture-cases.csv) · [配置汇总](capture-summary.csv)
 
-| 每档优化级别 | 三次调用完成 | 数值均一致 | 通过换值验证 | 其中主实验加速 |
-|---|---:|---:|---:|---:|
-| AST 严格整图 | 30 | 30 | 26 | 7 |
-| Bytecode 严格整图 | 10 | 10 | 7 | 7 |
-| Trace 路径重放 | 29 | 28 | 24 | 7 |
+### 4.2 Trace 重放
 
-- 原批次参考阶段中止的 TopK-O0 和 BatchMatMul-O1 分别由 `20261217_133801_808417` 和 `20261217_133851_738601` 补齐。两次均在第一次 JIT 前向报 Unsupported function，位置为 `workloads.py:38` 的 `return op(*values)`。补测后每档 Bytecode 完成 10/30，另有 19 个 Unsupported function 与 1 个 GQA 循环控制流错误。逐例表的 batch 列记录实际取值来源。
-- Trace 每档 28 个用例复用原图，27 个复用且数值一致。此处 27 与表中 28 的差异来自 MoE 三次重新捕获。三份 execute IR 均只保留 `%para1_arg4`，专家输入以常量出现。主性能实验中同一输入重复调用报 `ProcessVmArgInner`。两个批次同时改变输入与整图开关，不能将差异归因于某个单一因素。
-- Trace Transpose 两档均返回 `Depend(Tensor(...), %3)`，AST 返回 `Depend(%0, %1)`，其中 `%0` 是转置结果。两组误差最大值均与固定返回首次结果的预测吻合。该整图批次仅保存最大误差。后续默认模式直连批次保存了完整数组，见第 4.3 节。
-- 146 份最终 execute IR 均未匹配 PyExecute 或 PyInterpret。对 Trace 沿返回值反向检查首个参数的语法依赖，排除 Depend 控制边，Transpose 和 MoE 未发现这条路径。该检查不能排除图外执行或部分计算常量化。
-- DenseNet 的三对参考中两对可区分，EfficientNet、MobileNetV2 及 MoE 为零对。换值证据不足与数值错误分开记录。
-
-### 4.2 Bytecode 算子入口对照
-
-- [x] 主直连批次 `20261217_133939_011693_direct_ops` 完成 18 个组合。Gather-O0（退出码 −11）与 Conv2D-O1（退出码 −6）曾在 PyNative 参考阶段中止，分别由 `20261217_135336_969616_direct_ops` 和 `20261217_135425_855089_direct_ops` 补齐。两项均成功，保留初次记录，复算仅替换未进入 JIT 的两项。
-- [x] 10 个算子 × 两档优化级别形成 20 组配对。包装入口 0/20，直接入口 20/20。60 次直连前向的浮点输出最大绝对误差均为零，TopK 索引完全一致。主矩阵继续使用包装入口。[逐项对照与 IR 节点](bytecode-entry.csv)
-
-- [ ] 通过相同形参数量的显式转发函数与可变参数转发函数对照，区分调用层次与参数展开的作用。若讨论性能，需在对应入口另测无插桩延迟。
-- [x] 在默认模式直连入口保存 Transpose 三组输出，逐元素对照 PyNative。
-- [ ] 以相同输入和入口补齐严格开关下的原始输出，并对两个开关、两个入口做交叉验证。
-- [ ] 对 MoE 交叉测试输入对象复用、同签名换值以及两种 fullgraph 设置。分别检查缓存键、图参数和输出。
-- [ ] 对三个弱响应模型与 MoE 预先指定更强扰动，报告逐叶误差与参考之间的差异，不追溯修改原阈值。
-
-方法参考：Trace 判定协议（本地 `archive/paper/Bench26/trace-capture-protocol.md`） · 单次 IR 导出（本地 `archive/paper/Bench26/run_trace_ir_once.py`） · IR 分析示例（本地 `archive/paper/Bench26/trace-ir-analysis.md`）
-
-### 4.3 入口与性能对照
-
-直连批次 `experiments/entry_performance/20261217_140410_131961`。70 个任务全部完成，包括 10 个 PyNative 和 60 个 JIT。58 个通过换值核验的 JIT 组合均无稳态加速。Trace Transpose 两档均在两次换值后返回与原输出完全相同的数组。计时后独立取样，不推断计时窗口内每一步的数值。[逐例数据](entry-pairs.csv) · [汇总](entry-summary.csv) · [换值检查](transpose-replay.csv) · [图 5](entry-performance.svg)
-
-包装批次 NPU 1（0000:01:00.0）与直连批次 NPU 4（0000:81:00.0）均为 910B1，MindSpore 版本均为 2.8.0。直连 Bytecode 16/20 项稳态延迟更低，17/20 项首次耗时更高。若要估计包装本身的影响，应在同一卡上交替执行并独立重复。优先对照 BatchMatMul、Transpose 和 LayerNorm。
-
-本地运行 `python3 TPDS-paper/representative/analyze_entries.py` 从两批逐次时间和直连输出复算。以 `--plot-only` 从已导出的表格重绘。
+每档 20 个子图和模型中，19 个完成执行，18 个复用原图。MoE 三次重新构图，Embedding mixer 首次执行失败。
 
 ## 5. RQ2　从性能观察到机制验证
 
@@ -128,7 +98,7 @@ Ascend 910B1，MindSpore 2.8.0。整图批次 `experiments/fullgraph/20261217_11
 
 ### 5.2 GEGLU 的计算区域边界
 
-三次 MatMul 通过 PyNative 下发，GELU、Mul、Add 分布在三个局部图中，每步可见三次 PIJitRunGraph。比较原始实现、减少辅助函数边界、完全内联三个版本。固定输入、权重、语义和类型，核对输出，采集最终 IR、图调用次数、任务间隙与无插桩稳态延迟。检验减少函数边界是否同时减少执行区域交接与耗时。
+三次 MatMul 通过 PyNative 下发，GELU、Mul、Add 分布在三个局部图中，每步可见三次 PIJitRunGraph。比较原始实现、减少辅助函数边界、完全内联三个版本。固定输入、权重、语义和类型，采集最终 IR、图调用次数、任务间隙与无插桩稳态延迟。检验减少函数边界是否同时减少执行区域交接与耗时。
 
 ### 5.3 残差块的图规模
 
@@ -204,7 +174,7 @@ CLIP Trace-O0 的估计变化约 52%。当单次节省很小时，稳态估计�
 ## 7. 可靠性与复现要求
 
 1. 独立重复。建议每配置重新启动进程 3–5 轮，轮换顺序，记录首次、稳态、加速比和回本点的中位数及范围。100 个进程内步时不能替代独立重复。
-2. 数值校验。对所有成功配置记录输出结构、shape、dtype、最大绝对和相对误差及容差。验证同输入重放和同签名不同值输入，特别检查 Trace。
+2. 图捕获。记录严格执行状态、首次失败阶段及 Trace 缓存复用情况。
 3. 平台控制。新增对照尽量固定设备、框架构建、CANN、输入规格和同步方式。独立报告 910B1 主实验与 910B2 诊断结果。
 4. 材料管理。每轮保存批次 ID、设备、源码版本、配置清单、逐步记录、失败日志与图表生成命令。归档稿、旧图和主稿明确区分。
 

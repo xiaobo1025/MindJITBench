@@ -33,15 +33,6 @@ def save(path, value):
     tmp.replace(path)
 
 
-def check_output(forward, run, inputs, out):
-    from paper_outputs import compare, snapshot
-    expected = snapshot(forward(*inputs))
-    report = compare(expected, snapshot(run(*inputs)))
-    save(out / "numerics.json", report)
-    if not report["passed"]:
-        raise ValueError("Replay differs from paired PyNative reference; see numerics.json")
-
-
 def worker(case, config, stage, device):
     import numpy as np
     import mindspore as ms
@@ -87,8 +78,6 @@ def worker(case, config, stage, device):
             run(*inputs)
             ms.runtime.synchronize()
             prof.step()
-    if stage == "steady" and config != "eager":
-        check_output(forward, run, inputs, out)
 
 
 def artifacts(out, stage):

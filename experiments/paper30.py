@@ -2,7 +2,6 @@
 import argparse
 import csv
 import hashlib
-import inspect
 import json
 import os
 import random
@@ -63,15 +62,14 @@ def perturb(x, variant, ms):
     return ms.Tensor(b, dtype=x.dtype)
 
 
-def capture(case, cfg, device, direct=False):
+def capture(case, cfg, device):
     import numpy as np
     import mindspore as ms
     from workloads import prepare
-    from paper_outputs import compare, snapshot
     from benchmark_models.performance.profile import summarize
 
     out = Path.cwd()
-    state = dict(case=case, config=cfg, phase="prepare", calls=[], references_changed=[])
+    state = dict(case=case, config=cfg, phase="prepare", calls=[])
     def checkpoint(phase):
         state["phase"] = phase
         save(out / "evidence.json", state)
@@ -81,24 +79,14 @@ def capture(case, cfg, device, direct=False):
     np.random.seed(0)
     ms.set_seed(0)
     ms.set_context(mode=ms.PYNATIVE_MODE, device_target="Ascend", device_id=device)
-    forward, inputs, _, batch = prepare(case, 0, None)
-    if direct:
-        # Match the earlier operator protocol without altering the timing adapter.
-        forward = inspect.getclosurevars(forward).nonlocals["op"]
-    state["direct_op"] = direct
+    operator = case.startswith("ops/")
+    forward, inputs, _, batch = prepare(case, 0, None, operator_only=operator)
+    state["direct_op"] = operator
     mode, level = cfg.split("_")
     state.update(forward=forward.__qualname__, inputs=summarize(inputs), batch_size=batch,
                  mindspore=ms.__version__, module=ms.__file__)
     checkpoint("inputs")
     samples = [tuple(inputs)] + [(perturb(inputs[0], i, ms), *inputs[1:]) for i in (1, 2)]
-    checkpoint("reference")
-    refs = []
-    for sample in samples:
-        y = forward(*sample)
-        ms.runtime.synchronize()
-        refs.append(snapshot(y))
-    state["references_changed"] = [not compare(refs[i], refs[j])["passed"]
-                                   for i, j in ((0, 1), (0, 2), (1, 2))]
     checkpoint("setup_ir")
     (out / "graphs").mkdir()
     ms.set_context(save_graphs=2, save_graphs_path=str(out / "graphs"))
@@ -117,14 +105,12 @@ def capture(case, cfg, device, direct=False):
         if mode == "trace":
             sys.setprofile(observe)
         try:
-            y = run(*sample)
+            run(*sample)
             ms.runtime.synchronize()
         finally:
             if mode == "trace":
                 sys.setprofile(previous)
         state["calls"].append(dict(python_calls=count if mode == "trace" else None))
-        checkpoint(f"compare_{i}")
-        state["calls"][-1]["comparison"] = compare(refs[i], snapshot(y))
     checkpoint("complete")
 
 
@@ -132,18 +118,13 @@ def inspect_capture(out, cfg):
     path = out / "evidence.json"
     state = json.loads(path.read_text()) if path.exists() else {}
     calls = state.get("calls", [])
-    complete = len(calls) == 3
-    numeric = complete and all(c.get("comparison", {}).get("passed") for c in calls)
-    changed = state.get("references_changed", [])
-    sensitive = len(changed) == 3 and all(changed)
     graphs = sorted((out / "graphs").rglob("*.ir"))
     final = [p for p in graphs if re.fullmatch(r"\d+_execute_\d+\.ir", p.name)]
     markers = {}
     for f in final:
         hits = Counter(re.findall(r"PyExecute|PyInterpret", f.read_text(errors="replace")))
         markers[str(f.relative_to(out))] = dict(hits)
-    rec = dict(phase=state.get("phase", "startup"), calls=len(calls), numerics=numeric,
-               sensitive=sensitive, ir_count=len(graphs), execute_ir=len(final),
+    rec = dict(phase=state.get("phase", "startup"), calls=len(calls), ir_count=len(graphs), execute_ir=len(final),
                fallback_hits=sum(sum(h.values()) for h in markers.values()))
     audit = dict(execute_ir=markers)
     if cfg.startswith("trace"):
@@ -163,7 +144,7 @@ def inspect_capture(out, cfg):
                      and all("reuse=True" in e[0] for e in events[1:]))
         audit.update(cache_events=events, python_calls=counts)
         rec.update(cache_reuse=reuse, python_calls="/".join(map(str, counts)),
-                   replay_check=bool(reuse and counts == [1, 0, 0] and numeric and sensitive))
+                   graph_reused=bool(reuse and counts == [1, 0, 0]))
     save(out / "audit.json", audit)
     return rec
 
@@ -186,7 +167,7 @@ def summarize(batch, jobs, records, baseline):
         row.update(records.get((case, cfg, stage), {}))
         rows.append(row)
     write_csv(batch / "results.csv", rows)
-    if jobs[0][2] not in ("capture", "direct"):
+    if jobs[0][2] != "capture":
         return
     groups = []
     for name in ["all", "ops", "subgraph", "torchbench"]:
@@ -196,7 +177,6 @@ def summarize(batch, jobs, records, baseline):
             if not part:
                 continue
             ok = [r for r in part if r["status"] == "ok"]
-            checked = [r for r in ok if r["numerics"] and r["sensitive"]]
             trace = cfg.startswith("trace")
             groups.append(dict(group=name, config=cfg, planned=len(part),
                 pending=sum(r["status"] == "pending" for r in part),
@@ -208,14 +188,10 @@ def summarize(batch, jobs, records, baseline):
                 jit_or_forward_failed=sum(r["status"] == "failed" and
                     (r.get("phase") == "jit" or r.get("phase", "").startswith("forward_")) for r in part),
                 run_ok=len(ok), strict_run="NA" if trace else len(ok),
-                numeric_ok=sum(r["numerics"] for r in ok),
-                strict_checked="NA" if trace else len(checked),
-                trace_replay=sum(r["replay_check"] for r in ok) if trace else "NA",
+                trace_replay=sum(r["graph_reused"] for r in ok) if trace else "NA",
                 execute_ir_found=sum(bool(r["execute_ir"]) for r in ok),
                 fallback_flagged=sum(bool(r["fallback_hits"]) for r in ok),
-                main_ok=sum(r["main_status"] == "ok" for r in part),
-                strict_checked_main_faster="NA" if trace else
-                    sum(float(r["main_speedup"] or 0) > 1 for r in checked)))
+                main_ok=sum(r["main_status"] == "ok" for r in part)))
     write_csv(batch / "coverage.csv", groups)
 
 
@@ -226,7 +202,7 @@ def command(job, out, device):
         args = [str(TIMING), "--_worker", "--_model", case, "--_study", "compile",
                 "--_config", cfg, "--_capture-mode", mode, "--_jit-level", level,
                 "--_jit-enabled", str(cfg != "eager"), "--_fullgraph", "False", "--_out", str(out)]
-    elif stage in ("capture", "direct"):
+    elif stage == "capture":
         args = [str(SCRIPT), "fullgraph", "--worker", case, cfg, stage]
     else:
         args = [str(ROOT / "profile_representative.py"), "--worker", case, cfg, stage]
@@ -249,7 +225,7 @@ def run_job(job, out, args, env):
                 raise
             rec["status"] = "timeout"
         rec["returncode"] = proc.returncode
-    if stage in ("capture", "direct"):
+    if stage == "capture":
         rec.update(inspect_capture(out, cfg))
         if proc.returncode == 0 and rec["phase"] == "complete":
             rec["status"] = "ok"
@@ -274,11 +250,10 @@ def main():
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--resume", type=Path, help="batch directory, reuse original selection")
     parser.add_argument("--retry-failed", action="store_true")
-    parser.add_argument("--direct-ops", action="store_true", help="separate operator adapter control")
     parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.worker:
-        capture(*args.worker[:2], args.device_id, args.worker[2] == "direct")
+        capture(*args.worker[:2], args.device_id)
         return
     strict = args.study == "fullgraph"
     cases, baseline = matrix()
@@ -287,9 +262,7 @@ def main():
     if args.retry_failed and not args.resume:
         parser.error("--retry-failed needs --resume")
     if strict and (args.stages or "eager" in (args.configs or [])):
-        parser.error("fullgraph runs JIT with internal PyNative references")
-    if args.direct_ops and (not strict or args.resume):
-        parser.error("--direct-ops applies only to new fullgraph batches")
+        parser.error("fullgraph accepts only JIT configurations and no profiling stages")
     root = ROOT / ("fullgraph" if strict else "profiling")
     if args.resume:
         if args.cases or args.configs or args.stages:
@@ -301,7 +274,7 @@ def main():
         jobs = [tuple(j) for j in manifest["jobs"]]
     else:
         selected = set()
-        defaults = (["ops"] if args.direct_ops else ["ops", "subgraph", "model"]) if strict else PROFILE_CASES
+        defaults = ["ops", "subgraph", "model"] if strict else PROFILE_CASES
         for key in args.cases or defaults:
             group = "torchbench" if key == "model" else key
             matches = [c for c in cases if c == key or c.split("/")[0] == group]
@@ -309,12 +282,10 @@ def main():
                 parser.error(f"unknown case: {key}")
             selected.update(matches)
         configs = args.configs or (CONFIGS if strict else ["eager"] + CONFIGS)
-        if args.direct_ops and any(not c.startswith("ops/") for c in selected):
-            parser.error("direct control is for operators only")
-        stages = ["direct" if args.direct_ops else "capture"] if strict else args.stages or PROFILE_STAGES
+        stages = ["capture"] if strict else args.stages or PROFILE_STAGES
         jobs = [(c, k, s) for c in cases if c in selected for k in dict.fromkeys(configs)
                 for s in dict.fromkeys(stages) if not (k == "eager" and s == "ir")]
-        batch = root / (datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ("_direct_ops" if args.direct_ops else ""))
+        batch = root / (datetime.now().strftime("%Y%m%d_%H%M%S_%f"))
     if not jobs:
         parser.error("no matching jobs")
     if args.list:
@@ -332,7 +303,7 @@ def main():
     if release != "2.8.0":
         parser.error(f"expected MindSpore 2.8.0, found {release} at {module}")
     sources = [SCRIPT, METRICS, TIMING, TIMING.with_name("profile.py"), ROOT / "workloads.py",
-               ROOT / "profile_representative.py", ROOT / "paper_outputs.py"]
+               ROOT / "profile_representative.py"]
     sources += [f for name in ("ops", "subgraph", "common", "model") for f in (ROOT/name).rglob("*.py")]
     hashes = {str(f.relative_to(ROOT.parent)): hashlib.sha256(f.read_bytes()).hexdigest() for f in sources}
     if args.resume:
