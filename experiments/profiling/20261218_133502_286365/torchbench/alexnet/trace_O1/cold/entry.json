@@ -1,0 +1,21 @@
+{
+  "case": "torchbench/alexnet",
+  "config": "trace_O1",
+  "stage": "cold",
+  "device": 0,
+  "batch_size": 2,
+  "forward": "AlexNet.construct",
+  "inputs": [
+    {
+      "shape": [
+        2,
+        3,
+        224,
+        224
+      ],
+      "dtype": "Float32"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}

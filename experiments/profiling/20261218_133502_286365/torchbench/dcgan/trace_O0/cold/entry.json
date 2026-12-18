@@ -1,0 +1,21 @@
+{
+  "case": "torchbench/dcgan",
+  "config": "trace_O0",
+  "stage": "cold",
+  "device": 0,
+  "batch_size": 32,
+  "forward": "Generator.construct",
+  "inputs": [
+    {
+      "shape": [
+        32,
+        100,
+        1,
+        1
+      ],
+      "dtype": "Float32"
+    }
+  ],
+  "mindspore": "2.8.0",
+  "module": "/home/ma-user/work/mindspore/build/package/mindspore/__init__.py"
+}

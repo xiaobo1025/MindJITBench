@@ -1,0 +1,17 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,runtime,CtxGetOverflowAddr,102.66,300,0.342,0.14,1.64,0.032
+host,runtime,DeviceSynchronize,540.24,21,25.726,7.3,77.05,437.756
+host,runtime,KernelLaunchWithHandle,1920.17,330,5.819,2.25,23.52,15.047
+host,acl,MaxPool3DWithArgmaxV2_Tiling,908.69,60,15.145,0.28,79.59,262.146
+host,runtime,MemCopySync,1301.79,10,130.179,119.51,170.42,199.039
+host,runtime,StreamSyncTaskFinish,0,10,0,0,0,0
+host,runtime,StreamSynchronize,15.2,20,0.76,0.57,1.52,0.043
+host,acl,aclnnAddmm,568.79,30,18.96,13.05,36.21,38.08
+host,acl,aclnnConvolution,2494.6,50,49.892,38.81,120.24,150.391
+host,acl,aclnnMaxPool2dWithMask,1263.87,30,42.129,36.79,69.62,43.494
+host,acl,aclnnMaxPool2dWithMaskGetWorkspaceSize,2335.92,30,77.864,70.29,202.36,539.082
+host,acl,aclnnRelu,1127.3,70,16.104,13.05,31.25,14.457
+host,acl,aclrtMemcpyAsync,1420.89,10,142.089,130.05,189.45,270.909
+host,acl,aclrtSynchronizeDeviceWithTimeout,689.03,21,32.811,12.77,88,471.93
+host,acl,aclrtSynchronizeStreamWithTimeout,34.09,10,3.409,3.14,3.87,0.042
+host,node,launch,3951.09,330,11.973,5.05,37.02,33.224

@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "returncode": 0,
+  "files": [
+    "profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_465845_20261218060028071_ascend_ms/ASCEND_PROFILER_OUTPUT/trace_view.json",
+    "profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_465845_20261218060028071_ascend_ms/ASCEND_PROFILER_OUTPUT/kernel_details.csv"
+  ],
+  "directory": "torchbench/dcgan/trace_O1/steady",
+  "timeout_seconds": 1800
+}

@@ -1,0 +1,6 @@
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,Conv2DTranspose,AI_CORE,5,707.893,83.681,141.578,299.706,67.693
+0,TransData,AI_VECTOR_CORE,15,223.324,3.8,14.888,51.78,21.356
+0,BNInfer,AI_VECTOR_CORE,4,74.04,15.62,18.51,24.7,7.08
+0,Relu,AI_VECTOR_CORE,4,30.142,6.241,7.535,8.32,2.882
+0,Tanh,AI_VECTOR_CORE,1,10.34,10.34,10.34,10.34,0.989

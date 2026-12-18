@@ -1,0 +1,28 @@
+[WARNING] CORE(481701,ffff9c804af0,python):2026-12-18-14:04:57.253.372 [mindspore/core/utils/ms_context.cc:534] GetJitLevel] Set jit level to O2 for rank table startup method.
+/home/ma-user/work/miniconda/envs/minbench_env/lib/python3.11/site-packages/numpy/core/getlimits.py:549: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/home/ma-user/work/miniconda/envs/minbench_env/lib/python3.11/site-packages/numpy/core/getlimits.py:89: UserWarning: The value of the smallest subnormal for <class 'numpy.float32'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+/home/ma-user/work/miniconda/envs/minbench_env/lib/python3.11/site-packages/numpy/core/getlimits.py:549: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  setattr(self, word, getattr(machar, word).flat[0])
+/home/ma-user/work/miniconda/envs/minbench_env/lib/python3.11/site-packages/numpy/core/getlimits.py:89: UserWarning: The value of the smallest subnormal for <class 'numpy.float64'> type is zero.
+  return self._float_to_str(self.smallest_subnormal)
+[WARNING] ME(481701:281473307396848,MainProcess):2026-12-18-14:05:07.916.000 [mindspore/context.py:1334] For 'context.set_context', the parameter 'device_target' will be deprecated and removed in a future version. Please use the api mindspore.set_device() instead.
+[WARNING] ME(481701:281473307396848,MainProcess):2026-12-18-14:05:07.917.000 [mindspore/context.py:1334] For 'context.set_context', the parameter 'device_id' will be deprecated and removed in a future version. Please use the api mindspore.set_device() instead.
+[WARNING] ME(481701:281473307396848,MainProcess):2026-12-18-14:05:17.606.000 [mindspore/profiler/schedule.py:225] Profiler won't be using warmup, this can skew profiler results
+/home/ma-user/work/mindspore/build/package/mindspore/profiler/common/profiler_parameters.py:258: UserWarning: when 'profiler_level' is set to 'ProfilerLevel.Level2', 'aic_metrics' cannot be set to 'AicoreMetrics.AiCoreNone', reset to 'AicoreMetrics.PipeUtilization'.
+  warnings.warn(f"when 'profiler_level' is set to '{self.__dict__.get('profiler_level')}', "
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.419 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: backend:ms_backend
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.478 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: options:{}
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.500 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: exc_mode:auto
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.514 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: jit_syntax_level:LAX
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.526 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: debug_level:RELEASE
+[WARNING] PI(481701,ffff9c804af0,python):2026-12-18-14:05:17.761.541 [mindspore/ccsrc/frontend/jit/pi/pi_jit_config.cc:285] Update] Unknown PIJit option: infer_boost:off
+Fri 18 Dec 2026 14:05:21 [INFO] [MSVP] [482585] msprof_common.py: Start analyzing data in "/home/ma-user/work/MindJITBench/experiments/profiling/20261218_133502_286365/torchbench/alexnet/bytecode_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_481701_20261218060517688_ascend_ms/PROF_000001_20261218140517695_PORPINOEFHHOIOIC/host" ...
+Fri 18 Dec 2026 14:05:21 [INFO] [MSVP] [482585] msprof_common.py: It may take few minutes, please be patient ...
+Fri 18 Dec 2026 14:05:21 [INFO] [MSVP] [482585] msprof_common.py: Analysis data in "/home/ma-user/work/MindJITBench/experiments/profiling/20261218_133502_286365/torchbench/alexnet/bytecode_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_481701_20261218060517688_ascend_ms/PROF_000001_20261218140517695_PORPINOEFHHOIOIC/host" finished.
+Fri 18 Dec 2026 14:05:21 [INFO] [MSVP] [482585] msprof_common.py: Start analyzing data in "/home/ma-user/work/MindJITBench/experiments/profiling/20261218_133502_286365/torchbench/alexnet/bytecode_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_481701_20261218060517688_ascend_ms/PROF_000001_20261218140517695_PORPINOEFHHOIOIC/device_0" ...
+Fri 18 Dec 2026 14:05:21 [INFO] [MSVP] [482585] msprof_common.py: It may take few minutes, please be patient ...
+Fri 18 Dec 2026 14:05:22 [INFO] [MSVP] [482585] msprof_common.py: Analysis data in "/home/ma-user/work/MindJITBench/experiments/profiling/20261218_133502_286365/torchbench/alexnet/bytecode_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_481701_20261218060517688_ascend_ms/PROF_000001_20261218140517695_PORPINOEFHHOIOIC/device_0" finished.
+[481701] Start parsing profiling data in sync mode at: /home/ma-user/work/MindJITBench/experiments/profiling/20261218_133502_286365/torchbench/alexnet/bytecode_O0/cold/profile/notebook-7f74bd20-91bc-464e-a310-ec9e0990d2de_481701_20261218060517688_ascend_ms
+[482799] Parsing: [                    ] 0/3 AscendMsprofParser Elapsed: 0s                    [482799] Parsing: [#######             ] 1/3 AscendMsprofParser Elapsed: 4s                    [482799] Parsing: [#######             ] 1/3 FrameworkParser Elapsed: 4s                    [482799] Parsing: [#############       ] 2/3 FrameworkCannRelationParser Elapsed: 4s                    [482799] Parsing: [#############       ] 2/3 FrameworkCannRelationParser Elapsed: 5s                    [482799] Parsing: [####################] 3/3 Done Elapsed: 5s                    

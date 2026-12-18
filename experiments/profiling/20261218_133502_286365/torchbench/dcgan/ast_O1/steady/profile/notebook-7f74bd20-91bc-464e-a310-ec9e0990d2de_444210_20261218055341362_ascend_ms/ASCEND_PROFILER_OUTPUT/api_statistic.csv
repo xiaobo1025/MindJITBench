@@ -1,0 +1,19 @@
+Device_id,Level,API Name,Time(us),Count,Avg(us),Min(us),Max(us),Variance
+host,runtime,CtxGetOverflowAddr,72.7,250,0.291,0.12,3.06,0.058
+host,runtime,DeviceSynchronize,644.86,21,30.708,6.63,115,799.418
+host,runtime,KernelLaunchWithHandle,1714.56,290,5.912,2.31,29.23,19.241
+host,runtime,MemCopySync,386.26,10,38.626,30.63,71.64,163.553
+host,runtime,StreamSyncTaskFinish,0,10,0,0,0,0
+host,runtime,StreamSynchronize,17.55,20,0.878,0.53,2.12,0.107
+host,acl,aclCreateDataBuffer,154.83,240,0.645,0.58,1.48,0.01
+host,acl,aclCreateTensorDesc,197.14,240,0.821,0.63,2.53,0.076
+host,acl,aclDestroyTensorDesc,212.49,240,0.885,0.66,3.87,0.099
+host,acl,aclnnConvolution,2317.53,50,46.351,34.92,120.37,168.061
+host,acl,aclnnRelu,774.05,40,19.351,15.81,37.28,30.305
+host,acl,aclnnTanh,151.58,10,15.158,12.39,26.07,14.68
+host,acl,aclopCompileAndExecute,2440.73,40,61.018,44.22,539.93,5896.612
+host,acl,aclrtMemcpyAsync,501.44,10,50.144,40.45,90.04,258.43
+host,acl,aclrtSynchronizeDeviceWithTimeout,789.57,21,37.599,11.8,126.67,862.393
+host,acl,aclrtSynchronizeStreamWithTimeout,37.44,10,3.744,2.87,5.16,0.391
+host,node,launch,3053.4,290,10.529,5.16,52.18,30.933
+host,acl,opCompile,389.81,40,9.745,8.74,27.37,8.212
