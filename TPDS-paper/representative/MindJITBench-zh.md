@@ -291,7 +291,7 @@ c_w^*(N)
 | Reshape，1024×16 变为 16×1024 | SENet block，通道重标定 | DCGAN（32） |
 | Split，2×1024 沿首维等分为两份 | SwiGLU，门控前馈与残差 | AlexNet（2） |
 
-主批次的 69 个模型中，56 个完成全部配置。按六种 JIT 配置中稳态快于 PyNative 的配置数分组，6、4、2、0 种配置加速的模型分别有 13、15、5、23 个。为考察同一负载上前端选择与调用预算的关系，我们保留 10 个全部加速的模型，并从其余三组各选一个案例，分别为 BERT（`hf_Bert`，掩码语言模型）、DCGAN（生成器）和 AlexNet。13 个模型用于逐例对比，56 个模型用于估计各策略的加速覆盖面。[分组数据](model-coverage.csv)
+13 个算子由逐元素、归约、矩阵计算、访存及选择等典型操作组成；13 个子图覆盖不同计算依赖和局部结构；69 个模型覆盖视觉、语音、文本和多模态等不同。[分组数据](model-coverage.csv)
 
 ## 实验平台。
 主实验环境为 Ascend 910B1、MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14、NumPy 1.26.4。每个用例运行 PyNative 及六个 JIT 配置，各配置在独立进程中执行，运行器种子为 0。主性能实验采用 `PYNATIVE_MODE`、`ms_backend`、`dynamic=0` 和 `fullgraph=False`。
