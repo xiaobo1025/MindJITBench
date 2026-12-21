@@ -241,7 +241,7 @@ $K$ 仅计首次之后的调用，首次持平或领先对应的总调用数为 
 
 ```math
 c_w^{*}(N)\in
-\underset{c\in\mathcal{C}_w}{\operatorname{arg\,min}}\;
+\arg\min_{c\in\mathcal{C}_w}\;
 \widehat{T}_{w,c}(N).
 \qquad (10)
 ```
