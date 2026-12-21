@@ -108,14 +108,9 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 
 用 $w$ 表示由计算结构、输入规格和模型状态确定的实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
 
-```math
-\begin{aligned}
-\mathcal{J} &= \lbrace\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\rbrace
-              \times \lbrace\mathrm{O0},\mathrm{O1}\rbrace, \\
-\mathcal{C} &= \lbrace p\rbrace \cup \mathcal{J}.
-\end{aligned}
-\tag{1}
-```
+<p align="center">
+  <img src="figs/eq-01.svg" alt="式（1）JIT 与全部执行配置集合">
+</p>
 
 对于每个工作负载，MindJITBench 在 PyNative 和六种 JIT 配置下分别进行评测。不同配置使用相同的工作负载构造方式、输入规格、模型状态及随机种子，并在独立进程中执行，以减少不同配置之间的运行时状态和编译缓存干扰。
 
@@ -131,10 +126,9 @@ MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 
 
 **执行兼容性。** 对实例集合 $`\mathcal{W}`$，记在配置 $`c\in\mathcal{C}`$ 下完成全部 100 次同步前向的集合为 $`\mathcal{W}_c`$。执行覆盖率为
 
-```math
-C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
-\tag{2}
-```
+<p align="center">
+  <img src="figs/eq-02.svg" alt="式（2）执行覆盖率">
+</p>
 
 异常退出计入计划数。成功完成计时只反映执行状态，不能据此推断图边界或输出数值等价性。
 
@@ -148,23 +142,15 @@ Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译
 
 记 $`t_{w,c,i}`$ 为第 $i$ 次同步前向的端到端延迟。首次调用延迟 $`F_{w,c}`$ 包含该次计算及按需触发的初始化、捕获与编译等工作。为降低过渡阶段和偶发长尾的影响，将第 21 至 100 次调用的延迟按升序排列，记第 $j$ 个顺序统计量为 $`u_{w,c,(j)}`$。去掉两端各 20 个观测后，取中间 40 个的算术均值作为稳态延迟 $`L_{w,c}`$。
 
-```math
-\begin{aligned}
-F_{w,c} &= t_{w,c,1}, \\
-L_{w,c} &= \frac{1}{40}\sum_{j=21}^{60} u_{w,c,(j)}.
-\end{aligned}
-\tag{3}
-```
+<p align="center">
+  <img src="figs/eq-03.svg" alt="式（3）首次调用与稳态延迟">
+</p>
 
 对成功配对的实例，定义稳态加速比及其在非空集合 $A$ 上的几何平均值
 
-```math
-\begin{aligned}
-S_{w,c} &= \frac{L_{w,p}}{L_{w,c}}, \\
-G_c(A) &= \exp\left(\frac{1}{\lvert A\rvert}\sum_{w\in A}\ln S_{w,c}\right).
-\end{aligned}
-\tag{4}
-```
+<p align="center">
+  <img src="figs/eq-04.svg" alt="式（4）稳态加速比及几何平均">
+</p>
 
 加速比 $`S_{w,c}`$ 大于 1 表示加速，等于 1 表示持平，小于 1 表示减速。每个实例权重相同。比较范围决定集合 $A$ 的取法。
 
@@ -173,29 +159,17 @@ G_c(A) &= \exp\left(\frac{1}{\lvert A\rvert}\sum_{w\in A}\ln S_{w,c}\right).
 
 在实测窗口 $`1 \le N \le 100`$ 内，累计耗时包含过渡步与长尾。累计加速比在相同总调用数 $N$ 下配对计算。
 
-```math
-\begin{aligned}
-T_{w,c}(N) &= \sum_{i=1}^{N} t_{w,c,i}, \\
-R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
-\end{aligned}
-\tag{5}
-```
+<p align="center">
+  <img src="figs/eq-05.svg" alt="式（5）实测累计耗时与累计加速比">
+</p>
 
 ### 3.4 Performance Characterization
 
 结合 MindIR 的算子和数据依赖，以及独立采集的 CPU/NPU 时间线，我们以首末设备任务为界分解 Profiler 步时。设步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。记 $`\lvert U\rvert`$ 为并集时长，重叠任务仅计一次。
 
-```math
-\begin{aligned}
-T_{\mathrm{pre}} &= s-a, \\
-T_{\mathrm{dev}} &= \lvert U\rvert, \\
-T_{\mathrm{gap}} &= e-s-\lvert U\rvert, \\
-T_{\mathrm{post}} &= b-e, \\
-T_{\mathrm{e2e}} &= b-a \\
-&= T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
-\end{aligned}
-\tag{6}
-```
+<p align="center">
+  <img src="figs/eq-06.svg" alt="式（6）端到端步时分解">
+</p>
 
 ![设备活动区间与步时分解](figs/E2E-Latency-Breakdown.svg)
 
@@ -205,52 +179,35 @@ T_{\mathrm{e2e}} &= b-a \\
 
 **回本条件。** 对成功配对的 JIT 配置，定义首次额外成本 $`H_{w,c}`$ 和每次稳态节省 $`D_{w,c}`$，二者采用相同时间单位。
 
-```math
-\begin{aligned}
-H_{w,c} &= F_{w,c}-F_{w,p}, \\
-D_{w,c} &= L_{w,p}-L_{w,c}.
-\end{aligned}
-\tag{7}
-```
+<p align="center">
+  <img src="figs/eq-07.svg" alt="式（7）首次额外成本与稳态单次节省">
+</p>
 
 若输入规格不变、编译产物持续复用，并以稳态延迟近似后续调用，则总计 $N$ 次调用的预计耗时和累计加速比为
 
-```math
-\begin{aligned}
-\widehat{T}_{w,c}(N) &= F_{w,c}+(N-1)L_{w,c}, \\
-\widehat{R}_{w,c}(N) &= \frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
-\end{aligned}
-\tag{8}
-```
+<p align="center">
+  <img src="figs/eq-08.svg" alt="式（8）预计累计耗时与累计加速比">
+</p>
 
 对给定的实例与配置，简记 $`H=H_{w,c}`$、$`D=D_{w,c}`$。回本所需的后续调用数 $`K_{w,c}`$ 是满足 $`H-kD\le 0`$ 的最小非负整数 $k$。若无解则记为无穷大。
 
-```math
-K_{w,c} =
-\begin{cases}
-0, & H\le 0, \\
-\lceil H/D\rceil, & H>0,\quad D>0, \\
-+\infty, & H>0,\quad D\le 0.
-\end{cases}
-\tag{9}
-```
+<p align="center">
+  <img src="figs/eq-09.svg" alt="式（9）预计回本所需的后续调用数">
+</p>
 
 $K$ 仅计首次之后的调用，首次持平或领先对应的总调用数为 $`1+K`$。本文成功配对的首次额外成本均为正。
 
 **预算下的配置选择。** 对正整数预算 $N$，在成功集合 $`\mathcal{C}_w=\lbrace c\in\mathcal{C}\mid w\in\mathcal{W}_c\rbrace`$ 中选择预计累计耗时最短的配置，允许并列。
 
-```math
-c_w^{*}(N)\in
-\underset{c\in\mathcal{C}_w}{\operatorname{arg\,min}}
-\widehat{T}_{w,c}(N).
-\tag{10}
-```
+<p align="center">
+  <img src="figs/eq-10.svg" alt="式（10）给定调用预算下的最优配置">
+</p>
 
 式（5）用于实测窗口内的比较。式（8）至（10）用于估计不同预算下的收益与配置切换点，超过 100 次的部分属于外推。
 
 ## 4 Experimental Setup
 
-### 4.1 工作负载与实验范围
+### 4.1 工作负载
 
 **表 1　主性能实验的实例与配置。** 每个实例分别测试 PyNative 和六种 JIT 配置。
 
@@ -261,7 +218,7 @@ c_w^{*}(N)\in
 | 模型 | 69 | 414 | TorchBench 45 个、Hugging Face 15 个、TIMM 8 个及 Qwen3-0.6B |
 | 合计 | 264 | 1,584 | 加上 264 个 PyNative 基线，共 1,848 条配置记录 |
 
-[原始批次](../../experiments/data/20261208_114721_746682/)含 348 个实例。本文沿用整图实验选定的 13 类算子，纳入每类全部规模，排除其余 6 类的 84 个实例。子图和模型全部纳入。[逐实例附表](Performance-appendix.md)列出基线与加速比，[配对表](all-metrics.csv)保留首次、稳态、实测 100 次累计耗时和预计回本次数。
+MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输入规模，覆盖从 1 到 8,192 的所有二次幂。表 2 给出规模参数与实际张量形状的对应关系。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
 
 **表 2　算子输入规格。** 规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$。同一参数对不同算子代表不同的输入维度。
 
@@ -278,19 +235,29 @@ c_w^{*}(N)\in
 
 子图包括 ResNet block、GEGLU、GQA、MQA、Falcon、CBAM、DARTS、Embedding mixer、Fan-out、MoE branches、NASNet cell、SENet block 和 SwiGLU，保留多算子之间的实际数据依赖。GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。
 
-模型入口包含视觉分类、语音、语言模型、多模态和生成模型等现有基准条目。TorchBench 的代表性模型构建思想见 [2]。不同模型采用基准适配器给定的默认批量及输入。
+完整模型包括来自 TorchBench [2]、Hugging Face 和 TIMM 的 68 个标准模型，以及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
 
-### 4.2 平台与测量协议
+### 4.2 实验平台
 
-主实验环境为 Ascend 910B1、MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14、NumPy 1.26.4。主性能实验采用 `PYNATIVE_MODE`、`ms_backend`、`dynamic=0` 和 `fullgraph=False`。
+实验在 Ascend 910B NPU 上进行，软件环境为 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。MindSpore 运行于 `PYNATIVE_MODE`，JIT 使用 `ms_backend` 后端，并设置 `dynamic=0`。
 
-每个配置在独立进程中运行，种子为 0。模型加载和输入构造在计时窗口之外，开始计时前及每次前向后同步设备。每组实测 100 次，按式（3）计算稳态延迟。[计时复算](../../experiments/analyze.py)和[论文统计](build_figures.py)均读取保存的逐步记录。
+### 4.3 实验方法
 
-### 4.3 图捕获与性能剖析
+**性能测量。** 以 PyNative 为基线，分别测试 AST、Bytecode 和 Trace 在 O0、O1 下的六种 JIT 配置。主性能实验设置 `fullgraph=False`。各配置在独立进程中执行，随机种子固定为 0。模型加载和输入构造在计时前完成。每个实例连续执行 100 次前向计算，计时开始前和每次前向结束后均同步设备。
 
-整图检查覆盖 39 个代表实例，包括规模为 1,024 的 13 个算子、全部子图与 13 个模型。模型从共同成功集合定向选取，覆盖六种配置均加速、部分加速及均减速三种情形。首批 30 例在 910B1 上采集，算子另以直接入口补测，AST 算子补测及新增 9 例使用 910B2。Trace 仅纳入入口与协议一致的 29 例。捕获实验独立于主计时，设备差异限制了跨批次比较。
+**图捕获检查。** 选取输入规模为 1,024 的 13 个算子、全部 13 个子图和 13 个代表模型。模型覆盖全部配置加速、部分配置加速和全部配置减速三种情形。对 AST 和 Bytecode，设置 `fullgraph=True`，在同一编译入口依次执行原输入及两组换值输入。对 Trace，使用 `save_graphs=2` 导出首次前向的 MindIR，按第 3.2 节审计返回值对输入的依赖。符合入口一致性要求的 Trace 实例共 29 个。
 
-性能剖析覆盖 3 个子图和 6 个模型，每例包含全部七种配置。[首批](Profile6-notes.md)使用 910B1，[增量批次](Profile3-notes.md)使用 910B2。首次采集第 0 步，稳态采集前先运行 20 步，再预热 Profiler 两步，记录第 2–11 步，共得到 63 个首次步和 630 个稳态步。各配置取 10 个稳态步按步时升序排列后的第 5 个实际步展示时间分解，并用其余步骤核对现象。加速比和回本次数均来自无插桩主实验。
+**性能剖析。** 使用 MindSpore Profiler 对 3 个子图和 6 个完整模型分别采集七种配置的 CPU/NPU 时间线。首次调用单独采集。稳态剖析先执行 20 次前向，再预热 Profiler 两步，随后连续采集 10 步。将这 10 步按耗时升序排列，选取第 5 步对应的实际时间线展示步时分解，并用其余步骤检查结果的一致性。
+
+### 4.4 指标
+
+**执行覆盖与图捕获。** 报告完成全部 100 次调用的实例比例。AST 和 Bytecode 分别统计严格整图检查的通过数，Trace 单独统计前向 MindIR 审计的通过数、值依赖不完整数和未生成验证图的实例数。
+
+**端到端延迟与加速比。** 首次延迟取第 1 次调用的耗时。将第 21–100 次调用的延迟排序，取中间 40 个值的算术均值作为稳态延迟。以 PyNative 稳态延迟除以 JIT 稳态延迟得到加速比，跨配置比较报告共同成功集合上的几何平均值。
+
+**累计收益。** 实测累计耗时取全部 100 次调用的延迟之和。根据首次额外成本和稳态单次节省估计回本所需的后续调用数，并在给定总调用次数下比较各配置的预计累计耗时。上述性能指标均由[无插桩计时](all-metrics.csv)计算。
+
+**时间线指标。** 按式（6）将剖析步时分为首任务前、设备任务活动、任务间隙和末任务后四部分，结合设备任务数和主机端事件的持续时间定位开销来源。
 
 ## 5 实验结果
 
