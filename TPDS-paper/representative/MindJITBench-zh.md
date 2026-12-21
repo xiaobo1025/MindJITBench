@@ -111,7 +111,7 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 ```math
 \begin{aligned}
 \mathcal{J} &= \lbrace\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\rbrace
-              \times \lbrace\mathrm{O0},\mathrm{O1}\rbrace, \\
+              \times \lbrace\mathrm{O0},\mathrm{O1}\rbrace, \\[2pt]
 \mathcal{C} &= \lbrace p\rbrace \cup \mathcal{J}.
 \end{aligned}
 \qquad (1)
@@ -150,7 +150,7 @@ Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译
 
 ```math
 \begin{aligned}
-F_{w,c} &= t_{w,c,1}, \\
+F_{w,c} &= t_{w,c,1}, \\[2pt]
 L_{w,c} &= \frac{1}{40}\sum_{j=21}^{60} u_{w,c,(j)}.
 \end{aligned}
 \qquad (3)
@@ -160,7 +160,7 @@ L_{w,c} &= \frac{1}{40}\sum_{j=21}^{60} u_{w,c,(j)}.
 
 ```math
 \begin{aligned}
-S_{w,c} &= \frac{L_{w,p}}{L_{w,c}}, \\
+S_{w,c} &= \frac{L_{w,p}}{L_{w,c}}, \\[2pt]
 G_c(A) &= \exp\left(\frac{1}{\lvert A\rvert}\sum_{w\in A}\ln S_{w,c}\right).
 \end{aligned}
 \qquad (4)
@@ -175,7 +175,7 @@ G_c(A) &= \exp\left(\frac{1}{\lvert A\rvert}\sum_{w\in A}\ln S_{w,c}\right).
 
 ```math
 \begin{aligned}
-T_{w,c}(N) &= \sum_{i=1}^{N} t_{w,c,i}, \\
+T_{w,c}(N) &= \sum_{i=1}^{N} t_{w,c,i}, \\[2pt]
 R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
 \end{aligned}
 \qquad (5)
@@ -188,7 +188,7 @@ R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
 ```math
 \begin{gathered}
 \begin{aligned}
-T_{\mathrm{pre}} &= s-a, & T_{\mathrm{dev}} &= \lvert U\rvert, \\
+T_{\mathrm{pre}} &= s-a, & T_{\mathrm{dev}} &= \lvert U\rvert, \\[2pt]
 T_{\mathrm{gap}} &= e-s-\lvert U\rvert, & T_{\mathrm{post}} &= b-e.
 \end{aligned}
 \\[4pt]
@@ -207,7 +207,7 @@ T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\math
 
 ```math
 \begin{aligned}
-H_{w,c} &= F_{w,c}-F_{w,p}, \\
+H_{w,c} &= F_{w,c}-F_{w,p}, \\[2pt]
 D_{w,c} &= L_{w,p}-L_{w,c}.
 \end{aligned}
 \qquad (7)
@@ -217,7 +217,7 @@ D_{w,c} &= L_{w,p}-L_{w,c}.
 
 ```math
 \begin{aligned}
-\widehat{T}_{w,c}(N) &= F_{w,c}+(N-1)L_{w,c}, \\
+\widehat{T}_{w,c}(N) &= F_{w,c}+(N-1)L_{w,c}, \\[2pt]
 \widehat{R}_{w,c}(N) &= \frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
 \end{aligned}
 \qquad (8)
@@ -228,8 +228,8 @@ D_{w,c} &= L_{w,p}-L_{w,c}.
 ```math
 K_{w,c} =
 \begin{cases}
-0, & H\le 0, \\
-\lceil H/D\rceil, & H>0,\quad D>0, \\
+0, & H\le 0, \\[2pt]
+\lceil H/D\rceil, & H>0,\quad D>0, \\[2pt]
 +\infty, & H>0,\quad D\le 0.
 \end{cases}
 \qquad (9)
