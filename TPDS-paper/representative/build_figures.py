@@ -290,21 +290,18 @@ def export_metrics(rows, groups, filename):
 
 
 def check_estimates(rows, groups):
-    """Compare the fitted 100-call total and the alternative post-first mean."""
-    costs, changes, errors = [], [], []
+    """Check fitted 100-call totals against measured cumulative times."""
+    costs, errors = [], []
     for cfg in CONFIGS:
         models = []
         for group, cases in groups.items():
             for w, _ in cases:
-                r, b = rows[w,cfg], rows[w,"eager"]
+                r = rows[w,cfg]
                 if r["status"] != "ok":
                     continue
                 assert r["extra_first_ms"] > 0
                 if group == "Models":
                     models.append(r)
-                s99 = (b["total_ms"]-b["first_ms"])/(r["total_ms"]-r["first_ms"])
-                if (s99 > 1) != (r["steady_speedup"] > 1):
-                    changes.append(dict(workload=w, config=cfg, trimmed=r["steady_speedup"], post_first=s99))
                 errors.append(abs(total(r,100)/r["total_ms"]-1))
         finite = [r["estimated_extra_calls"] for r in models if "estimated_extra_calls" in r]
         standard = [r["steady_speedup"] for r in models if r["workload"] != "model/LLMs/qwen3"
@@ -314,7 +311,6 @@ def check_estimates(rows, groups):
                           median_extra_ms=np.median([r["extra_first_ms"] for r in models]),
                           finite=len(finite), median_k=np.median(finite), min_k=min(finite), max_k=max(finite)))
     write_records("model-costs.csv", costs)
-    write_records("steady-sensitivity.csv", changes)
     print("Absolute relative error at 100 calls (median, p95):", np.percentile(errors, [50,95]))
 
 
