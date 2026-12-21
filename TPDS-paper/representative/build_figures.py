@@ -59,7 +59,7 @@ def coverage_bars(rows, groups):
     ax.set_xticks(range(3), [f"{g} (n={len(cases)})" for g,cases in groups.items()])
     ax.set_ylim(0, 115)
     ax.set_yticks(range(0,101,20))
-    ax.set_ylabel("Completion (%)")
+    ax.set_ylabel("Execution coverage $C(c)$ (%)")
     ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     ax.spines[["right", "top"]].set_visible(False)
     save_figure(fig, "coverage.svg")
@@ -104,7 +104,7 @@ def steady_bars(rows):
         ax.tick_params(length=0, labelsize=8)
         ax.spines[:].set_visible(False)
     fig.legend(handles=handles, loc="upper center", ncol=6, frameon=False, fontsize=9)
-    fig.supylabel("Steady-state speedup over PyNative (×)", x=.008, fontsize=10)
+    fig.supylabel("Steady-state speedup $S_{w,c}$ (×)", x=.008, fontsize=10)
     save_figure(fig, "steady.svg")
     plt.close(fig)
 
@@ -129,12 +129,12 @@ def model_bars(rows, first=False):
                label=cfg.replace("ast", "AST").replace("bytecode", "Bytecode").replace("trace", "Trace").replace("_", "-"))
     ax.set_xticks(centers, [label for _, label in cases], fontsize=9)
     if first:
-        ax.set_ylabel("First-call latency (s)")
+        ax.set_ylabel("First-call latency $F_{w,c}$ (s)")
     else:
         ax.set_yscale("log")
         ax.set_ylim(100, 20000)
         ax.set_yticks([100,300,1000,3000,10000], ["100","300","1k","3k","10k"])
-        ax.set_ylabel("Estimated calls after the first")
+        ax.set_ylabel("Break-even calls $K_{w,c}$")
     ax.set_axisbelow(True)
     ax.grid(axis="y", color="#dce3e5", linewidth=.6)
     ax.spines[["right", "top"]].set_visible(False)
@@ -235,22 +235,23 @@ def budget_figures(rows):
             ratio = total(entries["eager"], n) / total(entries[best], n)
             results.append(dict(workload=case, total_calls=n, fastest_jit=best, predicted_speedup=ratio))
             ax.bar(i+(j-1.5)*.19, ratio, width=.175, color=["#acced9","#579bb1","#236783","#14364c"][j],
-                   label=f"{n:,} calls" if i == 0 else None)
+                   label=f"N = {n:,}" if i == 0 else None)
     write_records("configuration-ranges.csv", ranges)
     write_records("budget-speedups.csv", results)
     axes.flat[-1].legend(*axes.flat[0].get_legend_handles_labels(), loc="center", ncol=2, fontsize=10, frameon=False)
-    curve.supylabel("Estimated total time (s)", fontsize=10)
-    curve.supxlabel("Total forward calls", fontsize=10)
+    curve.supylabel("Estimated time $\\widehat{T}_{w,c}(N)$ (s)", fontsize=10)
+    curve.supxlabel("Total forward calls $N$", fontsize=10)
     ax.set_xticks(range(len(cases)), [name for _,name in cases], fontsize=8)
     ax.axhline(1, color="#343b40", linestyle="--", lw=1)
-    ax.set_ylabel("Best JIT speedup over PyNative (×)")
+    ax.set_ylabel("Best JIT $\\widehat{R}_{w,c}(N)$ (×)")
     ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=4, frameon=False)
+    reg.set_ylabel("Optimal configuration $c_w^*(N)$")
     reg.set_yticks(range(len(cases)), [name for _,name in cases])
     reg.set_xscale("log")
     reg.set_xticks([100,200,500,1000,2000,5000,10000,20000],
                    ["100","200","500","1k","2k","5k","10k","20k"])
     reg.minorticks_off()
-    reg.set(xlim=(100,20000), ylim=(len(cases)-.45,-.94), xlabel="Total forward calls")
+    reg.set(xlim=(100,20000), ylim=(len(cases)-.45,-.94), xlabel="Total forward calls $N$")
     reg.legend(handles=[Patch(facecolor=colors[j], edgecolor="white", hatch="////" if j%2 else None,
                               label=labels[j]) for j in sorted({configs.index(r["config"]) for r in ranges})],
                ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
@@ -329,7 +330,7 @@ def population(rows):
     summary = []
     appendix = ["# MindJITBench 逐实例性能附表", "",
                 "[返回论文](MindJITBench-zh.md) · [全部计时与回本估计](all-metrics.csv)", "",
-                "各行给出 PyNative 稳态延迟（ms）和六种 JIT 的稳态加速比（×）。算子名后为规模参数。"
+                "各行给出 PyNative 稳态延迟 $`L_{w,p}`$（ms）和六种 JIT 的稳态加速比 $`S_{w,c}`$（×）。算子名后为规模参数。"
                 "破折号表示未完成计时。配置按 AST、Bytecode、Trace 排列，每组先 O0 后 O1。", ""]
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.5), sharey=True, layout="constrained")
     scale, panels = plt.subplots(4, 4, figsize=(12, 8), sharex=True, sharey=True, layout="constrained")
@@ -366,7 +367,7 @@ def population(rows):
         ax.axvline(1, color="0.4", ls=":")
         ax.grid(alpha=.2)
     axes[0].set_ylabel("Empirical CDF")
-    fig.supxlabel("Steady-state speedup over PyNative (×)")
+    fig.supxlabel("Steady-state speedup $S_{w,c}$ (×)")
     axes[1].legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1.13), frameon=False, fontsize=9)
     for i,panel in enumerate(panels.flat):
         if i >= 13:
@@ -377,8 +378,8 @@ def population(rows):
         panel.tick_params(labelbottom=i>=9)
         panel.grid(alpha=.2)
     panels.flat[14].legend(*panels.flat[0].get_legend_handles_labels(), ncol=3, loc="center", frameon=False)
-    scale.supxlabel("Input size parameter")
-    scale.supylabel("Steady-state speedup over PyNative (×)")
+    scale.supxlabel("Input size parameter $n$")
+    scale.supylabel("Steady-state speedup $S_{w,c}$ (×)")
     for chart,name in [(fig,"cdf-common.svg"),(scale,"operator-sizes.svg")]:
         save_figure(chart,name)
         plt.close(chart)

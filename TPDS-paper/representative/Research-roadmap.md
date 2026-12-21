@@ -1,6 +1,6 @@
 # MindJITBench 全文研究进度与投稿前工作清单
 
-> **2026-12-21 更新。** 以下保留早期阶段记录。现稿见[论文](MindJITBench-zh.md)第 5 节及[逐实例附表](Performance-appendix.md)。性能统计覆盖 264 个实例（182 个算子输入、13 个子图、69 个模型），39 例用于代表分析。Trace 捕获统一采用[前向 MindIR 审计](trace-mindir.csv)，每档通过 21/29 例。历史缓存命中数据仅用于诊断。图表统一在 [figs](figs/)。
+> **2026-12-21 更新。** 以下保留早期阶段记录。现稿见[论文](MindJITBench-zh.md)第 4 节及[逐实例附表](Performance-appendix.md)。性能统计覆盖 264 个实例（182 个算子输入、13 个子图、69 个模型），39 例用于代表分析。[模型捕获](model-capture.csv)已覆盖 69 个模型，每档 AST、Bytecode 严格执行分别通过 68、53 个，Trace 前向 MindIR 审计通过 65 个。历史缓存命中数据仅用于诊断。图表统一在 [figs](figs/)。
 
 **评估日期：2026-12-18**　｜　[中文全文](MindJITBench-zh.md) · 录用摘要（本地 `TPDS-paper/Bench26-abstract-accepted.md`） · 原论文草稿（本地 `archive/paper/Bench26/Draft-note.pdf`） · 审稿意见（本地 `archive/paper/Bench26/reviewer-comment.md`）
 
@@ -68,7 +68,7 @@
 
 审稿人要求明确三种策略的图捕获判据，尤其是 Trace IR 审计和严格整图验证的可比性；同时要求在共同成功集合上比较不同策略的性能。
 
-主批次有 69 个模型，56 个完成全部配置。六种配置中有 6、4、2、0 种加速的模型分别有 13、15、5、23 个。正文保留 10 个全部加速模型，并加入 BERT、DCGAN 和 AlexNet 各代表其余一类。以 56 个模型衡量总体覆盖，13 个具名案例用于逐例比较。[模型分组](model-coverage.csv) · [分层统计](level-summary.csv) · [论文表 3](MindJITBench-zh.md#522-代表实例与共同成功模型的对照)
+主批次有 69 个模型，56 个完成全部配置。六种配置中有 6、4、2、0 种加速的模型分别有 13、15、5、23 个。正文保留 10 个全部加速模型，并加入 BERT、DCGAN 和 AlexNet 各代表其余一类。以 56 个模型衡量总体覆盖，13 个具名案例用于逐例比较。[模型分组](model-coverage.csv) · [分层统计](level-summary.csv) · [论文表 3](MindJITBench-zh.md#442-代表实例与共同成功模型的对照)
 
 ## 4. RQ1　执行兼容性与图捕获
 

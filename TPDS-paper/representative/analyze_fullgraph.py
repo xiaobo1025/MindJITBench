@@ -1,4 +1,4 @@
-"""Offline audit of the 39-case capture batch. Does not run NPU workloads."""
+"""Rebuild the original capture batch and plot Fig. 5 including all 69 models. Does not run NPU workloads."""
 import argparse
 import csv
 import json
@@ -169,51 +169,66 @@ def summarize(rows):
     return groups
 
 
-def plot(rows):
-    matplotlib.rcParams["svg.hashsalt"] = "paper30-capture"
-    groups = {r["config"]:r for r in rows}
-    for mode in ("ast","bytecode","trace"):
-        low, high = groups[mode+"_O0"], groups[mode+"_O1"]
-        assert all(low[k]==high[k] for k in low if k!="config")
-    fig, axes = plt.subplots(1,2,figsize=(9.7,3.15),layout="constrained",
-                             gridspec_kw={"width_ratios":[1,1]})
-    ax = axes[0]
-    for offset,mode,label,color in [(-.2,"ast","AST","#236783"),(.2,"bytecode","Bytecode","#b25f38")]:
-        row = groups[mode+"_O0"]
-        for i,level in enumerate(("ops","subgraph","torchbench")):
-            x = i+offset
-            value = int(row[level+"_run_ok"])
-            tested = int(row[level+"_tested"])
-            bars = ax.bar(x,value,width=.36,color=color,label=label if i==0 else None)
-            ax.bar_label(bars,labels=[f"{value}/{tested}"],padding=3,fontsize=10)
-    ax.set_xticks(range(3),["Operator","Subgraph","Model"])
-    ax.set_ylim(0,18)
-    ax.set_yticks(range(0,15,2))
-    ax.legend(loc="upper center",ncol=2,frameon=False)
-    ax.set_title("(a) Full-graph capture",loc="left",weight="bold")
-    ax = axes[1]
-    audit_rows = read(HERE/"trace-mindir.csv")
-    results = {cfg: {r["case"]: r["result"] for r in audit_rows if r["config"] == cfg}
-               for cfg in ("trace_O0", "trace_O1")}
-    assert results["trace_O0"] == results["trace_O1"]
-    counts, labels = [], []
-    for level in ("ops", "subgraph", "torchbench"):
-        values = [v for k, v in results["trace_O0"].items() if k.startswith(level+"/")]
-        counts.append(values.count("pass"))
-        labels.append(f"{counts[-1]}/{len(values)}")
-    bars = ax.bar(range(3), counts, width=.48, color="#337862", label="Input dependencies preserved")
-    ax.bar_label(bars, labels=labels, padding=3, fontsize=10)
-    ax.set_xticks(range(3),["Operator","Subgraph","Model"])
-    ax.set_ylim(0,18)
-    ax.set_yticks(range(0,15,2))
-    ax.legend(loc="upper center",ncol=2,frameon=False)
-    ax.set_title("(b) Trace: forward MindIR audit",loc="left",weight="bold")
-    for a in axes:
-        a.set_axisbelow(True)
-        a.grid(axis="y",color="#dce3e5",linewidth=.6)
-        a.spines[:].set_visible(False)
-        a.tick_params(length=0)
-        a.set_ylabel("Cases")
+def combined_summary():
+    """Use archived non-model cases and the complete 69-model evidence exactly once."""
+    def group_of(case):
+        return case.split("/")[0] if case.startswith(("ops/", "subgraph/")) else "model"
+
+    timing = {(r["workload"],r["config"]):r for r in read(HERE/"all-metrics.csv")}
+
+    strict = [r for r in read(HERE/"capture-cases.csv") if group_of(r["case"]) != "model" and r["fullgraph_ok"]]
+    trace = [dict(r, audit=r["result"]) for r in read(HERE/"trace-mindir.csv") if group_of(r["case"]) != "model"]
+    rows = strict + trace + read(HERE/"model-capture.csv")
+    checks = {}
+    summary = []
+    for mode in ("ast", "bytecode", "trace"):
+        for level in ("O0", "O1"):
+            cfg = f"{mode}_{level}"
+            part = [r for r in rows if r["config"] == cfg]
+            outcomes = {r["case"]: r["audit"] if mode == "trace" else
+                        ("pass" if r["fullgraph_ok"] == "1" else "failed") for r in part}
+            assert len(outcomes) == len(part) == (85 if mode == "trace" else 95)
+            if level == "O1":
+                assert checks[mode] == outcomes
+            checks[mode] = outcomes
+            for group in ("ops", "subgraph", "model"):
+                cases = [w for w in outcomes if group_of(w) == group]
+                paired = [timing[w,cfg] for w in cases
+                          if outcomes[w]=="pass" and timing[w,cfg]["status"]=="ok"]
+                summary.append(dict(config=cfg, group=group, tested=len(cases),
+                    passed=sum(outcomes[w]=="pass" for w in cases),
+                    passed_and_timed=len(paired),
+                    passed_and_faster=sum(float(r["steady_speedup"]) > 1 for r in paired),
+                    strict_failed=sum(outcomes[w]=="failed" for w in cases) if mode!="trace" else "",
+                    incomplete=sum(outcomes[w]=="incomplete" for w in cases) if mode=="trace" else "",
+                    no_graph=sum(outcomes[w]=="no_graph" for w in cases) if mode=="trace" else ""))
+    write("capture-overview.csv", summary)
+    return {(r["config"],r["group"]):r for r in summary}
+
+
+def plot():
+    matplotlib.rcParams["svg.hashsalt"] = "paper-capture"
+    rows = combined_summary()
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.25), layout="constrained")
+    for idx, mode, dx, label, color in [(0,"ast",-.21,"AST","#236783"),
+            (0,"bytecode",.21,"Bytecode","#b25f38"), (1,"trace",0,"Trace","#337862")]:
+        ax = axes[idx]
+        data = [rows[mode+"_O0", g] for g in ("ops","subgraph","model")]
+        bars = ax.bar([i+dx for i in range(3)], [100*r["passed"]/r["tested"] for r in data],
+                      width=.37 if not idx else .48, color=color, label=label)
+        ax.bar_label(bars, labels=[f"{r['passed']}/{r['tested']}" for r in data],
+                     padding=3, fontsize=9)
+    for ax,title in zip(axes,["(a) Strict full-graph execution", "(b) Forward MindIR audit"]):
+        ax.set_title(title, loc="left", weight="bold", fontsize=11)
+        ax.set_xticks(range(3), ["Operator","Subgraph","Model"])
+        ax.set_ylim(0,132)
+        ax.set_yticks(range(0,101,25))
+        ax.legend(loc="upper center", ncol=2, frameon=False, fontsize=9)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y",color="#dce3e5",linewidth=.6)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0)
+        ax.set_ylabel("Pass rate (%)")
     target = HERE/"figs/capture.svg"
     fig.savefig(target,metadata={"Date":None})
     target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")
@@ -228,4 +243,4 @@ if __name__=="__main__":
         rows = records()
         write("capture-cases.csv",rows)
         write("capture-summary.csv",summarize(rows))
-    plot(read(HERE/"capture-summary.csv"))
+    plot()

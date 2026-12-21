@@ -1,0 +1,415 @@
+case,config,batch,main_status,steady_speedup,phase,error,fullgraph_ok,audit,inputs,ir,missing_args,fallback,value_ops
+huggingface/BartForConditionalGeneration,ast_O0,20261221_153534_095609,ok,0.9828776556935487,complete,,1,,,,,,
+huggingface/BartForConditionalGeneration,ast_O1,20261221_153534_095609,ok,0.9805419141806446,complete,,1,,,,,,
+huggingface/BartForConditionalGeneration,bytecode_O0,20261221_153534_095609,ok,0.9082866942030116,forward_0,unsupported_function,0,,,,,,
+huggingface/BartForConditionalGeneration,bytecode_O1,20261221_153534_095609,ok,0.9079581744487097,forward_0,unsupported_function,0,,,,,,
+huggingface/BartForConditionalGeneration,trace_O0,20261221_153534_095609,ok,0.1271307275911032,complete,,,pass,2,28_validate_0383.ir,,0,AddExt:99 BatchMatMulExt:72 Dense:192 Depend:1 Gather:4 GeLU:24 LayerNorm:62 Load:512 MatMulExt:1 Muls:36 Reshape:366 Softmax:36 Transpose:181 TupleGetItem:62
+huggingface/BartForConditionalGeneration,trace_O1,20261221_153534_095609,ok,0.1273502840020546,complete,,,pass,2,28_validate_0383.ir,,0,AddExt:99 BatchMatMulExt:72 Dense:192 Depend:1 Gather:4 GeLU:24 LayerNorm:62 Load:512 MatMulExt:1 Muls:36 Reshape:366 Softmax:36 Transpose:181 TupleGetItem:62
+huggingface/BertForMaskedLM,ast_O0,20261221_153534_095609,ok,0.9792548754989111,complete,,1,,,,,,
+huggingface/BertForMaskedLM,ast_O1,20261221_153534_095609,ok,0.979567345879728,complete,,1,,,,,,
+huggingface/BertForMaskedLM,bytecode_O0,20261221_153534_095609,ok,0.9602893055229252,complete,,1,,,,,,
+huggingface/BertForMaskedLM,bytecode_O1,20261221_153534_095609,ok,0.9595336723122314,complete,,1,,,,,,
+huggingface/BertForMaskedLM,trace_O0,20261221_153534_095609,ok,0.0454829613637485,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+huggingface/BertForMaskedLM,trace_O1,20261221_153534_095609,ok,0.045502625033619744,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+huggingface/BertForQuestionAnswering,ast_O0,20261221_153534_095609,ok,0.9871168695528543,complete,,1,,,,,,
+huggingface/BertForQuestionAnswering,ast_O1,20261221_153534_095609,ok,0.9858832803560561,complete,,1,,,,,,
+huggingface/BertForQuestionAnswering,bytecode_O0,20261221_153534_095609,ok,0.9576688424293042,complete,,1,,,,,,
+huggingface/BertForQuestionAnswering,bytecode_O1,20261221_153534_095609,ok,0.9620725089843178,complete,,1,,,,,,
+huggingface/BertForQuestionAnswering,trace_O0,20261221_153534_095609,ok,0.9651263936321781,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:26 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:12 LayerNorm:25 Load:199 Reshape:100 Softmax:12 Transpose:60 TupleGetItem:25
+huggingface/BertForQuestionAnswering,trace_O1,20261221_153534_095609,ok,0.9646604807535049,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:26 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:12 LayerNorm:25 Load:199 Reshape:100 Softmax:12 Transpose:60 TupleGetItem:25
+huggingface/CamemBert,ast_O0,20261221_153534_095609,ok,0.9801242437693257,complete,,1,,,,,,
+huggingface/CamemBert,ast_O1,20261221_153534_095609,ok,0.9791521266753285,complete,,1,,,,,,
+huggingface/CamemBert,bytecode_O0,20261221_153534_095609,ok,0.9537534415116824,complete,,1,,,,,,
+huggingface/CamemBert,bytecode_O1,20261221_153534_095609,ok,0.9553155127698215,complete,,1,,,,,,
+huggingface/CamemBert,trace_O0,20261221_153534_095609,ok,0.04361118410541611,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+huggingface/CamemBert,trace_O1,20261221_153534_095609,ok,0.04359895461152335,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+huggingface/DistilBertForMaskedLM,ast_O0,20261221_153534_095609,ok,0.9658356225227821,complete,,1,,,,,,
+huggingface/DistilBertForMaskedLM,ast_O1,20261221_153534_095609,ok,0.966563675385286,complete,,1,,,,,,
+huggingface/DistilBertForMaskedLM,bytecode_O0,20261221_153534_095609,ok,0.9643754368603579,complete,,1,,,,,,
+huggingface/DistilBertForMaskedLM,bytecode_O1,20261221_153534_095609,ok,0.9634122759491913,complete,,1,,,,,,
+huggingface/DistilBertForMaskedLM,trace_O0,20261221_153534_095609,failed,,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:7 LayerNorm:14 Load:105 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:14
+huggingface/DistilBertForMaskedLM,trace_O1,20261221_153534_095609,failed,,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:7 LayerNorm:14 Load:105 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:14
+huggingface/DistilBertForQuestionAnswering,ast_O0,20261221_153534_095609,ok,0.9821198824945689,complete,,1,,,,,,
+huggingface/DistilBertForQuestionAnswering,ast_O1,20261221_153534_095609,ok,0.9823980970805523,complete,,1,,,,,,
+huggingface/DistilBertForQuestionAnswering,bytecode_O0,20261221_153534_095609,ok,0.9802900655475192,complete,,1,,,,,,
+huggingface/DistilBertForQuestionAnswering,bytecode_O1,20261221_153534_095609,ok,0.98102651395456,complete,,1,,,,,,
+huggingface/DistilBertForQuestionAnswering,trace_O0,20261221_153534_095609,ok,0.9863088116847792,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:13 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:6 LayerNorm:13 Load:102 Reshape:51 Softmax:6 Transpose:30 TupleGetItem:13
+huggingface/DistilBertForQuestionAnswering,trace_O1,20261221_153534_095609,ok,0.9868417147341223,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:13 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:6 LayerNorm:13 Load:102 Reshape:51 Softmax:6 Transpose:30 TupleGetItem:13
+huggingface/DistillGPT2,ast_O0,20261221_153534_095609,ok,0.9695183254473049,complete,,1,,,,,,
+huggingface/DistillGPT2,ast_O1,20261221_153534_095609,ok,0.9712431639360809,complete,,1,,,,,,
+huggingface/DistillGPT2,bytecode_O0,20261221_153534_095609,ok,0.9542739439570852,complete,,1,,,,,,
+huggingface/DistillGPT2,bytecode_O1,20261221_153534_095609,ok,0.9539458321561427,complete,,1,,,,,,
+huggingface/DistillGPT2,trace_O0,20261221_153534_095609,ok,0.019031286438107843,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:36 Depend:1 Div:6 Gather:2 GeLU:6 LayerNorm:13 Load:101 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:13
+huggingface/DistillGPT2,trace_O1,20261221_153534_095609,ok,0.019065929651444182,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:36 Depend:1 Div:6 Gather:2 GeLU:6 LayerNorm:13 Load:101 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:13
+huggingface/GPT2ForSequenceClassification,ast_O0,20261221_153534_095609,ok,0.9597298671205562,complete,,1,,,,,,
+huggingface/GPT2ForSequenceClassification,ast_O1,20261221_153534_095609,ok,0.9612181061846728,complete,,1,,,,,,
+huggingface/GPT2ForSequenceClassification,bytecode_O0,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+huggingface/GPT2ForSequenceClassification,bytecode_O1,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+huggingface/GPT2ForSequenceClassification,trace_O0,20261221_153534_095609,ok,0.9624922454076115,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:37 BatchMatMulExt:24 Dense:73 Depend:1 Gather:2 GeLU:12 LayerNorm:25 Load:197 Muls:12 Reshape:123 Softmax:12 StridedSlice:1 Transpose:60 TupleGetItem:25
+huggingface/GPT2ForSequenceClassification,trace_O1,20261221_153534_095609,ok,0.962518032742083,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:37 BatchMatMulExt:24 Dense:73 Depend:1 Gather:2 GeLU:12 LayerNorm:25 Load:197 Muls:12 Reshape:123 Softmax:12 StridedSlice:1 Transpose:60 TupleGetItem:25
+huggingface/Phi-4-mini-instruct,ast_O0,20261221_153534_095609,ok,1.148662960427173,complete,,1,,,,,,
+huggingface/Phi-4-mini-instruct,ast_O1,20261221_153534_095609,ok,1.283376729192591,complete,,1,,,,,,
+huggingface/Phi-4-mini-instruct,bytecode_O0,20261221_153534_095609,failed,,forward_0,data_dependent_control,0,,,,,,
+huggingface/Phi-4-mini-instruct,bytecode_O1,20261221_153534_095609,failed,,forward_0,data_dependent_control,0,,,,,,
+huggingface/Phi-4-mini-instruct,trace_O0,20261221_153534_095609,failed,,forward_0,int64_error,,no_graph,3,,,,
+huggingface/Phi-4-mini-instruct,trace_O1,20261221_153534_095609,failed,,forward_0,int64_error,,no_graph,3,,,,
+huggingface/T5ForConditionalGeneration,ast_O0,20261221_153534_095609,ok,1.0129770337832988,complete,,1,,,,,,
+huggingface/T5ForConditionalGeneration,ast_O1,20261221_153534_095609,ok,1.0103758273894023,complete,,1,,,,,,
+huggingface/T5ForConditionalGeneration,bytecode_O0,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/T5ForConditionalGeneration,bytecode_O1,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/T5ForConditionalGeneration,trace_O0,20261221_153534_095609,ok,0.04581628039038825,complete,,,incomplete,2,28_validate_0265.ir,0,0,AddExt:49 AddScalar:31 BatchMatMulExt:36 Dense:96 Depend:1 ExpandDims:2 Gather:3 Load:131 MatMulExt:1 MeanExt:31 Mul:94 Muls:1 ReLU:12 Reshape:184 Rsqrt:31 Softmax:18 StridedSlice:2 Transpose:93
+huggingface/T5ForConditionalGeneration,trace_O1,20261221_153534_095609,ok,0.04553738830787284,complete,,,incomplete,2,28_validate_0265.ir,0,0,AddExt:49 AddScalar:31 BatchMatMulExt:36 Dense:96 Depend:1 ExpandDims:2 Gather:3 Load:131 MatMulExt:1 MeanExt:31 Mul:94 Muls:1 ReLU:12 Reshape:184 Rsqrt:31 Softmax:18 StridedSlice:2 Transpose:93
+huggingface/bart-base,ast_O0,20261221_153534_095609,ok,1.2021676852528989,complete,,1,,,,,,
+huggingface/bart-base,ast_O1,20261221_153534_095609,ok,1.2512584555172177,complete,,1,,,,,,
+huggingface/bart-base,bytecode_O0,20261221_153534_095609,ok,0.5307302844203968,forward_0,unsupported_function,0,,,,,,
+huggingface/bart-base,bytecode_O1,20261221_153534_095609,ok,0.5235652200994724,forward_0,unsupported_function,0,,,,,,
+huggingface/bart-base,trace_O0,20261221_153534_095609,ok,0.17451452064776368,complete,,,pass,2,28_validate_0725.ir,,0,AddExt:51 BatchMatMulExt:36 Cast:64 Dense:96 Depend:1 Gather:4 GeLU:12 LayerNorm:32 Load:260 MatMulExt:1 Muls:18 Reshape:186 Softmax:18 Transpose:91 TupleGetItem:32
+huggingface/bart-base,trace_O1,20261221_153534_095609,ok,0.1742690870544251,complete,,,pass,2,28_validate_0725.ir,,0,AddExt:51 BatchMatMulExt:36 Cast:64 Dense:96 Depend:1 Gather:4 GeLU:12 LayerNorm:32 Load:260 MatMulExt:1 Muls:18 Reshape:186 Softmax:18 Transpose:91 TupleGetItem:32
+huggingface/bart-large-cnn,ast_O0,20261221_153534_095609,ok,0.9646099835870788,complete,,1,,,,,,
+huggingface/bart-large-cnn,ast_O1,20261221_153534_095609,ok,0.9723541186376372,complete,,1,,,,,,
+huggingface/bart-large-cnn,bytecode_O0,20261221_153534_095609,ok,0.5182392274286445,forward_0,unsupported_function,0,,,,,,
+huggingface/bart-large-cnn,bytecode_O1,20261221_153534_095609,ok,0.5369727086495723,forward_0,unsupported_function,0,,,,,,
+huggingface/bart-large-cnn,trace_O0,20261221_153534_095609,ok,0.35619775852725416,complete,,,pass,2,28_validate_0725.ir,,0,AddExt:99 BatchMatMulExt:72 Cast:124 Dense:192 Depend:1 Gather:4 GeLU:24 LayerNorm:62 Load:512 MatMulExt:1 Muls:36 Reshape:366 Softmax:36 Transpose:181 TupleGetItem:62
+huggingface/bart-large-cnn,trace_O1,20261221_153534_095609,ok,0.35525833289487696,complete,,,pass,2,28_validate_0725.ir,,0,AddExt:99 BatchMatMulExt:72 Cast:124 Dense:192 Depend:1 Gather:4 GeLU:24 LayerNorm:62 Load:512 MatMulExt:1 Muls:36 Reshape:366 Softmax:36 Transpose:181 TupleGetItem:62
+huggingface/biogpt,ast_O0,20261221_153534_095609,failed,,forward_0,getattr_error,0,,,,,,
+huggingface/biogpt,ast_O1,20261221_153534_095609,failed,,forward_0,getattr_error,0,,,,,,
+huggingface/biogpt,bytecode_O0,20261221_153534_095609,failed,,forward_0,data_dependent_control,0,,,,,,
+huggingface/biogpt,bytecode_O1,20261221_153534_095609,failed,,forward_0,data_dependent_control,0,,,,,,
+huggingface/biogpt,trace_O0,20261221_153534_095609,failed,,forward_0,int64_error,,no_graph,2,,,,
+huggingface/biogpt,trace_O1,20261221_153534_095609,failed,,forward_0,int64_error,,no_graph,2,,,,
+huggingface/t5-base,ast_O0,20261221_153534_095609,ok,1.0089363867171124,complete,,1,,,,,,
+huggingface/t5-base,ast_O1,20261221_153534_095609,ok,1.0171375930387208,complete,,1,,,,,,
+huggingface/t5-base,bytecode_O0,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/t5-base,bytecode_O1,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/t5-base,trace_O0,20261221_153534_095609,ok,0.22745263241762706,complete,,,pass,2,28_validate_0265.ir,,0,AddExt:97 AddScalar:62 BatchMatMulExt:72 Dense:192 Depend:1 ExpandDims:2 Gather:4 Load:257 MatMulExt:1 MeanExt:62 Mul:186 Muls:1 ReLU:24 Reshape:366 Rsqrt:62 Softmax:36 StridedSlice:2 Transpose:183
+huggingface/t5-base,trace_O1,20261221_153534_095609,ok,0.22734836598437316,complete,,,pass,2,28_validate_0265.ir,,0,AddExt:97 AddScalar:62 BatchMatMulExt:72 Dense:192 Depend:1 ExpandDims:2 Gather:4 Load:257 MatMulExt:1 MeanExt:62 Mul:186 Muls:1 ReLU:24 Reshape:366 Rsqrt:62 Softmax:36 StridedSlice:2 Transpose:183
+huggingface/t5-small,ast_O0,20261221_153534_095609,ok,1.0160909824662252,complete,,1,,,,,,
+huggingface/t5-small,ast_O1,20261221_153534_095609,ok,1.0181629527854892,complete,,1,,,,,,
+huggingface/t5-small,bytecode_O0,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/t5-small,bytecode_O1,20261221_153534_095609,failed,,forward_0,unsupported_function,0,,,,,,
+huggingface/t5-small,trace_O0,20261221_153534_095609,ok,0.04568704833860112,complete,,,pass,2,28_validate_0265.ir,,0,AddExt:49 AddScalar:32 BatchMatMulExt:36 Dense:96 Depend:1 ExpandDims:2 Gather:4 Load:131 MatMulExt:1 MeanExt:32 Mul:96 Muls:1 ReLU:12 Reshape:186 Rsqrt:32 Softmax:18 StridedSlice:2 Transpose:93
+huggingface/t5-small,trace_O1,20261221_153534_095609,ok,0.045922206770824425,complete,,,pass,2,28_validate_0265.ir,,0,AddExt:49 AddScalar:32 BatchMatMulExt:36 Dense:96 Depend:1 ExpandDims:2 Gather:4 Load:131 MatMulExt:1 MeanExt:32 Mul:96 Muls:1 ReLU:12 Reshape:186 Rsqrt:32 Softmax:18 StridedSlice:2 Transpose:93
+timm/convmixer_768_32,ast_O0,20261221_153534_095609,ok,0.9666543385376466,complete,,1,,,,,,
+timm/convmixer_768_32,ast_O1,20261221_153534_095609,ok,0.9646312117909952,complete,,1,,,,,,
+timm/convmixer_768_32,bytecode_O0,20261221_153534_095609,ok,0.9421695973485079,complete,,1,,,,,,
+timm/convmixer_768_32,bytecode_O1,20261221_153534_095609,ok,0.9482115457493122,complete,,1,,,,,,
+timm/convmixer_768_32,trace_O0,20261221_153534_095609,ok,0.8547542908702019,complete,,,pass,1,28_validate_0147.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:32 BatchNorm:65 Conv2DExt:65 Dense:1 Depend:1 FlattenExt:1 GeLU:65 Load:392 TupleGetItem:65
+timm/convmixer_768_32,trace_O1,20261221_153534_095609,ok,0.8558018536695459,complete,,,pass,1,28_validate_0147.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:32 BatchNorm:65 Conv2DExt:65 Dense:1 Depend:1 FlattenExt:1 GeLU:65 Load:392 TupleGetItem:65
+timm/deit_base_distilled_patch16_224,ast_O0,20261221_153534_095609,ok,0.95737842205184,complete,,1,,,,,,
+timm/deit_base_distilled_patch16_224,ast_O1,20261221_153534_095609,ok,0.9501101659829189,complete,,1,,,,,,
+timm/deit_base_distilled_patch16_224,bytecode_O0,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/deit_base_distilled_patch16_224,bytecode_O1,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/deit_base_distilled_patch16_224,trace_O0,20261221_153534_095609,ok,0.6318615487406224,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:26 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:74 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:203 MakeTuple:1 Muls:1 Reshape:97 Softmax:12 StridedSlice:2 Tile:2 Transpose:61 TupleGetItem:25
+timm/deit_base_distilled_patch16_224,trace_O1,20261221_153534_095609,ok,0.6297320203944959,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:26 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:74 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:203 MakeTuple:1 Muls:1 Reshape:97 Softmax:12 StridedSlice:2 Tile:2 Transpose:61 TupleGetItem:25
+timm/deit_tiny_patch16_224.fb_in1k,ast_O0,20261221_153534_095609,ok,0.9379472190634138,complete,,1,,,,,,
+timm/deit_tiny_patch16_224.fb_in1k,ast_O1,20261221_153534_095609,ok,0.9365116767547044,complete,,1,,,,,,
+timm/deit_tiny_patch16_224.fb_in1k,bytecode_O0,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/deit_tiny_patch16_224.fb_in1k,bytecode_O1,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/deit_tiny_patch16_224.fb_in1k,trace_O0,20261221_153534_095609,ok,0.2696587527638902,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:26 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:74 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:203 MakeTuple:1 Muls:1 Reshape:97 Softmax:12 StridedSlice:2 Tile:2 Transpose:61 TupleGetItem:25
+timm/deit_tiny_patch16_224.fb_in1k,trace_O1,20261221_153534_095609,ok,0.26867221201859265,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:26 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:74 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:203 MakeTuple:1 Muls:1 Reshape:97 Softmax:12 StridedSlice:2 Tile:2 Transpose:61 TupleGetItem:25
+timm/mnasnet_100,ast_O0,20261221_153534_095609,ok,0.8205629636152774,complete,,1,,,,,,
+timm/mnasnet_100,ast_O1,20261221_153534_095609,ok,0.8223802945959828,complete,,1,,,,,,
+timm/mnasnet_100,bytecode_O0,20261221_153534_095609,ok,0.7181181161680622,complete,,1,,,,,,
+timm/mnasnet_100,bytecode_O1,20261221_153534_095609,ok,0.7227462970126478,complete,,1,,,,,,
+timm/mnasnet_100,trace_O0,20261221_153534_095609,ok,0.299594593133152,complete,,,pass,1,28_validate_2389.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:36 TupleGetItem:52
+timm/mnasnet_100,trace_O1,20261221_153534_095609,ok,0.29733710507508515,complete,,,pass,1,28_validate_2389.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:36 TupleGetItem:52
+timm/mobilenetv2_100,ast_O0,20261221_153534_095609,ok,0.8123339719634607,complete,,1,,,,,,
+timm/mobilenetv2_100,ast_O1,20261221_153534_095609,ok,0.7937425559809312,complete,,1,,,,,,
+timm/mobilenetv2_100,bytecode_O0,20261221_153534_095609,ok,0.7204748926987129,complete,,1,,,,,,
+timm/mobilenetv2_100,bytecode_O1,20261221_153534_095609,ok,0.7221235675700903,complete,,1,,,,,,
+timm/mobilenetv2_100,trace_O0,20261221_153534_095609,ok,0.32306242744080066,complete,,,pass,1,28_validate_2271.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52
+timm/mobilenetv2_100,trace_O1,20261221_153534_095609,ok,0.32207270498153795,complete,,,pass,1,28_validate_2271.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52
+timm/regnety_002,ast_O0,20261221_153534_095609,ok,0.872642928195667,complete,,1,,,,,,
+timm/regnety_002,ast_O1,20261221_153534_095609,ok,0.8755068162155442,complete,,1,,,,,,
+timm/regnety_002,bytecode_O0,20261221_153534_095609,ok,0.7449668880402396,complete,,1,,,,,,
+timm/regnety_002,bytecode_O1,20261221_153534_095609,ok,0.7429715408512576,complete,,1,,,,,,
+timm/regnety_002,trace_O0,20261221_153534_095609,ok,0.22992376436003337,complete,,,pass,1,28_validate_1091.ir,,0,AdaptiveAvgPool2DExt:14 AddExt:13 BatchNorm:31 Conv2DExt:57 Dense:1 Depend:1 FlattenExt:1 Load:209 Mul:13 ReLU:53 Sigmoid:13 TupleGetItem:31
+timm/regnety_002,trace_O1,20261221_153534_095609,ok,0.22910746058549308,complete,,,pass,1,28_validate_1091.ir,,0,AdaptiveAvgPool2DExt:14 AddExt:13 BatchNorm:31 Conv2DExt:57 Dense:1 Depend:1 FlattenExt:1 Load:209 Mul:13 ReLU:53 Sigmoid:13 TupleGetItem:31
+timm/repvgg_a2,ast_O0,20261221_153534_095609,ok,1.0687512948785984,complete,,1,,,,,,
+timm/repvgg_a2,ast_O1,20261221_153534_095609,ok,1.0965452581229864,complete,,1,,,,,,
+timm/repvgg_a2,bytecode_O0,20261221_153534_095609,ok,0.9377019594046178,complete,,1,,,,,,
+timm/repvgg_a2,bytecode_O1,20261221_153534_095609,ok,0.9529620503197065,complete,,1,,,,,,
+timm/repvgg_a2,trace_O0,20261221_153534_095609,ok,0.36074680426423106,complete,,,pass,1,28_validate_0619.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:39 BatchNorm:61 Conv2DExt:44 Dense:1 Depend:1 FlattenExt:1 Load:290 ReLU:22 TupleGetItem:61
+timm/repvgg_a2,trace_O1,20261221_153534_095609,ok,0.3625684577392906,complete,,,pass,1,28_validate_0619.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:39 BatchNorm:61 Conv2DExt:44 Dense:1 Depend:1 FlattenExt:1 Load:290 ReLU:22 TupleGetItem:61
+timm/vit_base_patch16_224,ast_O0,20261221_153534_095609,ok,0.9579929098636448,complete,,1,,,,,,
+timm/vit_base_patch16_224,ast_O1,20261221_153534_095609,ok,0.9533264371495088,complete,,1,,,,,,
+timm/vit_base_patch16_224,bytecode_O0,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/vit_base_patch16_224,bytecode_O1,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+timm/vit_base_patch16_224,trace_O0,20261221_153534_095609,ok,0.6304540663048578,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:25 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:73 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:200 MakeTuple:1 Reshape:97 Softmax:12 StridedSlice:1 Tile:1 Transpose:61 TupleGetItem:25
+timm/vit_base_patch16_224,trace_O1,20261221_153534_095609,ok,0.6315920964058218,complete,,,pass,1,28_validate_0147.ir,,0,AddExt:25 BatchMatMulExt:24 Concat:1 Conv2DExt:1 Dense:73 Depend:1 Div:12 GeLU:12 LayerNorm:25 Load:200 MakeTuple:1 Reshape:97 Softmax:12 StridedSlice:1 Tile:1 Transpose:61 TupleGetItem:25
+torchbench/BERT_pytorch,ast_O0,20261221_153534_095609,ok,2.3331156333582133,complete,,1,,,,,,
+torchbench/BERT_pytorch,ast_O1,20261221_153534_095609,ok,2.3072615138284323,complete,,1,,,,,,
+torchbench/BERT_pytorch,bytecode_O0,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+torchbench/BERT_pytorch,bytecode_O1,20261221_153534_095609,failed,,forward_0,copy_error,0,,,,,,
+torchbench/BERT_pytorch,trace_O0,20261221_153534_095609,ok,0.053996656432801465,complete,,,pass,2,28_validate_0501.ir,,0,AddExt:10 BatchMatMulExt:8 Dense:26 Depend:1 Div:4 Gather:3 GeLU:4 LayerNorm:8 Load:71 MakeTuple:1 Reshape:36 Softmax:4 StridedSlice:1 Transpose:20 TupleGetItem:8
+torchbench/BERT_pytorch,trace_O1,20261221_153534_095609,ok,0.05410686474491656,complete,,,pass,2,28_validate_0501.ir,,0,AddExt:10 BatchMatMulExt:8 Dense:26 Depend:1 Div:4 Gather:3 GeLU:4 LayerNorm:8 Load:71 MakeTuple:1 Reshape:36 Softmax:4 StridedSlice:1 Transpose:20 TupleGetItem:8
+torchbench/LearningToPaint,ast_O0,20261221_153534_095609,ok,1.0149268917378775,complete,,1,,,,,,
+torchbench/LearningToPaint,ast_O1,20261221_153534_095609,ok,1.0492552879276942,complete,,1,,,,,,
+torchbench/LearningToPaint,bytecode_O0,20261221_153534_095609,ok,0.8006759357499477,complete,,1,,,,,,
+torchbench/LearningToPaint,bytecode_O1,20261221_153534_095609,ok,0.7965323408157372,complete,,1,,,,,,
+torchbench/LearningToPaint,trace_O0,20261221_153534_095609,ok,0.17077138481888354,complete,,,pass,1,28_validate_0619.ir,,0,AddExt:8 AvgPool2D:1 BatchNorm:21 Conv2DExt:21 Dense:1 Depend:1 FlattenExt:1 Load:107 ReLU:17 Sigmoid:1 TupleGetItem:21
+torchbench/LearningToPaint,trace_O1,20261221_153534_095609,ok,0.16919999530301408,complete,,,pass,1,28_validate_0619.ir,,0,AddExt:8 AvgPool2D:1 BatchNorm:21 Conv2DExt:21 Dense:1 Depend:1 FlattenExt:1 Load:107 ReLU:17 Sigmoid:1 TupleGetItem:21
+torchbench/alexnet,ast_O0,20261218_130259_792728,ok,0.6642396722743558,complete,,1,,,,,,
+torchbench/alexnet,ast_O1,20261218_130259_792728,ok,0.6385266851199611,complete,,1,,,,,,
+torchbench/alexnet,bytecode_O0,20261218_130259_792728,ok,0.6206243121824789,complete,,1,,,,,,
+torchbench/alexnet,bytecode_O1,20261218_130259_792728,ok,0.618414632559612,complete,,1,,,,,,
+torchbench/alexnet,trace_O0,20261218_130259_792728,ok,0.2228523876256004,complete,,,pass,1,28_validate_0147.ir,,0,Conv2DExt:5 Dense:3 Depend:1 Flatten:1 Load:16 MaxPoolWithMask:3 ReLU:7 TupleGetItem:3
+torchbench/alexnet,trace_O1,20261218_130259_792728,ok,0.22665043024626208,complete,,,pass,1,28_validate_0147.ir,,0,Conv2DExt:5 Dense:3 Depend:1 Flatten:1 Load:16 MaxPoolWithMask:3 ReLU:7 TupleGetItem:3
+torchbench/basic_gnn_gcn,ast_O0,20261221_153534_095609,ok,0.7729362371071902,complete,,1,,,,,,
+torchbench/basic_gnn_gcn,ast_O1,20261221_153534_095609,ok,0.76216997105868,complete,,1,,,,,,
+torchbench/basic_gnn_gcn,bytecode_O0,20261221_153534_095609,ok,0.41930368406560736,complete,,1,,,,,,
+torchbench/basic_gnn_gcn,bytecode_O1,20261221_153534_095609,ok,0.42641828759144257,complete,,1,,,,,,
+torchbench/basic_gnn_gcn,trace_O0,20261221_153534_095609,ok,0.1985404465540098,complete,,,pass,2,28_validate_0501.ir,,0,AddExt:3 Concat:2 Dense:3 Depend:1 Gather:5 Load:6 MakeTuple:2 Maximum:1 Mul:4 ReLU:2 Reshape:1 Rsqrt:1 StridedSlice:2 UnsortedSegmentSum:4
+torchbench/basic_gnn_gcn,trace_O1,20261221_153534_095609,ok,0.26105545866285296,complete,,,pass,2,28_validate_0501.ir,,0,AddExt:3 Concat:2 Dense:3 Depend:1 Gather:5 Load:6 MakeTuple:2 Maximum:1 Mul:4 ReLU:2 Reshape:1 Rsqrt:1 StridedSlice:2 UnsortedSegmentSum:4
+torchbench/dcgan,ast_O0,20261218_130259_792728,ok,1.318549914337785,complete,,1,,,,,,
+torchbench/dcgan,ast_O1,20261218_130259_792728,ok,1.403617344385681,complete,,1,,,,,,
+torchbench/dcgan,bytecode_O0,20261218_130259_792728,ok,0.8240923482612696,complete,,1,,,,,,
+torchbench/dcgan,bytecode_O1,20261218_130259_792728,ok,0.7728668806676172,complete,,1,,,,,,
+torchbench/dcgan,trace_O0,20261218_130259_792728,ok,0.11158889849077576,complete,,,pass,1,28_validate_0501.ir,,0,BatchNorm:4 ConvTranspose2D:5 Depend:1 Load:21 ReLU:4 Tanh:1 TupleGetItem:4
+torchbench/dcgan,trace_O1,20261218_130259_792728,ok,0.11010012559847314,complete,,,pass,1,28_validate_0501.ir,,0,BatchNorm:4 ConvTranspose2D:5 Depend:1 Load:21 ReLU:4 Tanh:1 TupleGetItem:4
+torchbench/densenet121,ast_O0,20261221_153534_095609,ok,1.1754817653780183,complete,,1,,,,,,
+torchbench/densenet121,ast_O1,20261221_153534_095609,ok,1.1831786780876667,complete,,1,,,,,,
+torchbench/densenet121,bytecode_O0,20261221_153534_095609,ok,1.047277187145381,complete,,1,,,,,,
+torchbench/densenet121,bytecode_O1,20261221_153534_095609,ok,1.0228876276784076,complete,,1,,,,,,
+torchbench/densenet121,trace_O0,20261221_153534_095609,ok,0.883137443280595,complete,,,pass,1,28_validate_7817.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:121 Concat:58 Conv2DExt:120 Dense:1 Depend:1 Flatten:1 Load:726 MakeTuple:58 MaxPoolWithMask:1 ReLU:121 TupleGetItem:122
+torchbench/densenet121,trace_O1,20261221_153534_095609,ok,0.8616504820841285,complete,,,pass,1,28_validate_7817.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:121 Concat:58 Conv2DExt:120 Dense:1 Depend:1 Flatten:1 Load:726 MakeTuple:58 MaxPoolWithMask:1 ReLU:121 TupleGetItem:122
+torchbench/dlrm,ast_O0,20261221_153534_095609,ok,0.7345143474800931,complete,,1,,,,,,
+torchbench/dlrm,ast_O1,20261221_153534_095609,ok,0.7234640779794886,complete,,1,,,,,,
+torchbench/dlrm,bytecode_O0,20261221_153534_095609,failed,,forward_0,sync_error,0,,,,,,
+torchbench/dlrm,bytecode_O1,20261221_153534_095609,failed,,forward_0,sync_error,0,,,,,,
+torchbench/dlrm,trace_O0,20261221_153534_095609,ok,0.2479097112971019,complete,,,pass,2,28_validate_0147.ir,,0,Concat:1 Dense:6 Depend:1 Gather:8 Load:20 MakeTuple:2 MatMulExt:1 MeanExt:8 ReLU:4 Reshape:17 Sigmoid:1 StackExt:1 StridedSlice:8 Transpose:1
+torchbench/dlrm,trace_O1,20261221_153534_095609,ok,0.2444473448731693,complete,,,pass,2,28_validate_0147.ir,,0,Concat:1 Dense:6 Depend:1 Gather:8 Load:20 MakeTuple:2 MatMulExt:1 MeanExt:8 ReLU:4 Reshape:17 Sigmoid:1 StackExt:1 StridedSlice:8 Transpose:1
+torchbench/functorch_dp_cifar10,ast_O0,20261221_153534_095609,ok,0.9866958936955283,complete,,1,,,,,,
+torchbench/functorch_dp_cifar10,ast_O1,20261221_153534_095609,ok,0.9796893863814881,complete,,1,,,,,,
+torchbench/functorch_dp_cifar10,bytecode_O0,20261221_153534_095609,ok,0.9721281748575035,complete,,1,,,,,,
+torchbench/functorch_dp_cifar10,bytecode_O1,20261221_153534_095609,ok,0.9707872248963333,complete,,1,,,,,,
+torchbench/functorch_dp_cifar10,trace_O0,20261221_153534_095609,ok,0.8431386583909924,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:8 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 GroupNorm:20 Load:62 MaxPoolWithMask:1 ReLU:17 TupleGetItem:21
+torchbench/functorch_dp_cifar10,trace_O1,20261221_153534_095609,ok,0.8506260949164789,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:8 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 GroupNorm:20 Load:62 MaxPoolWithMask:1 ReLU:17 TupleGetItem:21
+torchbench/hf_Bert,ast_O0,20261218_130259_792728,ok,2.4765235833833867,complete,,1,,,,,,
+torchbench/hf_Bert,ast_O1,20261218_130259_792728,ok,2.513405930384938,complete,,1,,,,,,
+torchbench/hf_Bert,bytecode_O0,20261218_130259_792728,ok,1.8952575731536683,complete,,1,,,,,,
+torchbench/hf_Bert,bytecode_O1,20261218_130259_792728,ok,1.8762734625273259,complete,,1,,,,,,
+torchbench/hf_Bert,trace_O0,20261218_130259_792728,ok,0.326939077557381,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+torchbench/hf_Bert,trace_O1,20261218_130259_792728,ok,0.3261340695400819,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+torchbench/hf_DistilBert,ast_O0,20261221_153534_095609,ok,2.102999737590437,complete,,1,,,,,,
+torchbench/hf_DistilBert,ast_O1,20261221_153534_095609,ok,2.0884309556934286,complete,,1,,,,,,
+torchbench/hf_DistilBert,bytecode_O0,20261221_153534_095609,ok,1.6178209729287845,complete,,1,,,,,,
+torchbench/hf_DistilBert,bytecode_O1,20261221_153534_095609,ok,1.6596053515213751,complete,,1,,,,,,
+torchbench/hf_DistilBert,trace_O0,20261221_153534_095609,ok,0.15722290114629756,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:7 LayerNorm:14 Load:105 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:14
+torchbench/hf_DistilBert,trace_O1,20261221_153534_095609,ok,0.15729000370904367,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:14 BatchMatMulExt:12 Dense:37 Depend:1 Div:6 Gather:2 GeLU:7 LayerNorm:14 Load:105 MatMulExt:1 Reshape:51 Softmax:6 Transpose:31 TupleGetItem:14
+torchbench/hf_GPT2,ast_O0,20261221_153534_095609,ok,2.0486210926678656,complete,,1,,,,,,
+torchbench/hf_GPT2,ast_O1,20261221_153534_095609,ok,1.9803387467431688,complete,,1,,,,,,
+torchbench/hf_GPT2,bytecode_O0,20261221_153534_095609,ok,1.672739305244032,complete,,1,,,,,,
+torchbench/hf_GPT2,bytecode_O1,20261221_153534_095609,ok,1.6698141202412426,complete,,1,,,,,,
+torchbench/hf_GPT2,trace_O0,20261221_153534_095609,ok,0.11255580285533635,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:26 BatchMatMulExt:24 Dense:72 Depend:1 Div:12 Gather:2 GeLU:12 LayerNorm:25 Load:197 MatMulExt:1 Reshape:99 Softmax:12 Transpose:61 TupleGetItem:25
+torchbench/hf_GPT2,trace_O1,20261221_153534_095609,ok,0.11242459042635912,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:26 BatchMatMulExt:24 Dense:72 Depend:1 Div:12 Gather:2 GeLU:12 LayerNorm:25 Load:197 MatMulExt:1 Reshape:99 Softmax:12 Transpose:61 TupleGetItem:25
+torchbench/hf_Roberta_base,ast_O0,20261221_153534_095609,ok,1.0652606290236828,complete,,1,,,,,,
+torchbench/hf_Roberta_base,ast_O1,20261221_153534_095609,ok,1.0495778631189157,complete,,1,,,,,,
+torchbench/hf_Roberta_base,bytecode_O0,20261221_153534_095609,ok,0.936147496580828,complete,,1,,,,,,
+torchbench/hf_Roberta_base,bytecode_O1,20261221_153534_095609,ok,0.9481208852654681,complete,,1,,,,,,
+torchbench/hf_Roberta_base,trace_O0,20261221_153534_095609,ok,0.059988631142212576,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+torchbench/hf_Roberta_base,trace_O1,20261221_153534_095609,ok,0.05976425294470029,complete,,,pass,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26
+torchbench/lennard_jones,ast_O0,20261221_153534_095609,ok,0.38678057595666704,complete,,1,,,,,,
+torchbench/lennard_jones,ast_O1,20261221_153534_095609,ok,0.36708121276761135,complete,,1,,,,,,
+torchbench/lennard_jones,bytecode_O0,20261221_153534_095609,ok,0.4095726865395185,complete,,1,,,,,,
+torchbench/lennard_jones,bytecode_O1,20261221_153534_095609,ok,0.4012203529662092,complete,,1,,,,,,
+torchbench/lennard_jones,trace_O0,20261221_153534_095609,ok,0.00629821544881246,complete,,,pass,1,28_validate_0029.ir,,0,Dense:5 Depend:1 Load:10 Tanh:4
+torchbench/lennard_jones,trace_O1,20261221_153534_095609,ok,0.0062206819765974935,complete,,,pass,1,28_validate_0029.ir,,0,Dense:5 Depend:1 Load:10 Tanh:4
+torchbench/mnasnet1_0,ast_O0,20261221_153534_095609,ok,2.2741434468452537,complete,,1,,,,,,
+torchbench/mnasnet1_0,ast_O1,20261221_153534_095609,ok,2.269401598595882,complete,,1,,,,,,
+torchbench/mnasnet1_0,bytecode_O0,20261221_153534_095609,ok,1.5443866252590905,complete,,1,,,,,,
+torchbench/mnasnet1_0,bytecode_O1,20261221_153534_095609,ok,1.5987494798882367,complete,,1,,,,,,
+torchbench/mnasnet1_0,trace_O0,20261221_153534_095609,ok,1.3468882003355507,complete,,,pass,1,28_validate_2389.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:36 TupleGetItem:52
+torchbench/mnasnet1_0,trace_O1,20261221_153534_095609,ok,1.4031168067394537,complete,,,pass,1,28_validate_2389.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:36 TupleGetItem:52
+torchbench/mobilenet_v2,ast_O0,20261217_113012_324038,ok,2.2978877127788193,complete,,1,,,,,,
+torchbench/mobilenet_v2,ast_O1,20261217_113012_324038,ok,2.205212441756526,complete,,1,,,,,,
+torchbench/mobilenet_v2,bytecode_O0,20261217_113012_324038,ok,1.6158010672419358,complete,,1,,,,,,
+torchbench/mobilenet_v2,bytecode_O1,20261217_113012_324038,ok,1.6060760352912422,complete,,1,,,,,,
+torchbench/mobilenet_v2,trace_O0,20261217_113012_324038,ok,1.4333814512786056,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52
+torchbench/mobilenet_v2,trace_O1,20261217_113012_324038,ok,1.3907108150341216,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52
+torchbench/mobilenet_v3_large,ast_O0,20261221_153534_095609,ok,2.4926679268430765,complete,,1,,,,,,
+torchbench/mobilenet_v3_large,ast_O1,20261221_153534_095609,ok,2.247995613357979,complete,,1,,,,,,
+torchbench/mobilenet_v3_large,bytecode_O0,20261221_153534_095609,ok,1.6862529479802328,complete,,1,,,,,,
+torchbench/mobilenet_v3_large,bytecode_O1,20261221_153534_095609,ok,1.6507836097435167,complete,,1,,,,,,
+torchbench/mobilenet_v3_large,trace_O0,20261221_153534_095609,ok,1.4319878961492944,complete,,,pass,1,28_validate_2153.ir,,0,AddExt:10 BatchNorm:46 Conv2DExt:46 Dense:2 Depend:1 FlattenExt:1 HSwish:21 Load:234 MeanExt:1 ReLU:11 TupleGetItem:46
+torchbench/mobilenet_v3_large,trace_O1,20261221_153534_095609,ok,1.3227910610561793,complete,,,pass,1,28_validate_2153.ir,,0,AddExt:10 BatchNorm:46 Conv2DExt:46 Dense:2 Depend:1 FlattenExt:1 HSwish:21 Load:234 MeanExt:1 ReLU:11 TupleGetItem:46
+torchbench/modded_nanogpt,ast_O0,20261221_153534_095609,ok,2.0279258765918793,complete,,1,,,,,,
+torchbench/modded_nanogpt,ast_O1,20261221_153534_095609,ok,2.075441366837105,complete,,1,,,,,,
+torchbench/modded_nanogpt,bytecode_O0,20261221_153534_095609,ok,1.7615528357894366,complete,,1,,,,,,
+torchbench/modded_nanogpt,bytecode_O1,20261221_153534_095609,ok,1.728560126019556,complete,,1,,,,,,
+torchbench/modded_nanogpt,trace_O0,20261221_153534_095609,ok,0.4029935575811967,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Dense:25 Depend:1 Div:4 Gather:1 GeLU:4 LayerNorm:9 Load:70 Reshape:34 Softmax:4 Transpose:20 TupleGetItem:9
+torchbench/modded_nanogpt,trace_O1,20261221_153534_095609,ok,0.40554546697049726,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Dense:25 Depend:1 Div:4 Gather:1 GeLU:4 LayerNorm:9 Load:70 Reshape:34 Softmax:4 Transpose:20 TupleGetItem:9
+torchbench/nanogpt,ast_O0,20261221_153534_095609,ok,2.919621408983303,complete,,1,,,,,,
+torchbench/nanogpt,ast_O1,20261221_153534_095609,ok,2.8715486078977244,complete,,1,,,,,,
+torchbench/nanogpt,bytecode_O0,20261221_153534_095609,ok,2.3841641585466897,complete,,1,,,,,,
+torchbench/nanogpt,bytecode_O1,20261221_153534_095609,ok,2.2759833018735516,complete,,1,,,,,,
+torchbench/nanogpt,trace_O0,20261221_153534_095609,ok,0.5434886620262115,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Dense:25 Depend:1 Div:4 Gather:1 GeLU:4 LayerNorm:9 Load:70 Reshape:34 Softmax:4 Transpose:20 TupleGetItem:9
+torchbench/nanogpt,trace_O1,20261221_153534_095609,ok,0.5164229437405451,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Dense:25 Depend:1 Div:4 Gather:1 GeLU:4 LayerNorm:9 Load:70 Reshape:34 Softmax:4 Transpose:20 TupleGetItem:9
+torchbench/nvidia_deeprecommender,ast_O0,20261221_153534_095609,ok,0.24106850850009132,complete,,1,,,,,,
+torchbench/nvidia_deeprecommender,ast_O1,20261221_153534_095609,ok,0.24913062267742822,complete,,1,,,,,,
+torchbench/nvidia_deeprecommender,bytecode_O0,20261221_153534_095609,ok,0.2603235351264805,complete,,1,,,,,,
+torchbench/nvidia_deeprecommender,bytecode_O1,20261221_153534_095609,ok,0.2707183572731926,complete,,1,,,,,,
+torchbench/nvidia_deeprecommender,trace_O0,20261221_153534_095609,ok,0.052906071280058586,complete,,,pass,1,28_validate_0029.ir,,0,Dense:4 Depend:1 Load:8 SeLUExt:3
+torchbench/nvidia_deeprecommender,trace_O1,20261221_153534_095609,ok,0.04989173531161859,complete,,,pass,1,28_validate_0029.ir,,0,Dense:4 Depend:1 Load:8 SeLUExt:3
+torchbench/opacus_cifar10,ast_O0,20261221_153534_095609,ok,0.9811242738294632,complete,,1,,,,,,
+torchbench/opacus_cifar10,ast_O1,20261221_153534_095609,ok,0.979227765657174,complete,,1,,,,,,
+torchbench/opacus_cifar10,bytecode_O0,20261221_153534_095609,ok,0.9746133316591093,complete,,1,,,,,,
+torchbench/opacus_cifar10,bytecode_O1,20261221_153534_095609,ok,0.9800111031514741,complete,,1,,,,,,
+torchbench/opacus_cifar10,trace_O0,20261221_153534_095609,ok,0.6945306266981326,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:8 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 GroupNorm:20 Load:62 MaxPoolWithMask:1 ReLU:17 TupleGetItem:21
+torchbench/opacus_cifar10,trace_O1,20261221_153534_095609,ok,0.6927306936129858,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:8 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 GroupNorm:20 Load:62 MaxPoolWithMask:1 ReLU:17 TupleGetItem:21
+torchbench/phlippe_densenet,ast_O0,20261217_113012_324038,ok,2.1861447117294963,complete,,1,,,,,,
+torchbench/phlippe_densenet,ast_O1,20261217_113012_324038,ok,2.1493336669271,complete,,1,,,,,,
+torchbench/phlippe_densenet,bytecode_O0,20261217_113012_324038,ok,1.5180340324392283,complete,,1,,,,,,
+torchbench/phlippe_densenet,bytecode_O1,20261217_113012_324038,ok,1.4803620152407662,complete,,1,,,,,,
+torchbench/phlippe_densenet,trace_O0,20261217_113012_324038,ok,1.456556352279115,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:52 Concat:24 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:263 MakeTuple:24 ReLU:52 TupleGetItem:52
+torchbench/phlippe_densenet,trace_O1,20261217_113012_324038,ok,1.5016803075685698,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:52 Concat:24 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:263 MakeTuple:24 ReLU:52 TupleGetItem:52
+torchbench/phlippe_resnet,ast_O0,20261221_153534_095609,ok,2.165487130258086,complete,,1,,,,,,
+torchbench/phlippe_resnet,ast_O1,20261221_153534_095609,ok,2.0288815695133255,complete,,1,,,,,,
+torchbench/phlippe_resnet,bytecode_O0,20261221_153534_095609,ok,1.3998382102945524,complete,,1,,,,,,
+torchbench/phlippe_resnet,bytecode_O1,20261221_153534_095609,ok,1.3391819325041914,complete,,1,,,,,,
+torchbench/phlippe_resnet,trace_O0,20261221_153534_095609,ok,0.8005705729394739,complete,,,pass,1,28_validate_0383.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:9 BatchNorm:19 Conv2DExt:21 Dense:1 Depend:1 FlattenExt:1 Load:101 ReLU:19 TupleGetItem:19
+torchbench/phlippe_resnet,trace_O1,20261221_153534_095609,ok,0.7699558421995869,complete,,,pass,1,28_validate_0383.ir,,0,AdaptiveAvgPool2DExt:1 AddExt:9 BatchNorm:19 Conv2DExt:21 Dense:1 Depend:1 FlattenExt:1 Load:101 ReLU:19 TupleGetItem:19
+torchbench/pyhpc_equation_of_state,ast_O0,20261221_153534_095609,ok,0.3087218633498789,complete,,1,,,,,,
+torchbench/pyhpc_equation_of_state,ast_O1,20261221_153534_095609,ok,0.30360707789037183,complete,,1,,,,,,
+torchbench/pyhpc_equation_of_state,bytecode_O0,20261221_153534_095609,ok,0.35179648707303673,complete,,1,,,,,,
+torchbench/pyhpc_equation_of_state,bytecode_O1,20261221_153534_095609,ok,0.33656712603019956,complete,,1,,,,,,
+torchbench/pyhpc_equation_of_state,trace_O0,20261221_153534_095609,ok,0.04586064422565202,complete,,,pass,3,28_validate_0029.ir,,0,AddExt:7 AddScalar:3 Div:2 Log1p:1 Mul:4 Muls:15 PowTensorScalar:5 Sqrt:1 Sub:2 SubExt:5
+torchbench/pyhpc_equation_of_state,trace_O1,20261221_153534_095609,ok,0.04345378341870001,complete,,,pass,3,28_validate_0029.ir,,0,AddExt:7 AddScalar:3 Div:2 Log1p:1 Mul:4 Muls:15 PowTensorScalar:5 Sqrt:1 Sub:2 SubExt:5
+torchbench/pyhpc_turbulent_kinetic_energy,ast_O0,20261221_153534_095609,ok,0.23282480613538614,complete,,1,,,,,,
+torchbench/pyhpc_turbulent_kinetic_energy,ast_O1,20261221_153534_095609,ok,0.23154465077913167,complete,,1,,,,,,
+torchbench/pyhpc_turbulent_kinetic_energy,bytecode_O0,20261221_153534_095609,ok,0.9945552561123522,complete,,1,,,,,,
+torchbench/pyhpc_turbulent_kinetic_energy,bytecode_O1,20261221_153534_095609,ok,0.9850438649442068,complete,,1,,,,,,
+torchbench/pyhpc_turbulent_kinetic_energy,trace_O0,20261221_153534_095609,ok,0.01927274573706592,complete,,,pass,5,28_validate_0029.ir,,0,AddExt:3 Concat:1 MakeTuple:1 Maximum:1 Mul:1 Muls:3 Sqrt:1 StridedSlice:13 SubExt:3
+torchbench/pyhpc_turbulent_kinetic_energy,trace_O1,20261221_153534_095609,ok,0.018418723221152115,complete,,,pass,5,28_validate_0029.ir,,0,AddExt:3 Concat:1 MakeTuple:1 Maximum:1 Mul:1 Muls:3 Sqrt:1 StridedSlice:13 SubExt:3
+torchbench/pytorch_CycleGAN_and_pix2pix,ast_O0,20261221_153534_095609,ok,2.2044042445294023,complete,,1,,,,,,
+torchbench/pytorch_CycleGAN_and_pix2pix,ast_O1,20261221_153534_095609,ok,2.1820954329737683,complete,,1,,,,,,
+torchbench/pytorch_CycleGAN_and_pix2pix,bytecode_O0,20261221_153534_095609,ok,1.3466661285154888,complete,,1,,,,,,
+torchbench/pytorch_CycleGAN_and_pix2pix,bytecode_O1,20261221_153534_095609,ok,1.3256885898997037,complete,,1,,,,,,
+torchbench/pytorch_CycleGAN_and_pix2pix,trace_O0,20261221_153534_095609,ok,0.8578588655030926,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:4 BatchNorm:13 Conv2DExt:12 ConvTranspose2D:2 Depend:1 Load:67 ReLU:13 Tanh:1 TupleGetItem:13
+torchbench/pytorch_CycleGAN_and_pix2pix,trace_O1,20261221_153534_095609,ok,0.8524163866790261,complete,,,pass,1,28_validate_0383.ir,,0,AddExt:4 BatchNorm:13 Conv2DExt:12 ConvTranspose2D:2 Depend:1 Load:67 ReLU:13 Tanh:1 TupleGetItem:13
+torchbench/pytorch_stargan,ast_O0,20261221_153534_095609,ok,1.89631780380823,complete,,1,,,,,,
+torchbench/pytorch_stargan,ast_O1,20261221_153534_095609,ok,1.6676880125405615,complete,,1,,,,,,
+torchbench/pytorch_stargan,bytecode_O0,20261221_153534_095609,ok,1.5925020635179872,complete,,1,,,,,,
+torchbench/pytorch_stargan,bytecode_O1,20261221_153534_095609,ok,1.6113983967470393,complete,,1,,,,,,
+torchbench/pytorch_stargan,trace_O0,20261221_153534_095609,ok,0.4611769647026506,complete,,,pass,2,28_validate_0383.ir,,0,AddExt:3 BatchNorm:11 Concat:1 Conv2DExt:10 ConvTranspose2D:2 Depend:1 Load:57 MakeTuple:1 ReLU:11 Reshape:1 Tanh:1 Tile:1 TupleGetItem:11
+torchbench/pytorch_stargan,trace_O1,20261221_153534_095609,ok,0.46643148251682537,complete,,,pass,2,28_validate_0383.ir,,0,AddExt:3 BatchNorm:11 Concat:1 Conv2DExt:10 ConvTranspose2D:2 Depend:1 Load:57 MakeTuple:1 ReLU:11 Reshape:1 Tanh:1 Tile:1 TupleGetItem:11
+torchbench/pytorch_unet,ast_O0,20261221_153534_095609,ok,2.1106312789141617,complete,,1,,,,,,
+torchbench/pytorch_unet,ast_O1,20261221_153534_095609,ok,2.112908036037487,complete,,1,,,,,,
+torchbench/pytorch_unet,bytecode_O0,20261221_153534_095609,ok,1.2602819166371557,complete,,1,,,,,,
+torchbench/pytorch_unet,bytecode_O1,20261221_153534_095609,ok,1.372542403555303,complete,,1,,,,,,
+torchbench/pytorch_unet,trace_O0,20261221_153534_095609,ok,0.3176716330379766,complete,,,pass,1,28_validate_0855.ir,,0,BatchNorm:17 Concat:3 Conv2DExt:18 ConvTranspose2D:3 Depend:1 Load:90 MakeTuple:3 ReLU:17 TupleGetItem:17
+torchbench/pytorch_unet,trace_O1,20261221_153534_095609,ok,0.3209999395585694,complete,,,pass,1,28_validate_0855.ir,,0,BatchNorm:17 Concat:3 Conv2DExt:18 ConvTranspose2D:3 Depend:1 Load:90 MakeTuple:3 ReLU:17 TupleGetItem:17
+torchbench/resnet152,ast_O0,20261217_113012_324038,ok,1.8682097889815434,complete,,1,,,,,,
+torchbench/resnet152,ast_O1,20261217_113012_324038,ok,1.8987212907682043,complete,,1,,,,,,
+torchbench/resnet152,bytecode_O0,20261217_113012_324038,ok,1.3955954559726715,complete,,1,,,,,,
+torchbench/resnet152,bytecode_O1,20261217_113012_324038,ok,1.4182007646345152,complete,,1,,,,,,
+torchbench/resnet152,trace_O0,20261217_113012_324038,ok,2.8356527870792183,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:50 BatchNorm:155 Conv2DExt:155 Dense:1 Depend:1 FlattenExt:1 Load:777 MaxPoolWithMask:1 MeanExt:1 ReLU:151 TupleGetItem:156
+torchbench/resnet152,trace_O1,20261217_113012_324038,ok,2.946932572303151,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:50 BatchNorm:155 Conv2DExt:155 Dense:1 Depend:1 FlattenExt:1 Load:777 MaxPoolWithMask:1 MeanExt:1 ReLU:151 TupleGetItem:156
+torchbench/resnet18,ast_O0,20261217_113012_324038,ok,2.1344818085410457,complete,,1,,,,,,
+torchbench/resnet18,ast_O1,20261217_113012_324038,ok,2.1411038097226274,complete,,1,,,,,,
+torchbench/resnet18,bytecode_O0,20261217_113012_324038,ok,1.6759484668613498,complete,,1,,,,,,
+torchbench/resnet18,bytecode_O1,20261217_113012_324038,ok,1.5588431050616565,complete,,1,,,,,,
+torchbench/resnet18,trace_O0,20261217_113012_324038,ok,1.0155246875203605,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:8 BatchNorm:20 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 Load:102 MaxPoolWithMask:1 MeanExt:1 ReLU:17 TupleGetItem:21
+torchbench/resnet18,trace_O1,20261217_113012_324038,ok,1.0464552777716933,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:8 BatchNorm:20 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 Load:102 MaxPoolWithMask:1 MeanExt:1 ReLU:17 TupleGetItem:21
+torchbench/resnet50,ast_O0,20261217_113012_324038,ok,2.4466463241432197,complete,,1,,,,,,
+torchbench/resnet50,ast_O1,20261217_113012_324038,ok,2.456616556839801,complete,,1,,,,,,
+torchbench/resnet50,bytecode_O0,20261217_113012_324038,ok,1.8081472375604684,complete,,1,,,,,,
+torchbench/resnet50,bytecode_O1,20261217_113012_324038,ok,1.7017210115185244,complete,,1,,,,,,
+torchbench/resnet50,trace_O0,20261217_113012_324038,ok,1.9015260836542744,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54
+torchbench/resnet50,trace_O1,20261217_113012_324038,ok,1.854535867599343,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54
+torchbench/resnext50_32x4d,ast_O0,20261217_113012_324038,ok,2.4529876727909197,complete,,1,,,,,,
+torchbench/resnext50_32x4d,ast_O1,20261217_113012_324038,ok,2.3061682942744004,complete,,1,,,,,,
+torchbench/resnext50_32x4d,bytecode_O0,20261217_113012_324038,ok,1.7292080341038976,complete,,1,,,,,,
+torchbench/resnext50_32x4d,bytecode_O1,20261217_113012_324038,ok,1.6023522176972225,complete,,1,,,,,,
+torchbench/resnext50_32x4d,trace_O0,20261217_113012_324038,ok,2.0231488380894986,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54
+torchbench/resnext50_32x4d,trace_O1,20261217_113012_324038,ok,2.1089690882599474,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54
+torchbench/shufflenet_v2_x1_0,ast_O0,20261221_153534_095609,ok,2.2333984269009237,complete,,1,,,,,,
+torchbench/shufflenet_v2_x1_0,ast_O1,20261221_153534_095609,ok,2.120317236595455,complete,,1,,,,,,
+torchbench/shufflenet_v2_x1_0,bytecode_O0,20261221_153534_095609,failed,,forward_0,sync_error,0,,,,,,
+torchbench/shufflenet_v2_x1_0,bytecode_O1,20261221_153534_095609,failed,,forward_0,sync_error,0,,,,,,
+torchbench/shufflenet_v2_x1_0,trace_O0,20261221_153534_095609,ok,1.5400612033463559,complete,,,pass,1,28_validate_1091.ir,,0,BatchNorm:56 Concat:16 Conv2DExt:56 Dense:1 Depend:1 FlattenExt:1 Load:282 MakeTuple:16 MaxPoolWithMask:1 MeanExt:1 ReLU:37 Reshape:32 StridedSlice:26 Transpose:16 TupleGetItem:57
+torchbench/shufflenet_v2_x1_0,trace_O1,20261221_153534_095609,ok,1.4792198411597752,complete,,,pass,1,28_validate_1091.ir,,0,BatchNorm:56 Concat:16 Conv2DExt:56 Dense:1 Depend:1 FlattenExt:1 Load:282 MakeTuple:16 MaxPoolWithMask:1 MeanExt:1 ReLU:37 Reshape:32 StridedSlice:26 Transpose:16 TupleGetItem:57
+torchbench/simple_gpt,ast_O0,20261221_153534_095609,ok,1.8498458240523556,complete,,1,,,,,,
+torchbench/simple_gpt,ast_O1,20261221_153534_095609,ok,2.181666468723167,complete,,1,,,,,,
+torchbench/simple_gpt,bytecode_O0,20261221_153534_095609,ok,1.8308539185393802,complete,,1,,,,,,
+torchbench/simple_gpt,bytecode_O1,20261221_153534_095609,ok,1.7950713806893341,complete,,1,,,,,,
+torchbench/simple_gpt,trace_O0,20261221_153534_095609,ok,0.48322529414856463,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:7 BatchMatMulExt:6 Dense:19 Depend:1 Div:3 Gather:1 GeLU:3 LayerNorm:7 Load:54 Reshape:26 Softmax:3 Transpose:15 TupleGetItem:7
+torchbench/simple_gpt,trace_O1,20261221_153534_095609,ok,0.48017494672686156,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:7 BatchMatMulExt:6 Dense:19 Depend:1 Div:3 Gather:1 GeLU:3 LayerNorm:7 Load:54 Reshape:26 Softmax:3 Transpose:15 TupleGetItem:7
+torchbench/speech_transformer,ast_O0,20261217_113012_324038,ok,2.219554267251705,complete,,1,,,,,,
+torchbench/speech_transformer,ast_O1,20261217_113012_324038,ok,2.1201113031900976,complete,,1,,,,,,
+torchbench/speech_transformer,bytecode_O0,20261217_113012_324038,ok,1.5815691647103598,complete,,1,,,,,,
+torchbench/speech_transformer,bytecode_O1,20261217_113012_324038,ok,1.6879512984746512,complete,,1,,,,,,
+torchbench/speech_transformer,trace_O0,20261217_113012_324038,ok,1.2891480474924322,complete,,,pass,2,28_validate_0029.ir,,0,AddExt:12 BatchMatMulExt:12 Dense:34 Depend:1 Div:6 Gather:3 GeLU:4 LayerNorm:10 Load:91 Reshape:50 Softmax:6 Transpose:30 TupleGetItem:10
+torchbench/speech_transformer,trace_O1,20261217_113012_324038,ok,1.3161283364913887,complete,,,pass,2,28_validate_0029.ir,,0,AddExt:12 BatchMatMulExt:12 Dense:34 Depend:1 Div:6 Gather:3 GeLU:4 LayerNorm:10 Load:91 Reshape:50 Softmax:6 Transpose:30 TupleGetItem:10
+torchbench/squeezenet1_1,ast_O0,20261221_153534_095609,ok,2.1185452876536592,complete,,1,,,,,,
+torchbench/squeezenet1_1,ast_O1,20261221_153534_095609,ok,2.07282600629861,complete,,1,,,,,,
+torchbench/squeezenet1_1,bytecode_O0,20261221_153534_095609,ok,1.6306183895792699,complete,,1,,,,,,
+torchbench/squeezenet1_1,bytecode_O1,20261221_153534_095609,ok,1.5394792389234506,complete,,1,,,,,,
+torchbench/squeezenet1_1,trace_O0,20261221_153534_095609,ok,0.8993564272297926,complete,,,pass,1,28_validate_1091.ir,,0,BatchNorm:25 Concat:8 Conv2DExt:26 Depend:1 FlattenExt:1 Load:127 MakeTuple:8 MaxPoolWithMask:3 MeanExt:1 ReLU:26 TupleGetItem:28
+torchbench/squeezenet1_1,trace_O1,20261221_153534_095609,ok,0.9052821055644656,complete,,,pass,1,28_validate_1091.ir,,0,BatchNorm:25 Concat:8 Conv2DExt:26 Depend:1 FlattenExt:1 Load:127 MakeTuple:8 MaxPoolWithMask:3 MeanExt:1 ReLU:26 TupleGetItem:28
+torchbench/timm_efficientdet,ast_O0,20261221_153534_095609,ok,0.49597155915015617,complete,,1,,,,,,
+torchbench/timm_efficientdet,ast_O1,20261221_153534_095609,ok,0.5092592402631586,complete,,1,,,,,,
+torchbench/timm_efficientdet,bytecode_O0,20261221_153534_095609,ok,0.3864829243639309,complete,,1,,,,,,
+torchbench/timm_efficientdet,bytecode_O1,20261221_153534_095609,ok,0.3766515055401232,complete,,1,,,,,,
+torchbench/timm_efficientdet,trace_O0,20261221_153534_095609,ok,0.1385392016684782,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:3 Conv2DExt:12 Depend:1 Load:24 MakeTuple:2 MeanExt:1 ReLU:10 StackExt:1
+torchbench/timm_efficientdet,trace_O1,20261221_153534_095609,ok,0.1468722789946482,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:3 Conv2DExt:12 Depend:1 Load:24 MakeTuple:2 MeanExt:1 ReLU:10 StackExt:1
+torchbench/timm_efficientnet,ast_O0,20261217_113012_324038,ok,1.9753821449622575,complete,,1,,,,,,
+torchbench/timm_efficientnet,ast_O1,20261217_113012_324038,ok,1.9264775971093246,complete,,1,,,,,,
+torchbench/timm_efficientnet,bytecode_O0,20261217_113012_324038,ok,1.4465658295610127,complete,,1,,,,,,
+torchbench/timm_efficientnet,bytecode_O1,20261217_113012_324038,ok,1.3699310258920894,complete,,1,,,,,,
+torchbench/timm_efficientnet,trace_O0,20261217_113012_324038,ok,1.747186386332612,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:9 BatchNorm:50 Conv2DExt:82 Dense:1 Depend:1 FlattenExt:1 Load:316 MeanExt:17 Mul:16 SiLU:50 Sigmoid:16 TupleGetItem:50
+torchbench/timm_efficientnet,trace_O1,20261217_113012_324038,ok,1.801373019354385,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:9 BatchNorm:50 Conv2DExt:82 Dense:1 Depend:1 FlattenExt:1 Load:316 MeanExt:17 Mul:16 SiLU:50 Sigmoid:16 TupleGetItem:50
+torchbench/timm_nfnet,ast_O0,20261221_153534_095609,ok,0.6246871543383852,complete,,1,,,,,,
+torchbench/timm_nfnet,ast_O1,20261221_153534_095609,ok,0.6336304311368491,complete,,1,,,,,,
+torchbench/timm_nfnet,bytecode_O0,20261221_153534_095609,ok,0.4881930159235397,complete,,1,,,,,,
+torchbench/timm_nfnet,bytecode_O1,20261221_153534_095609,ok,0.4838913047198293,complete,,1,,,,,,
+torchbench/timm_nfnet,trace_O0,20261221_153534_095609,ok,0.25496960571814575,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:6 Conv2DExt:23 Dense:1 Depend:1 FlattenExt:1 Load:48 MeanExt:1 Muls:6 SiLU:20
+torchbench/timm_nfnet,trace_O1,20261221_153534_095609,ok,0.2592566650895915,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:6 Conv2DExt:23 Dense:1 Depend:1 FlattenExt:1 Load:48 MeanExt:1 Muls:6 SiLU:20
+torchbench/timm_regnet,ast_O0,20261217_113012_324038,ok,2.5386135776074283,complete,,1,,,,,,
+torchbench/timm_regnet,ast_O1,20261217_113012_324038,ok,2.2002762870132617,complete,,1,,,,,,
+torchbench/timm_regnet,bytecode_O0,20261217_113012_324038,ok,1.531042863632626,complete,,1,,,,,,
+torchbench/timm_regnet,bytecode_O1,20261217_113012_324038,ok,1.5377397578655125,complete,,1,,,,,,
+torchbench/timm_regnet,trace_O0,20261217_113012_324038,ok,1.4862266076303428,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:11 BatchNorm:38 Conv2DExt:38 Dense:1 Depend:1 FlattenExt:1 Load:192 MeanExt:1 ReLU:34 TupleGetItem:38
+torchbench/timm_regnet,trace_O1,20261217_113012_324038,ok,1.3916928961834338,complete,,,pass,1,28_validate_0029.ir,,0,AddExt:11 BatchNorm:38 Conv2DExt:38 Dense:1 Depend:1 FlattenExt:1 Load:192 MeanExt:1 ReLU:34 TupleGetItem:38
+torchbench/timm_resnest,ast_O0,20261221_153534_095609,ok,1.473342746740377,complete,,1,,,,,,
+torchbench/timm_resnest,ast_O1,20261221_153534_095609,ok,1.60629872433835,complete,,1,,,,,,
+torchbench/timm_resnest,bytecode_O0,20261221_153534_095609,ok,1.1328052748111848,complete,,1,,,,,,
+torchbench/timm_resnest,bytecode_O1,20261221_153534_095609,ok,1.0427576980537665,complete,,1,,,,,,
+torchbench/timm_resnest,trace_O0,20261221_153534_095609,ok,0.6510710992567271,complete,,,pass,1,28_validate_0855.ir,,0,AddExt:6 BatchNorm:10 Conv2DExt:22 Dense:1 Depend:1 FlattenExt:1 Load:76 MaxPoolWithMask:1 MeanExt:7 Mul:6 ReLU:19 Reshape:12 Softmax:6 SumExt:12 TupleGetItem:11
+torchbench/timm_resnest,trace_O1,20261221_153534_095609,ok,0.6659888281750893,complete,,,pass,1,28_validate_0855.ir,,0,AddExt:6 BatchNorm:10 Conv2DExt:22 Dense:1 Depend:1 FlattenExt:1 Load:76 MaxPoolWithMask:1 MeanExt:7 Mul:6 ReLU:19 Reshape:12 Softmax:6 SumExt:12 TupleGetItem:11
+torchbench/timm_vision_transformer,ast_O0,20261221_153534_095609,ok,1.7167012544027758,complete,,1,,,,,,
+torchbench/timm_vision_transformer,ast_O1,20261221_153534_095609,ok,1.682509174939209,complete,,1,,,,,,
+torchbench/timm_vision_transformer,bytecode_O0,20261221_153534_095609,ok,1.6773976568997797,complete,,1,,,,,,
+torchbench/timm_vision_transformer,bytecode_O1,20261221_153534_095609,ok,1.4669076333659545,complete,,1,,,,,,
+torchbench/timm_vision_transformer,trace_O0,20261221_153534_095609,ok,0.7827419206478119,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Conv2DExt:1 Dense:25 Depend:1 Div:4 GeLU:4 LayerNorm:9 Load:71 MeanExt:1 Reshape:33 Softmax:4 Transpose:21 TupleGetItem:9
+torchbench/timm_vision_transformer,trace_O1,20261221_153534_095609,ok,0.7230904878221492,complete,,,pass,1,28_validate_0265.ir,,0,AddExt:9 BatchMatMulExt:8 Conv2DExt:1 Dense:25 Depend:1 Div:4 GeLU:4 LayerNorm:9 Load:71 MeanExt:1 Reshape:33 Softmax:4 Transpose:21 TupleGetItem:9
+torchbench/timm_vovnet,ast_O0,20261221_153534_095609,ok,1.9621801541798878,complete,,1,,,,,,
+torchbench/timm_vovnet,ast_O1,20261221_153534_095609,ok,2.1157949528944764,complete,,1,,,,,,
+torchbench/timm_vovnet,bytecode_O0,20261221_153534_095609,ok,1.331446502736033,complete,,1,,,,,,
+torchbench/timm_vovnet,bytecode_O1,20261221_153534_095609,ok,1.3119886807970367,complete,,1,,,,,,
+torchbench/timm_vovnet,trace_O0,20261221_153534_095609,ok,1.0931822659134716,complete,,,pass,1,28_validate_1209.ir,,0,BatchNorm:23 Concat:4 Conv2DExt:23 Dense:1 Depend:1 FlattenExt:1 Load:117 MakeTuple:4 MaxPoolWithMask:3 MeanExt:1 ReLU:23 TupleGetItem:26
+torchbench/timm_vovnet,trace_O1,20261221_153534_095609,ok,1.1034466925957829,complete,,,pass,1,28_validate_1209.ir,,0,BatchNorm:23 Concat:4 Conv2DExt:23 Dense:1 Depend:1 FlattenExt:1 Load:117 MakeTuple:4 MaxPoolWithMask:3 MeanExt:1 ReLU:23 TupleGetItem:26
+torchbench/torch_multimodal_clip,ast_O0,20261217_113012_324038,ok,2.208409712148844,complete,,1,,,,,,
+torchbench/torch_multimodal_clip,ast_O1,20261217_113012_324038,ok,2.065245084818448,complete,,1,,,,,,
+torchbench/torch_multimodal_clip,bytecode_O0,20261217_113012_324038,ok,1.7508927859056593,complete,,1,,,,,,
+torchbench/torch_multimodal_clip,bytecode_O1,20261217_113012_324038,ok,1.8899925116039993,complete,,1,,,,,,
+torchbench/torch_multimodal_clip,trace_O0,20261217_113012_324038,ok,1.0950857790768778,complete,,,pass,2,28_validate_0029.ir,,0,AddExt:5 BatchMatMulExt:4 Conv2DExt:3 Dense:13 Depend:1 Div:2 Gather:2 GeLU:2 LayerNorm:4 Load:42 MatMulExt:1 MaxPoolWithMask:1 MeanExt:3 Mul:1 ReLU:3 Reshape:18 Softmax:2 Transpose:11 TupleGetItem:5
+torchbench/torch_multimodal_clip,trace_O1,20261217_113012_324038,ok,1.1477291875928375,complete,,,pass,2,28_validate_0029.ir,,0,AddExt:5 BatchMatMulExt:4 Conv2DExt:3 Dense:13 Depend:1 Div:2 Gather:2 GeLU:2 LayerNorm:4 Load:42 MatMulExt:1 MaxPoolWithMask:1 MeanExt:3 Mul:1 ReLU:3 Reshape:18 Softmax:2 Transpose:11 TupleGetItem:5
+torchbench/vgg16,ast_O0,20261221_153534_095609,ok,0.7476456377611028,complete,,1,,,,,,
+torchbench/vgg16,ast_O1,20261221_153534_095609,ok,0.7370671806160912,complete,,1,,,,,,
+torchbench/vgg16,bytecode_O0,20261221_153534_095609,ok,0.7583011831833583,complete,,1,,,,,,
+torchbench/vgg16,bytecode_O1,20261221_153534_095609,ok,0.6941673373368007,complete,,1,,,,,,
+torchbench/vgg16,trace_O0,20261221_153534_095609,ok,0.340525245633117,complete,,,pass,1,28_validate_0029.ir,,0,Conv2DExt:13 Dense:3 Depend:1 FlattenExt:1 Load:32 MaxPoolWithMask:5 ReLU:15 TupleGetItem:5
+torchbench/vgg16,trace_O1,20261221_153534_095609,ok,0.34451022309484486,complete,,,pass,1,28_validate_0029.ir,,0,Conv2DExt:13 Dense:3 Depend:1 FlattenExt:1 Load:32 MaxPoolWithMask:5 ReLU:15 TupleGetItem:5
+torchbench/vision_maskrcnn,ast_O0,20261221_153534_095609,ok,0.2634967344740443,complete,,1,,,,,,
+torchbench/vision_maskrcnn,ast_O1,20261221_153534_095609,ok,0.2580879401203673,complete,,1,,,,,,
+torchbench/vision_maskrcnn,bytecode_O0,20261221_153534_095609,ok,0.4346536327588943,complete,,1,,,,,,
+torchbench/vision_maskrcnn,bytecode_O1,20261221_153534_095609,ok,0.42366822810796956,complete,,1,,,,,,
+torchbench/vision_maskrcnn,trace_O0,20261221_153534_095609,ok,0.13411939462426462,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 Conv2DExt:9 ConvTranspose2D:1 Dense:4 Depend:1 Load:28 MakeTuple:1 ReLU:8 Reshape:1
+torchbench/vision_maskrcnn,trace_O1,20261221_153534_095609,ok,0.1341151366566501,complete,,,pass,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 Conv2DExt:9 ConvTranspose2D:1 Dense:4 Depend:1 Load:28 MakeTuple:1 ReLU:8 Reshape:1
+model/LLMs/qwen3,ast_O0,20261221_153534_095609,ok,2.675732650042376,complete,,1,,,,,,
+model/LLMs/qwen3,ast_O1,20261221_153534_095609,ok,3.953147400608607,complete,,1,,,,,,
+model/LLMs/qwen3,bytecode_O0,20261221_153534_095609,ok,0.5744063704643044,forward_0,unsupported_function,0,,,,,,
+model/LLMs/qwen3,bytecode_O1,20261221_153534_095609,ok,0.5768091936924031,forward_0,unsupported_function,0,,,,,,
+model/LLMs/qwen3,trace_O0,20261221_153534_095609,ok,2.6752014157554442,complete,,,incomplete,2,28_validate_0029.ir,0,0,AddExt:113 AddScalar:113 BitwiseOrTensor:1 BroadcastTo:3 Cast:232 Clone:1 Concat:58 Cos:1 Depend:1 Equal:1 ExpandDims:13 FlashAttentionScore:28 Greater:1 Load:310 MakeTuple:58 MaskedFill:1 MatMul:197 MatMulExt:1 MeanExt:113 Mul:368 Muls:2 Neg:56 OnesLikeExt:1 PowTensorScalar:113 Reshape:310 Rsqrt:113 SiLU:28 Sin:1 StridedSlice:119 TensorScatterUpdate:1 Transpose:169 Triu:1 TupleGetItem:28 UpdateState:1
+model/LLMs/qwen3,trace_O1,20261221_153534_095609,ok,3.348894570291787,complete,,,incomplete,2,28_validate_0029.ir,0,0,AddExt:113 AddScalar:113 BitwiseOrTensor:1 BroadcastTo:3 Cast:232 Clone:1 Concat:58 Cos:1 Depend:1 Equal:1 ExpandDims:13 FlashAttentionScore:28 Greater:1 Load:310 MakeTuple:58 MaskedFill:1 MatMul:197 MatMulExt:1 MeanExt:113 Mul:368 Muls:2 Neg:56 OnesLikeExt:1 PowTensorScalar:113 Reshape:310 Rsqrt:113 SiLU:28 Sin:1 StridedSlice:119 TensorScatterUpdate:1 Transpose:169 Triu:1 TupleGetItem:28 UpdateState:1

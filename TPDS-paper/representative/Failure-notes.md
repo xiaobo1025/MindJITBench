@@ -1,6 +1,6 @@
-# 第 5 节失败案例的证据与复算
+# 第 4.3 节失败案例的证据与复算
 
-[论文](MindJITBench-zh.md#511-默认执行与严格整图) · [逐项证据](failure-evidence.csv) · [离线脚本](analyze_failures.py)
+[论文](MindJITBench-zh.md#431-默认执行与严格整图) · [逐项证据](failure-evidence.csv) · [离线脚本](analyze_failures.py)
 
 在保留原始批次的仓库根目录运行 `python TPDS-paper/representative/analyze_failures.py`。脚本只读取已有记录，不使用 NPU。CSV 中的日志和负载源码路径均相对于 `experiments/`。原始日志及 IR 保留在实验机，仓库中的 CSV 记录了用于核对的错误文本、源码行号和 IR 摘要。
 

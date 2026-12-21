@@ -2,7 +2,7 @@
 
 [返回论文](MindJITBench-zh.md) · [全部计时与回本估计](all-metrics.csv)
 
-各行给出 PyNative 稳态延迟（ms）和六种 JIT 的稳态加速比（×）。算子名后为规模参数。破折号表示未完成计时。配置按 AST、Bytecode、Trace 排列，每组先 O0 后 O1。
+各行给出 PyNative 稳态延迟 $`L_{w,p}`$（ms）和六种 JIT 的稳态加速比 $`S_{w,c}`$（×）。算子名后为规模参数。破折号表示未完成计时。配置按 AST、Bytecode、Trace 排列，每组先 O0 后 O1。
 
 ## Operators (182)
 

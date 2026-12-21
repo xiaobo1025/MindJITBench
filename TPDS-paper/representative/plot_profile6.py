@@ -5,10 +5,10 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 from analyze_profile6 import HERE, read
 
-PARTS = [("pre_ms", "Before first task", "#4876a5"),
-         ("device_ms", "Device task union", "#168b81"),
-         ("gap_ms", "Between tasks", "#edb261"),
-         ("post_ms", "After last task", "#976891")]
+PARTS = [("pre_ms", "Before first task $T_{\\mathrm{pre}}$", "#4876a5"),
+         ("device_ms", "Device activity $T_{\\mathrm{dev}}$", "#168b81"),
+         ("gap_ms", "Inter-task gaps $T_{\\mathrm{gap}}$", "#edb261"),
+         ("post_ms", "After last task $T_{\\mathrm{post}}$", "#976891")]
 MODELS = [("resnet50", "ResNet-50"), ("resnet152", "ResNet-152"),
           ("speech_transformer", "Speech Transformer")]
 
@@ -37,14 +37,16 @@ def plot(prefix="profile6", models=MODELS):
         ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
         ax.set_axisbelow(True)
         ax.grid(axis="y",lw=.6,color="#dde5eb")
-        ax.set_xticks(range(7),["PN"]+["O0","O1"]*3)
+        ax.set_xticks(range(7),["$p$"]+["O0","O1"]*3)
         for x,name in [(1.5,"AST"),(3.5,"Bytecode"),(5.5,"Trace")]:
             ax.text(x,-.19,name,ha="center",transform=ax.get_xaxis_transform(),weight="medium")
         ax.spines[:].set_visible(False)
         ax.tick_params(length=0,pad=4)
-    axes[0].set_ylabel("Profiled step (ms)")
+    axes[0].set_ylabel("Profiled step $T_{\\mathrm{e2e}}$ (ms)")
     fig.legend(*axes[0].get_legend_handles_labels(),loc="upper center",ncol=4,frameon=False,fontsize=10)
-    fig.savefig(HERE/"figs"/(prefix+"-models.svg"),metadata={"Date":None})
+    target = HERE/"figs"/(prefix+"-models.svg")
+    fig.savefig(target,metadata={"Date":None})
+    target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")
     return fig
 
 

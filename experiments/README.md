@@ -15,7 +15,7 @@
 
 ## 统一测量协议
 
-一组测试包含 PyNative、AST-O0、AST-O1、Bytecode-O0、Bytecode-O1、Trace-O0、Trace-O1。每组使用同一工作负载入口、默认输入配置和种子 0。每个配置在独立进程中运行，固定 `PYNATIVE_MODE`、`ms_backend`、`fullgraph=False`、`dynamic=0`。运行超时为 900 秒。严格整图与 Trace 重放采用下文的独立实验。
+一组测试包含 PyNative、AST-O0、AST-O1、Bytecode-O0、Bytecode-O1、Trace-O0、Trace-O1。每组使用同一工作负载入口、默认输入配置和种子 0。每个配置在独立进程中运行，固定 `PYNATIVE_MODE`、`ms_backend`、`fullgraph=False`、`dynamic=0`。运行超时为 900 秒。严格整图与 Trace 前向审计采用下文的独立实验。
 
 开始循环前同步一次设备，每次前向后再次同步。100 次调用分为首次、19 次过渡和 80 次稳态。稳态延迟取最后 80 次排序后中间 40 次的均值，100 次累计延迟取全部 100 次之和。输入构造、模型加载在计时外。成功状态表示完成计时；该状态只用于执行覆盖率与性能统计。
 
@@ -44,6 +44,22 @@ python analyze.py data/<批次号>
 GitHub 仅保留主批次的 `metadata.json`、`step_raw.csv`、`failures.csv` 和 `paired_metrics.csv`。上文描述的环境快照与详细运行日志保存在采集机器。重新运行 NPU 测试需要自行配置 MindSpore、CANN、模型依赖与权重。本地归档中的上游 TorchBench 参考目录未随仓库分发。
 
 [返回项目首页](../README.md)
+
+## 图 5 的完整模型补测
+
+已完成批次 `20261221_153534_095609` 覆盖全部 336 项。较早的 `20261221_152259_452955` 未跑完，不参与合并。复算使用 [analyze_model_capture.py](../TPDS-paper/representative/analyze_model_capture.py)，合并原 13 个模型的记录与补测结果，生成 [414 条模型证据](../TPDS-paper/representative/model-capture.csv)。再用 `analyze_fullgraph.py --plot-only` 重建[分层汇总](../TPDS-paper/representative/capture-overview.csv)和图 5。复算无需再次运行下方采集命令。
+
+在本目录使用原实验环境执行。以下命令仅补测 69 个模型中缺少图捕获证据的 56 个，保留已有 13 个模型的记录。包含默认模式计时失败的配置，不重复性能测试或 profiling。
+
+```bash
+PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
+"$PY" paper30.py fullgraph --remaining-models --list
+"$PY" paper30.py fullgraph --remaining-models --device-id 0 --timeout 1800
+```
+
+共 336 个独立进程。AST 和 Bytecode 设置 `fullgraph=True`，原输入与两组换值输入均完成同步前向即通过，关闭图导出。Trace 延续已有 JIT 参数以保持编译设置一致，仅执行首次前向并用 `save_graphs=2` 导出 MindIR。Trace 的执行状态和 IR 文件数量均不代表审计结论。保留 `capture/graphs/` 供离线核对输入值依赖与回退节点。
+
+启动时的 `Results:` 指向新批次目录。中断后使用 `"$PY" paper30.py fullgraph --remaining-models --device-id 0 --resume fullgraph/实际批次名` 跳过已结束任务。查看 `results.csv` 的状态和阶段，准备失败、超时和缺失 IR 需单独核查。完成所有任务后，存在失败项时程序返回非零状态。
 
 ## 本轮增量实验
 
@@ -91,7 +107,7 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 
 [MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。论文使用[审计脚本](../TPDS-paper/representative/audit_trace.py)检查首次前向 validate 图中返回值对顶层输入的值依赖和 Python 回退节点。缓存命中不参与判定。不同级别分别统计，整图成功率分母只包括进入 JIT 的任务。失败任务单独核对日志。
 
-论文合并了首轮数据和 910B2 批次 `20261218_130259_792728`。AST 和 Bytecode 各覆盖 39 个用例，[Trace 前向审计](../TPDS-paper/representative/trace-mindir.csv)覆盖 3 个算子、13 个子图和 13 个模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
+初始代表集合合并了首轮数据和 910B2 批次 `20261218_130259_792728`。AST 和 Bytecode 各覆盖 39 个用例，[Trace 前向审计](../TPDS-paper/representative/trace-mindir.csv)覆盖 3 个算子、13 个子图和 13 个模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
 
 ### 首轮 6 个负载的剖析（本轮无需重复）
 

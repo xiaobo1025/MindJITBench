@@ -1,4 +1,4 @@
-"""Check fullgraph on 39 paper workloads or profile three subgraphs and three models."""
+"""Check fullgraph on paper workloads or the remaining model entries or profile three subgraphs and three models."""
 import argparse
 import csv
 import hashlib
@@ -44,6 +44,37 @@ def matrix():
     return cases, {(r["workload"], r["config"]): r for r in rows}
 
 
+MODEL_TABLES = [METRICS.with_name(n) for n in
+                ("all-metrics.csv", "capture-cases.csv", "trace-mindir.csv")]
+
+
+def remaining_models():
+    """Include even the configurations that failed in default timing mode."""
+    from workloads import paper_cases
+
+    def read(path):
+        with path.open() as stream:
+            return list(csv.DictReader(stream))
+
+    models = [w for w in paper_cases() if not w.startswith(("ops/", "subgraph/"))]
+    baseline = {(r["workload"], r["config"]): r for r in read(MODEL_TABLES[0])}
+    previous = {w for w in matrix()[0] if w.startswith("torchbench/")}
+    if len(set(models)) != 69 or len(models) != 69 or not previous.issubset(models):
+        raise ValueError("Expected 68 registered models and Qwen3 including the 13 paper models")
+    strict = {(r["case"], r["config"]) for r in read(MODEL_TABLES[1])
+              if r["fullgraph_ok"] in ("0", "1")}
+    audited = {(r["case"], r["config"]) for r in read(MODEL_TABLES[2])
+               if r["result"] in ("pass", "incomplete", "no_graph")}
+    for w in models:
+        for cfg in CONFIGS:
+            if baseline[w, cfg]["status"] not in ("ok", "failed"):
+                raise ValueError(f"Missing main timing status: {w} {cfg}")
+            evidence = audited if cfg.startswith("trace_") else strict
+            if ((w, cfg) in evidence) != (w in previous):
+                raise ValueError(f"Unexpected capture coverage: {w} {cfg}")
+    return [w for w in models if w not in previous], baseline
+
+
 def perturb(x, variant, ms):
     """Change only the first data argument, including the four MoE token buckets."""
     import numpy as np
@@ -62,7 +93,7 @@ def perturb(x, variant, ms):
     return ms.Tensor(b, dtype=x.dtype)
 
 
-def capture(case, cfg, device):
+def capture(case, cfg, device, model_extension=False):
     import numpy as np
     import mindspore as ms
     from workloads import prepare
@@ -86,10 +117,14 @@ def capture(case, cfg, device):
     state.update(forward=forward.__qualname__, inputs=summarize(inputs), batch_size=batch,
                  mindspore=ms.__version__, module=ms.__file__)
     checkpoint("inputs")
-    samples = [tuple(inputs)] + [(perturb(inputs[0], i, ms), *inputs[1:]) for i in (1, 2)]
+    samples = [tuple(inputs)]
+    if not model_extension or mode != "trace":
+        samples.extend((perturb(inputs[0], i, ms), *inputs[1:]) for i in (1, 2))
     checkpoint("setup_ir")
-    (out / "graphs").mkdir()
-    ms.set_context(save_graphs=2, save_graphs_path=str(out / "graphs"))
+    if not model_extension or mode == "trace":
+        (out / "graphs").mkdir()
+        ms.set_context(save_graphs=2, save_graphs_path=str(out / "graphs"))
+    # Match the original JIT settings. Trace is assessed only via forward IR.
     checkpoint("jit")
     run = ms.jit(capture_mode=mode, jit_level=level, fullgraph=True,
                  dynamic=0, backend="ms_backend")(forward)
@@ -114,7 +149,7 @@ def capture(case, cfg, device):
     checkpoint("complete")
 
 
-def inspect_capture(out, cfg):
+def inspect_capture(out, cfg, model_extension=False):
     path = out / "evidence.json"
     state = json.loads(path.read_text()) if path.exists() else {}
     calls = state.get("calls", [])
@@ -127,7 +162,11 @@ def inspect_capture(out, cfg):
     rec = dict(phase=state.get("phase", "startup"), calls=len(calls), ir_count=len(graphs), execute_ir=len(final),
                fallback_hits=sum(sum(h.values()) for h in markers.values()))
     audit = dict(execute_ir=markers)
-    if cfg.startswith("trace"):
+    if model_extension and cfg.startswith("trace"):
+        audit["validate_ir"] = [str(p.relative_to(out)) for p in graphs
+                                if re.fullmatch(r"\d+_validate_\d+\.ir", p.name)]
+        rec["validate_ir"] = len(audit["validate_ir"])
+    elif cfg.startswith("trace"):
         events = []
         with (out / "run.log").open(errors="replace") as log:
             for line in log:
@@ -158,7 +197,7 @@ def write_csv(path, rows):
     tmp.replace(path)
 
 
-def summarize(batch, jobs, records, baseline):
+def summarize(batch, jobs, records, baseline, model_extension=False):
     rows = []
     for case, cfg, stage in jobs:
         base = baseline[case, cfg]
@@ -170,7 +209,8 @@ def summarize(batch, jobs, records, baseline):
     if jobs[0][2] != "capture":
         return
     groups = []
-    for name in ["all", "ops", "subgraph", "torchbench"]:
+    suites = sorted({case.split("/")[0] for case, _, _ in jobs})
+    for name in ["all", *suites]:
         for cfg in CONFIGS:
             part = [r for r in rows if r["config"] == cfg and
                     (name == "all" or r["case"].startswith(name + "/"))]
@@ -188,10 +228,16 @@ def summarize(batch, jobs, records, baseline):
                 jit_or_forward_failed=sum(r["status"] == "failed" and
                     (r.get("phase") == "jit" or r.get("phase", "").startswith("forward_")) for r in part),
                 run_ok=len(ok), strict_run="NA" if trace else len(ok),
-                trace_replay=sum(r["graph_reused"] for r in ok) if trace else "NA",
+                trace_replay=sum(r["graph_reused"] for r in ok) if trace and not model_extension else "NA",
                 execute_ir_found=sum(bool(r["execute_ir"]) for r in ok),
                 fallback_flagged=sum(bool(r["fallback_hits"]) for r in ok),
                 main_ok=sum(r["main_status"] == "ok" for r in part)))
+    if model_extension:
+        for group in groups:
+            group.pop("trace_replay")
+            group["trace_audit"] = "pending_review" if group["config"].startswith("trace_") else "NA"
+            if group["trace_audit"] == "NA":
+                group["execute_ir_found"] = group["fallback_flagged"] = "NA"
     write_csv(batch / "coverage.csv", groups)
 
 
@@ -213,7 +259,10 @@ def run_job(job, out, args, env):
     case, cfg, stage = job
     rec = dict(status="failed")
     with (out / "run.log").open("w") as log:
-        proc = subprocess.Popen(command(job, out, args.device_id), env=env, cwd=out,
+        cmd = command(job, out, args.device_id)
+        if args.remaining_models:
+            cmd.append("--remaining-models")
+        proc = subprocess.Popen(cmd, env=env, cwd=out,
                                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         try:
             proc.wait(timeout=args.timeout)
@@ -226,7 +275,7 @@ def run_job(job, out, args, env):
             rec["status"] = "timeout"
         rec["returncode"] = proc.returncode
     if stage == "capture":
-        rec.update(inspect_capture(out, cfg))
+        rec.update(inspect_capture(out, cfg, args.remaining_models))
         if proc.returncode == 0 and rec["phase"] == "complete":
             rec["status"] = "ok"
     elif proc.returncode == 0:
@@ -251,12 +300,16 @@ def main():
     parser.add_argument("--resume", type=Path, help="batch directory, reuse original selection")
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument("--worker", nargs=3, help=argparse.SUPPRESS)
+    parser.add_argument("--remaining-models", action="store_true",
+                        help="capture only the 56 models outside the original 13")
     args = parser.parse_args()
     if args.worker:
-        capture(*args.worker[:2], args.device_id)
+        capture(*args.worker[:2], args.device_id, args.remaining_models)
         return
     strict = args.study == "fullgraph"
-    cases, baseline = matrix()
+    if args.remaining_models and not strict:
+        parser.error("--remaining-models is for fullgraph only")
+    cases, baseline = remaining_models() if args.remaining_models else matrix()
     if args.timeout <= 0 or args.device_id < 0:
         parser.error("invalid timeout or device")
     if args.retry_failed and not args.resume:
@@ -271,12 +324,14 @@ def main():
         manifest = json.loads((batch / "manifest.json").read_text())
         if batch.parent != root or manifest.get("study") != args.study or manifest["device"] != args.device_id:
             parser.error("study, directory or device differs")
+        if manifest.get("remaining_models", False) != args.remaining_models:
+            parser.error("resume with the original --remaining-models selection")
         jobs = [tuple(j) for j in manifest["jobs"]]
     else:
         selected = set()
         defaults = ["ops", "subgraph", "model"] if strict else PROFILE_CASES
-        for key in args.cases or defaults:
-            group = "torchbench" if key == "model" else key
+        for key in args.cases or (cases if args.remaining_models else defaults):
+            group = "torchbench" if key == "model" and not args.remaining_models else key
             matches = [c for c in cases if c == key or c.split("/")[0] == group]
             if not matches:
                 parser.error(f"unknown case: {key}")
@@ -305,6 +360,8 @@ def main():
     sources = [SCRIPT, ROOT / "paper39.py", METRICS, TIMING, TIMING.with_name("profile.py"), ROOT / "workloads.py",
                ROOT / "profile_representative.py"]
     sources += [f for name in ("ops", "subgraph", "common", "model") for f in (ROOT/name).rglob("*.py")]
+    if args.remaining_models:
+        sources.extend(MODEL_TABLES)
     hashes = {str(f.relative_to(ROOT.parent)): hashlib.sha256(f.read_bytes()).hexdigest() for f in sources}
     if args.resume:
         if (hashes != manifest["hashes"] or module != manifest["module"] or
@@ -315,6 +372,7 @@ def main():
         save(batch/"manifest.json", dict(study=args.study, jobs=jobs, device=args.device_id,
              main_batch=MAIN_BATCH, python=sys.executable, mindspore=release, module=module,
              hashes=hashes, fullgraph=strict, backend="ms_backend", dynamic=0, seed=0,
+             **({"remaining_models": True} if args.remaining_models else {}),
              **({} if strict else PROFILE_STEPS),
              timeout=args.timeout, visible_devices=env.get("ASCEND_RT_VISIBLE_DEVICES")))
         if shutil.which("npu-smi"):
@@ -326,7 +384,7 @@ def main():
         result = batch.joinpath(*job, "result.json")
         if result.exists():
             records[job] = json.loads(result.read_text())
-    summarize(batch, jobs, records, baseline)
+    summarize(batch, jobs, records, baseline, args.remaining_models)
     for i, job in enumerate(jobs, 1):
         if job in records and (not args.retry_failed or records[job]["status"] == "ok"):
             continue
@@ -345,7 +403,7 @@ def main():
         rec.update(directory=str(out.relative_to(batch)), timeout_seconds=args.timeout)
         save(out/"result.json", rec)
         records[job] = rec
-        summarize(batch, jobs, records, baseline)
+        summarize(batch, jobs, records, baseline, args.remaining_models)
         if rec["status"] != "ok":
             print(f"  {rec['status']}: {out}", flush=True)
     print(dict(Counter(r["status"] for r in records.values())), batch, flush=True)

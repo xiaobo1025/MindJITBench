@@ -16,7 +16,7 @@ MindJITBench 在 Ascend NPU 上比较 MindSpore 的 PyNative 与六种 JIT 配�
 - **13 个代表模型**中有 10 个在全部六种配置下加速，BERT、DCGAN、AlexNet 分别有 4、2、0 种配置加速。[56 个共同成功模型的统计](TPDS-paper/representative/common-models.csv)给出了更广范围的对照。
 - **回本次数**根据首次额外开销与稳态单次节省估算。13 个代表模型的 78 个组合中，66 个预计需要在首次之后再调用 169 至 14,401 次，其余 12 个无有限回本点。每组实测 100 次，超出实测窗口的部分属于预测。
 
-当前严格整图分析覆盖 39 个负载，Trace 单次前向 MindIR 审计每档通过 21/29 个，时间线剖析覆盖其中 9 个。[新增 9 个负载的实验说明](experiments/README.md#本轮增量实验)
+图 5 已覆盖全部 69 个模型。每档 AST 和 Bytecode 分别有 68 和 53 个模型通过严格整图检查，Trace 有 65 个模型通过前向 MindIR 审计。[分层汇总](TPDS-paper/representative/capture-overview.csv) · [模型逐项结果](TPDS-paper/representative/model-capture.csv)
 
 | 想了解的问题 | 图表与数据 |
 | --- | --- |
@@ -40,8 +40,8 @@ python3 TPDS-paper/representative/plot_profile6.py
 python3 TPDS-paper/representative/analyze_profile3.py --plot-only
 ```
 
-图表统一保存在 [figs](TPDS-paper/representative/figs/)。上述命令重建主批次配对表、论文统计、逐实例附表、图 4–8 和图 10–16。图 1–3、9 为示意图。图 5 读取导出的捕获与审计 CSV。采集机上保留原始 MindIR 时，可先运行 `python3 TPDS-paper/representative/audit_trace.py` 重建审计表。
+图表统一保存在 [figs](TPDS-paper/representative/figs/)。上述命令重建主批次配对表、论文统计、逐实例附表、图 4–8 和图 10–16。图 1–3、9 为示意图。图 5 读取导出的捕获与审计 CSV。采集机上保留原始 MindIR 时，依次运行 `audit_trace.py`、`analyze_model_capture.py` 和 `analyze_fullgraph.py --plot-only` 重建初始审计、全部模型证据与图 5（脚本位于 `TPDS-paper/representative/`）。
 
-中文工作稿第 5 节结合 3 个子图和 6 个模型的 63 个首次调用与 630 个稳态步分析耗时差异。[910B1 原始剖析数据](experiments/profiling/20261217_145527_357860/)对应首轮六个负载。[910B2 原始剖析数据](experiments/profiling/20261218_133502_286365/)、[时间线核验](TPDS-paper/representative/Profile3-notes.md)与[图 11](TPDS-paper/representative/figs/profile3-models.svg)覆盖 BERT、DCGAN、AlexNet。
+中文工作稿第 4 节结合 3 个子图和 6 个模型的 63 个首次调用与 630 个稳态步分析耗时差异。[910B1 原始剖析数据](experiments/profiling/20261217_145527_357860/)对应首轮六个负载。[910B2 原始剖析数据](experiments/profiling/20261218_133502_286365/)、[时间线核验](TPDS-paper/representative/Profile3-notes.md)与[图 11](TPDS-paper/representative/figs/profile3-models.svg)覆盖 BERT、DCGAN、AlexNet。
 
 这两个批次分别作为一次性快照收录。后续新增的 profiling 批次及已有快照的本地变动默认不提交，只有明确要求时才更新。
