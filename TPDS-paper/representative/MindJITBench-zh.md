@@ -106,14 +106,16 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 - **Subgraph-level** 涵盖 13 个具有代表性的神经网络子图，包括残差连接、注意力机制、门控结构以及多分支计算等，用于评估跨算子优化和图级调度带来的性能影响。
 - **Model-level** 包含来自 TorchBench、Hugging Face 和 TIMM 的 68 个标准模型，并额外评估 Qwen3-0.6B，以考察 JIT 在完整神经网络模型上的适用性和执行性能。
 
-用 $w$ 表示由计算结构、输入规格和模型状态确定的实例，以 $p$ 表示 PyNative。六种 JIT 配置构成集合
+用 $w$ 表示由计算结构、输入规格和模型状态确定的实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
 
-$$
-\mathcal{J}=\{\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\}
-\times\{\mathrm{O0},\mathrm{O1}\},\qquad
-\mathcal{C}=\{p\}\cup\mathcal{J}.
+```math
+\begin{aligned}
+\mathcal{J} &= \lbrace\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\rbrace
+              \times \lbrace\mathrm{O0},\mathrm{O1}\rbrace, \\
+\mathcal{C} &= \lbrace p\rbrace \cup \mathcal{J}.
+\end{aligned}
 \tag{1}
-$$
+```
 
 对于每个工作负载，MindJITBench 在 PyNative 和六种 JIT 配置下分别进行评测。不同配置使用相同的工作负载构造方式、输入规格、模型状态及随机种子，并在独立进程中执行，以减少不同配置之间的运行时状态和编译缓存干扰。
 
@@ -127,12 +129,12 @@ $$
 
 MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
 
-**执行兼容性。** 对实例集合 $\mathcal{W}$，记在配置 $c\in\mathcal{C}$ 下完成全部 100 次同步前向的集合为 $\mathcal{W}_c$。执行覆盖率为
+**执行兼容性。** 对实例集合 $`\mathcal{W}`$，记在配置 $`c\in\mathcal{C}`$ 下完成全部 100 次同步前向的集合为 $`\mathcal{W}_c`$。执行覆盖率为
 
-$$
-C(c)=\frac{|\mathcal{W}_c|}{|\mathcal{W}|}.
+```math
+C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
 \tag{2}
-$$
+```
 
 异常退出计入计划数。成功完成计时只反映执行状态，不能据此推断图边界或输出数值等价性。
 
@@ -144,45 +146,56 @@ Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译
 
 ### 3.3 Performance Evaluation
 
-记 $t_{w,c,i}$ 为第 $i$ 次同步前向的端到端延迟。首次调用延迟 $F_{w,c}$ 包含该次计算及按需触发的初始化、捕获与编译等工作。为降低过渡阶段和偶发长尾的影响，将第 21 至 100 次调用的延迟按升序排列，记第 $j$ 个顺序统计量为 $u_{w,c,(j)}$。去掉两端各 20 个观测后，取中间 40 个的算术均值作为稳态延迟 $L_{w,c}$。
+记 $`t_{w,c,i}`$ 为第 $i$ 次同步前向的端到端延迟。首次调用延迟 $`F_{w,c}`$ 包含该次计算及按需触发的初始化、捕获与编译等工作。为降低过渡阶段和偶发长尾的影响，将第 21 至 100 次调用的延迟按升序排列，记第 $j$ 个顺序统计量为 $`u_{w,c,(j)}`$。去掉两端各 20 个观测后，取中间 40 个的算术均值作为稳态延迟 $`L_{w,c}`$。
 
-$$
-F_{w,c}=t_{w,c,1},\qquad
-L_{w,c}=\frac{1}{40}\sum_{j=21}^{60}u_{w,c,(j)}.
+```math
+\begin{aligned}
+F_{w,c} &= t_{w,c,1}, \\
+L_{w,c} &= \frac{1}{40}\sum_{j=21}^{60} u_{w,c,(j)}.
+\end{aligned}
 \tag{3}
-$$
+```
 
 对成功配对的实例，定义稳态加速比及其在非空集合 $A$ 上的几何平均值
 
-$$
-S_{w,c}=\frac{L_{w,p}}{L_{w,c}},\qquad
-G_c(A)=\exp\left(\frac{1}{|A|}\sum_{w\in A}\ln S_{w,c}\right).
+```math
+\begin{aligned}
+S_{w,c} &= \frac{L_{w,p}}{L_{w,c}}, \\
+G_c(A) &= \exp\left(\frac{1}{\lvert A\rvert}\sum_{w\in A}\ln S_{w,c}\right).
+\end{aligned}
 \tag{4}
-$$
+```
 
-$S_{w,c}>1$ 表示加速，等于 1 表示持平，小于 1 表示减速。单配置统计取 $A=\mathcal{W}_p\cap\mathcal{W}_c$，跨配置比较取 $A=\bigcap_{c\in\mathcal{C}}\mathcal{W}_c$。每个实例权重相同。
+加速比 $`S_{w,c}`$ 大于 1 表示加速，等于 1 表示持平，小于 1 表示减速。每个实例权重相同。比较范围决定集合 $A$ 的取法。
 
-实测累计耗时保留过渡步与长尾，累计加速比在相同总调用数 $N$ 下配对计算。
+- 单配置统计只要求当前配置与基线均成功，取 $`A=\mathcal{W}_p\cap\mathcal{W}_c`$。
+- 跨配置比较要求全部七种配置均成功，取 $`A=\bigcap_{c\in\mathcal{C}}\mathcal{W}_c`$。
 
-$$
-T_{w,c}(N)=\sum_{i=1}^{N}t_{w,c,i},\qquad
-R_{w,c}(N)=\frac{T_{w,p}(N)}{T_{w,c}(N)},\quad 1\le N\le100.
+在实测窗口 $`1 \le N \le 100`$ 内，累计耗时包含过渡步与长尾。累计加速比在相同总调用数 $N$ 下配对计算。
+
+```math
+\begin{aligned}
+T_{w,c}(N) &= \sum_{i=1}^{N} t_{w,c,i}, \\
+R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
+\end{aligned}
 \tag{5}
-$$
+```
 
 ### 3.4 Performance Characterization
 
-结合 MindIR 的算子和数据依赖，以及独立采集的 CPU/NPU 时间线，我们以首末设备任务为界分解 Profiler 步时。设步区间为 $[a,b]$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。记 $|U|$ 为并集时长，重叠任务仅计一次。
+结合 MindIR 的算子和数据依赖，以及独立采集的 CPU/NPU 时间线，我们以首末设备任务为界分解 Profiler 步时。设步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。记 $`\lvert U\rvert`$ 为并集时长，重叠任务仅计一次。
 
-$$
+```math
 \begin{aligned}
-T_{\mathrm{pre}}&=s-a, \quad T_{\mathrm{dev}}=|U|,\\
-T_{\mathrm{gap}}&=e-s-|U|, \quad T_{\mathrm{post}}=b-e,\\
-T_{\mathrm{e2e}}&=b-a
-=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
+T_{\mathrm{pre}} &= s-a, \\
+T_{\mathrm{dev}} &= \lvert U\rvert, \\
+T_{\mathrm{gap}} &= e-s-\lvert U\rvert, \\
+T_{\mathrm{post}} &= b-e, \\
+T_{\mathrm{e2e}} &= b-a \\
+&= T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
 \end{aligned}
 \tag{6}
-$$
+```
 
 ![设备活动区间与步时分解](figs/E2E-Latency-Breakdown.svg)
 
@@ -190,42 +203,48 @@ $$
 
 ### 3.5 Profitability Evaluation
 
-**回本条件。** 对成功配对的 JIT 配置，定义首次额外成本 $H_{w,c}$ 和每次稳态节省 $D_{w,c}$，二者采用相同时间单位。
+**回本条件。** 对成功配对的 JIT 配置，定义首次额外成本 $`H_{w,c}`$ 和每次稳态节省 $`D_{w,c}`$，二者采用相同时间单位。
 
-$$
-H_{w,c}=F_{w,c}-F_{w,p},\qquad D_{w,c}=L_{w,p}-L_{w,c}.
+```math
+\begin{aligned}
+H_{w,c} &= F_{w,c}-F_{w,p}, \\
+D_{w,c} &= L_{w,p}-L_{w,c}.
+\end{aligned}
 \tag{7}
-$$
+```
 
 若输入规格不变、编译产物持续复用，并以稳态延迟近似后续调用，则总计 $N$ 次调用的预计耗时和累计加速比为
 
-$$
-\widehat{T}_{w,c}(N)=F_{w,c}+(N-1)L_{w,c},\qquad
-\widehat{R}_{w,c}(N)=\frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
+```math
+\begin{aligned}
+\widehat{T}_{w,c}(N) &= F_{w,c}+(N-1)L_{w,c}, \\
+\widehat{R}_{w,c}(N) &= \frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
+\end{aligned}
 \tag{8}
-$$
+```
 
-令 $K_{w,c}$ 为使 $H_{w,c}-K_{w,c}D_{w,c}\le 0$ 成立的最小非负整数。若无解则记为无穷大。
+对给定的实例与配置，简记 $`H=H_{w,c}`$、$`D=D_{w,c}`$。回本所需的后续调用数 $`K_{w,c}`$ 是满足 $`H-kD\le 0`$ 的最小非负整数 $k$。若无解则记为无穷大。
 
-$$
-K_{w,c}=
+```math
+K_{w,c} =
 \begin{cases}
-0, & H_{w,c}\le 0,\\
-\left\lceil H_{w,c}/D_{w,c}\right\rceil, & H_{w,c}>0,\ D_{w,c}>0,\\
-+\infty, & H_{w,c}>0,\ D_{w,c}\le 0.
+0, & H\le 0, \\
+\lceil H/D\rceil, & H>0,\quad D>0, \\
++\infty, & H>0,\quad D\le 0.
 \end{cases}
 \tag{9}
-$$
+```
 
-$K$ 仅计首次之后的调用，首次持平或领先对应的总调用数为 $1+K$。本文成功配对的首次额外成本均为正。
+$K$ 仅计首次之后的调用，首次持平或领先对应的总调用数为 $`1+K`$。本文成功配对的首次额外成本均为正。
 
-**预算下的配置选择。** 对正整数预算 $N$，在成功集合 $\mathcal{C}_w=\{c\in\mathcal{C}:w\in\mathcal{W}_c\}$ 中选择预计累计耗时最短的配置，允许并列。
+**预算下的配置选择。** 对正整数预算 $N$，在成功集合 $`\mathcal{C}_w=\lbrace c\in\mathcal{C}\mid w\in\mathcal{W}_c\rbrace`$ 中选择预计累计耗时最短的配置，允许并列。
 
-$$
-c_w^*(N)\in\underset{c\in\mathcal{C}_w}{\operatorname{arg\,min}}
+```math
+c_w^{*}(N)\in
+\underset{c\in\mathcal{C}_w}{\operatorname{arg\,min}}
 \widehat{T}_{w,c}(N).
 \tag{10}
-$$
+```
 
 式（5）用于实测窗口内的比较。式（8）至（10）用于估计不同预算下的收益与配置切换点，超过 100 次的部分属于外推。
 
@@ -244,7 +263,7 @@ $$
 
 [原始批次](../../experiments/data/20261208_114721_746682/)含 348 个实例。本文沿用整图实验选定的 13 类算子，纳入每类全部规模，排除其余 6 类的 84 个实例。子图和模型全部纳入。[逐实例附表](Performance-appendix.md)列出基线与加速比，[配对表](all-metrics.csv)保留首次、稳态、实测 100 次累计耗时和预计回本次数。
 
-**表 2　算子输入规格。** 规模参数 $n\in\{2^k:k=0,1,\ldots,13\}$。同一参数对不同算子代表不同的输入维度。
+**表 2　算子输入规格。** 规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$。同一参数对不同算子代表不同的输入维度。
 
 | 算子 | 张量形状与参数 |
 |---|---|
