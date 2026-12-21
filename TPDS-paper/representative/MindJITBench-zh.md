@@ -282,17 +282,17 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 
 ![三个粒度下各策略的执行覆盖](figs/coverage.svg)
 
-**图 4　默认模式的执行覆盖率 $C(c)$。** 柱顶为完成计时的实例数。各前端在 O0 和 O1 的完成集合相同，按单档展示。
+**图 4　默认模式的执行覆盖率 $C(c)$。** 
 
 264 个 PyNative 基线全部完成。1,584 个 JIT 组合中，1,548 个完成（97.73%），36 个失败，其中 32 个来自模型，4 个来自子图。每档 AST、Bytecode 和 Trace 分别完成 68、57 和 66 个模型，56 个模型完成全部七种配置。子图失败均来自 Trace，两档下的失败位置一致。
 
-**Embedding mixer 的查表权重未通过签名检查。** 该子图分别执行词元、位置、分段和领域四路查表，再将结果投影至共同的隐藏维度。两档优化级别的失败 IR 均指向[第一路查表](../../experiments/subgraph/embedding_mixer/source_model.py#L58)。失败节点的前两个输入分别是词元索引和形状为 2,048 × 128 的查表权重。异常栈从 `_jit_trace_end` 进入 `GetNewInputsBySignatures`，报告第 2 个实参（编号 1）的类型为 `Tensor[Float16]`。在所测实现中，`Embedding` 将权重标记为可写参数（`RW_WRITE`），而该路径收到的是普通张量，未满足写入所需的引用类型约束。故障发生在构图结束时的权重签名处理阶段。AST 和 Bytecode 的默认模式均能执行相同输入，现有证据不支持将其归因于设备缺少 FP16 查表能力。
+**Embedding mixer 的查表权重未通过签名检查。** 该子图分别执行词元、位置、分段和领域四路查表，再将结果投影至共同的隐藏维度。两档优化级别的失败 IR 均指向[第一路查表](../../experiments/subgraph/embedding_mixer/source_model.py#L58)。失败节点的前两个输入分别是词元索引和形状为 2,048 × 128 的查表权重。异常栈从 `_jit_trace_end` 进入 `GetNewInputsBySignatures`，报告第 2 个实参（编号 1）的类型为 `Tensor[Float16]`。在所测实现中，`Embedding` 将权重标记为可写参数（`RW_WRITE`），而该路径收到的是普通张量，未满足写入所需的引用类型约束。故障发生在构图结束时的权重签名处理阶段。AST 和 Bytecode 的默认模式均能执行相同输入。
 
 **MoE branches 的首次调用与缓存调用传入了不同数量的实参。** [前向函数](../../experiments/subgraph/moe_routed/source_model.py#L64)接收五个顶层参数。专家输入以及门控、上投影和下投影权重分别组成四个普通元组，第五个参数是合并投影矩阵。首次构图后，Trace 的 `_get_args_for_run` 过滤掉未标记为可变的四个元组，仅传入合并投影矩阵。固定输入再次命中缓存时，`_jit_trace_begin` 直接将原始五个参数传给 `run_graph`。执行器尝试将第二个实参写入长度为 1 的参数列表，触发 `ProcessVmArgInner` 的越界检查。两档日志均报告 `i:1 output of range:1`。越界检查发生在执行器绑定实参时，尚未进入专家分支的设备计算。
 
 ![严格整图与前向 MindIR 审计](figs/capture.svg)
 
-**图 5　严格整图检查与 Trace 前向 MindIR 审计。** (a) AST 与 Bytecode 的严格整图通过率。(b) Trace 的前向审计通过率。柱顶标注通过数与纳入数。两档优化级别的逐例判定一致，图中展示单档结果。两个面板均覆盖规模参数为 1,024 的 13 个算子、13 个子图和 69 个模型，分别采用第 3.2 节的两种判据。[分层统计](capture-overview.csv) · [算子与子图严格执行记录](capture-cases.csv) · [模型逐项结果](model-capture.csv)
+**图 5　严格整图检查与 Trace 前向 MindIR 审计。** (a) AST 与 Bytecode 的严格整图通过率。(b) Trace 的前向审计通过率。[分层统计](capture-overview.csv) · [算子与子图严格执行记录](capture-cases.csv) · [模型逐项结果](model-capture.csv)
 
 **严格整图约束对不同粒度的影响。** 图 4 统计默认模式下完成 100 次前向的比例，图 5(a) 检查选定入口在严格约束下能否执行。每档 95 个实例中，AST 通过 94 个，Bytecode 通过 66 个。两者均通过全部 13 个算子。13 个子图在默认模式下均能运行，严格模式下 AST 全部通过，Bytecode 全部在首次前向停止。两档下各子图的异常类别和最内层用户代码行一致。
 
@@ -305,15 +305,15 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 | 线性投影及其输入处理 | GEGLU、SwiGLU、Fan-out、Embedding mixer、MoE branches | 门控投影、分支投影、查表接投影、专家门控投影 |
 | 归一化与缩放 | Falcon、MQA | `layer_norm`、包含 `np.sqrt(HEAD_DIM)` 的缩放表达式 |
 
-[GQA](../../experiments/subgraph/gqa/source_model.py#L66) 将四个查询头分配给两组键和值。尽管分组数固定，Bytecode 在遍历键值对的外层循环报告 `Trace loop control flow failed`。其余 12 例报告 `Unsupported function`。例如，[ResNet block](../../experiments/subgraph/resnet_block/source_model.py#L52) 的失败位置是捷径分支调用 `conv2d` 的语句，而单独测试的 Conv2D 在两档下均可整图捕获。[SENet](../../experiments/subgraph/senet_block/source_model.py#L54) 同样在捷径卷积处停止，[NASNet](../../experiments/subgraph/nasnet_cell/source_model.py#L56) 则停在首个分支的卷积与 ReLU 组合处。[SwiGLU](../../experiments/subgraph/swiglu/source_model.py#L49) 的异常定位到门控投影与 SiLU 的嵌套调用，早于门控乘法。单个算子可捕获，并不保证前端可以连续处理包含该算子的函数调用链。对一行内包含多个调用的表达式，异常栈只能定位到语句，无法据此判定某个底层算子不受支持。[逐例失败位置](failure-evidence.csv) · [日志与源码核查](Failure-notes.md)
+[GQA](../../experiments/subgraph/gqa/source_model.py#L66) 将四个查询头分配给两组键和值。尽管分组数固定，Bytecode 在遍历键值对的外层循环报告 `Trace loop control flow failed`。其余 12 例报告 `Unsupported function`。例如，[ResNet block](../../experiments/subgraph/resnet_block/source_model.py#L52) 的失败位置是捷径分支调用 `conv2d` 的语句，而单独测试的 Conv2D 在两档下均可整图捕获。[SENet](../../experiments/subgraph/senet_block/source_model.py#L54) 同样在捷径卷积处停止，[NASNet](../../experiments/subgraph/nasnet_cell/source_model.py#L56) 则停在首个分支的卷积与 ReLU 组合处。[SwiGLU](../../experiments/subgraph/swiglu/source_model.py#L49) 的异常定位到门控投影与 SiLU 的嵌套调用，早于门控乘法。单个算子可捕获，并不保证前端可以连续处理包含该算子的函数调用链。[逐例失败位置](failure-evidence.csv) · [日志与源码核查](Failure-notes.md)
 
 **模型层的差异来自哪些入口？** AST 在默认与严格模式下均通过 68/69 个模型。唯一未通过的 BioGPT 在严格模式下报告 `getattr` 的输入不满足常量要求。Bytecode 在默认模式下完成 57/69 个模型，在严格模式下通过 53/69 个。新增的 4 个失败入口是 BartForConditionalGeneration、bart-base、bart-large-cnn 和 Qwen3-0.6B。前三者均停在 [BART 前向中的日志调用](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L256)，Qwen3-0.6B 则定位到[模型调用入口](../../experiments/workloads.py#L49)。
 
-Bytecode 的 16 个未通过模型中，7 个报告 `Unsupported function`，包括上述 4 个入口和 3 个 [T5 入口](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L153)。Phi-4-mini-instruct 和 BioGPT 报告数据依赖的条件控制流不受支持。其余 7 个模型中，5 个报告数据复制错误，2 个报告设备流同步失败。这 7 个模型均计入严格执行失败，但仅凭运行时异常无法判断前端是否完成了捕获。
+Bytecode 的 16 个未通过模型中，7 个报告 `Unsupported function`，包括上述 4 个入口和 3 个 [T5 入口](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L153)。Phi-4-mini-instruct 和 BioGPT 报告数据依赖的条件控制流不受支持。其余 7 个模型中，5 个报告数据复制错误，2 个报告设备流同步失败。
 
 #### 4.3.2 Trace 单次前向 MindIR 审计
 
-Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接将算子函数传给 JIT。每档有 92 个实例生成验证图，其中 82 个通过审计，10 个缺少部分输入到返回值的显式值依赖。另有 3 个实例在生成验证图前失败，仍计入通过率分母。[算子审计](trace-ops1024.csv) · [子图审计](trace-mindir.csv) · [模型审计](model-capture.csv)
+Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接将算子函数传给 JIT。每档有 92 个实例生成验证图，其中 82 个通过审计，10 个缺少部分输入到返回值的显式值依赖。[算子审计](trace-ops1024.csv) · [子图审计](trace-mindir.csv) · [模型审计](model-capture.csv)
 
 **表 4　Trace 单次前向 MindIR 审计结果。** O0 与 O1 的逐例判定一致，每档分别计数。
 
@@ -331,8 +331,6 @@ Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接�
 两个未通过值依赖检查的模型都将词元编号作为第一个输入。T5ForConditionalGeneration 的验证图声明了编码器和解码器两组输入，但从返回值反向仅能追踪到解码器输入。Qwen3-0.6B 的验证图中，注意力掩码位于返回值的依赖路径上，使用词元编号的 `Embedding` 节点仅通过排序依赖与返回值相连。两档均出现相同现象。
 
 **子图可能只保留部分输入的值依赖。** GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未出现在返回值的依赖路径上。以 MQA 为例，残差输入仍能到达输出，但查询和键投影权重对应的 `arg1`、`arg2` 不可达。仅检查首个输入会漏掉这类情况。MoE branches 仅保留合并投影矩阵 `arg4`，其余四组输入出现在图中作为常量。Embedding mixer 在签名处理阶段失败，无法检查返回路径。
-
-上述结果限定于所保存的前向图及其显式值依赖。缺失路径提示需要进一步核对常量特化、视图操作及图外执行，不能由此断定数值输出错误。
 
 #### 4.3.3 通过捕获检查的模型能否加速？
 
@@ -395,7 +393,7 @@ Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接�
 | Trace-O0 | 14/56 | 0.365× | 10/13 | 0.972× |
 | Trace-O1 | 14/56 | 0.368× | 10/13 | 0.981× |
 
-13 个代表模型中有 10 个在全部配置下加速，直接用该集合估计整体加速比例会高估收益。以 Trace-O1 为例，代表集合中 10/13 个模型加速，而共同集合中只有 14/56 个。下文沿用代表实例定位开销，整体性能比较采用表 6 的共同集合。
+13 个代表模型中有 10 个在全部配置下加速，直接用该集合估计整体加速比例会高估收益。以 Trace-O1 为例，代表集合中 10/13 个模型加速，而共同集合中只有 14/56 个。
 
 #### 4.4.3 端到端延迟分解
 
