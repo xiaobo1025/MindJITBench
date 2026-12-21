@@ -130,13 +130,7 @@ C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
 \qquad (2)
 ```
 
-异常退出计入计划数。成功完成计时只反映执行状态，不能据此推断图边界或输出数值等价性。
-
-**图捕获。** AST 和 Bytecode 启用 `fullgraph=True`，在同一编译入口上执行原输入和两组换值输入，三次同步前向均成功才计为通过。此项检查独立于默认模式的性能测量。
-
-Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译阶段的图，按序号选择原输入首次前向的 `validate` 阶段 MindIR。对照前向函数签名及输入记录，从 `Return` 沿值依赖反向遍历，保留 `Depend` 的值操作数，排除其排序操作数及 `UpdateState` 的控制依赖。检查返回值路径上的算子、可达输入编号以及图内的 `PyExecute` 和 `PyInterpret` 节点。
-
-本组前向的各顶层输入均预期参与输出计算。若验证图为单一子图、未发现上述回退节点，且每个顶层输入均能沿值路径到达返回值，则判为通过。另列缺少依赖和未生成验证图的情况。该判据检查单次路径上的结构证据，无法排除图外 Python 计算，也不保证元组各元素、模型内部状态及所有分支均被完整捕获。故 Trace 与前两种策略分别报告。
+**图捕获。** AST 和 Bytecode 启用 `fullgraph=True`，以验证是否支持当前工作负载的整图捕获。此项检查独立于默认模式的性能测量。由于Trace不支持'fullgraph=True'，故Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译阶段的图即MindIR，以验证是否支持当前工作负载的整图捕获。
 
 ### 3.3 Performance Evaluation
 
