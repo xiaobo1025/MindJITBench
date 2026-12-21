@@ -1,12 +1,12 @@
 # BERT、DCGAN 与 AlexNet 的时间线复核
 
-[论文第 4.4 节](MindJITBench-zh.md#44-稳态执行性能) · [图 11](figs/profile3-models.svg) · [代表步](profile3-selected.csv) · [逐步记录](profile3-steps.csv)
+[论文第 4.4 节](MindJITBench-zh.md#44-稳态执行性能) · [图 10](figs/profile3-models.svg) · [代表步](profile3-selected.csv) · [逐步记录](profile3-steps.csv)
 
 [原始批次](../../experiments/profiling/20261218_133502_286365/)为 `20261218_133502_286365`，设备为 Ascend 910B2。三个模型均使用 MindSpore 2.8.0 和默认捕获设置（JIT 的 `fullgraph=False`）。每个模型七种配置分别采集首次和稳态，共 42 个进程。表中的 `main_ms` 来自 910B1 无插桩批次 `20261208_114721_746682`。所有时间分量均在同一条 910B2 时间线上计算。
 
 ## 复算
 
-在本目录执行 `python analyze_profile3.py` 读取原始记录并重建两个 CSV 和图 11。仅有仓库文件时执行 `python analyze_profile3.py --plot-only`。两种方式均无需 NPU。首轮独立批次见[图 10 核验记录](Profile6-notes.md)。
+在本目录执行 `python analyze_profile3.py` 读取原始记录并重建两个 CSV 和图 10。仅有仓库文件时执行 `python analyze_profile3.py --plot-only`。两种方式均无需 NPU。首轮独立批次见[图 9 核验记录](Profile6-notes.md)。
 
 ## 在 Chrome 中定位
 

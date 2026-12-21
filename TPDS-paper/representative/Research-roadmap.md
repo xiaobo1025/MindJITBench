@@ -14,7 +14,7 @@
 
 - [x] 三层各扩充至 13 个负载，以已有性能数据重建图 2、图 4–9 和表 1–4。
 - [x] 已核对[增量实验](../../experiments/README.md#本轮增量实验)的 54 条记录并更新第 5 节与图 3。批次 `20261218_130259_792728` 使用 910B2。
-- [x] [910B2 增量剖析](Profile3-notes.md)已覆盖 BERT、DCGAN、AlexNet 的 21 个首次步与 210 个稳态步，见第 8.1、8.5、8.6 节与[图 11](figs/profile3-models.svg)。
+- [x] [910B2 增量剖析](Profile3-notes.md)已覆盖 BERT、DCGAN、AlexNet 的 21 个首次步与 210 个稳态步，见第 8.1、8.5、8.6 节与[图 10](figs/profile3-models.svg)。
 - [ ] 控制设备与插桩条件，核查 DCGAN 的 Bytecode 相对 PyNative 排名变化。验证 Trace 结果日志格式化的开销。
 
 - [x] 将第 3 节的共同模型统计表写入正文或附录，保留正文 13+13+13 的案例图。
@@ -59,7 +59,7 @@
 |---|---|
 | [主批次](../../experiments/data/20261208_114721_746682/) · [全部配对结果](../../experiments/data/20261208_114721_746682/paired_metrics.csv) | Ascend 910B1，主性能结果 |
 | [代表案例数据](metrics.csv) · [绘图脚本](build_figures.py) | [覆盖率](figs/coverage.svg) · [稳态](figs/steady.svg) · [回本](figs/break-even.svg) · [首次成本](figs/first-call.svg) |
-| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 10](figs/profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
+| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 9](figs/profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
 | 历史剖析批次（本地 `experiments/profiling/20261211_112408_261919/`） · [采集脚本](../../experiments/profile_representative.py) | Ascend 910B2，独立配对诊断 |
 | [剖析复算](analyze_profiles.py) · [逐步数据](profile-steps.csv) · [分解图](figs/profile-breakdown.svg) | 每个配置 4 个稳态活动步 |
 | 已有长序列批次（本地 `experiments/validation/20261210_182905/`） | Ascend 910B2，已有 Qwen3 验证记录，当前 13 个模型仍需独立验证 |

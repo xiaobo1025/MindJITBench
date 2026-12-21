@@ -1,6 +1,6 @@
 # 六个负载的 CPU/NPU 时间线核验
 
-[论文第 4.4 节](MindJITBench-zh.md#44-稳态执行性能) · [代表步索引](profile6-selected.csv) · [全部 462 步](profile6-steps.csv) · [图 10](figs/profile6-models.svg)
+[论文第 4.4 节](MindJITBench-zh.md#44-稳态执行性能) · [代表步索引](profile6-selected.csv) · [全部 462 步](profile6-steps.csv) · [图 9](figs/profile6-models.svg)
 
 主性能批次为 `20261208_114721_746682`。独立剖析批次为 `experiments/profiling/20261217_145527_357860/`，Ascend 910B1、MindSpore 2.8.0，`fullgraph=False`。本批次未单独采集 IR 或重复无插桩计时。
 
@@ -24,7 +24,7 @@
 - 每份文件的 `csv_tasks` 与 `op_statistic.csv` 的 `op_count` 均一致。`top_op` 按该文件算子总时长选取。`api_stream_sync` 和 `api_opcompile_ms` 来自整份 `api_statistic.csv`。全部步的 `opcompile_ms` 之和与对应文件汇总的差小于 0.001 ms。文件汇总不能直接作为稳态单步数值。
 - 其他事件前缀见[脚本中的 EVENTS](analyze_profile6.py)。`*_count` 为与窗口相交的事件数，`*_ms` 为同类事件在窗口内的覆盖时长。`store_before_first_ms` 只取 PrepareStoreData 在首任务前的部分。零值表示没有记录到对应标签或时长为零。
 
-在仓库根目录用以下命令从本地原始数据复算。仅重绘图 10 时可直接运行第二行。
+在仓库根目录用以下命令从本地原始数据复算。仅重绘图 9 时可直接运行第二行。
 
 ```bash
 python TPDS-paper/representative/analyze_profile6.py

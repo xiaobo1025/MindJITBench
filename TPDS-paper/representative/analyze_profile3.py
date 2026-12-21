@@ -1,4 +1,4 @@
-"""离线复算 910B2 三个模型的时间线与图 11。"""
+"""离线复算 910B2 三个模型的时间线与图 10。"""
 import argparse
 import json
 from analyze_profile6 import BATCH, HERE, main, read

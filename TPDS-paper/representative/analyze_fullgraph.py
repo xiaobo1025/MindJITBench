@@ -9,6 +9,7 @@ import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from paper_plots import rates
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]/"experiments"))
@@ -213,26 +214,11 @@ def combined_summary():
 def plot():
     matplotlib.rcParams["svg.hashsalt"] = "paper-capture"
     rows = combined_summary()
-    fig, axes = plt.subplots(1, 2, figsize=(10.4, 3.25), layout="constrained")
-    for idx, mode, dx, label, color in [(0,"ast",-.21,"AST","#236783"),
-            (0,"bytecode",.21,"Bytecode","#b25f38"), (1,"trace",0,"Trace","#337862")]:
-        ax = axes[idx]
-        data = [rows[mode+"_O0", g] for g in ("ops","subgraph","model")]
-        bars = ax.bar([i+dx for i in range(3)], [100*r["passed"]/r["tested"] for r in data],
-                      width=.37 if not idx else .48, color=color, label=label)
-        ax.bar_label(bars, labels=[f"{r['passed']}/{r['tested']}" for r in data],
-                     padding=3, fontsize=9)
-    for ax,title in zip(axes,["(a) Strict full-graph execution", "(b) Forward MindIR audit"]):
-        ax.set_title(title, loc="left", weight="bold", fontsize=11)
-        ax.set_xticks(range(3), ["Operator","Subgraph","Model"])
-        ax.set_ylim(0,132)
-        ax.set_yticks(range(0,101,25))
-        ax.legend(loc="upper center", ncol=2, frameon=False, fontsize=9)
-        ax.set_axisbelow(True)
-        ax.grid(axis="y",color="#dce3e5",linewidth=.6)
-        ax.spines[:].set_visible(False)
-        ax.tick_params(length=0)
-        ax.set_ylabel("Pass rate (%)")
+    counts = {}
+    for mode in ("AST", "Bytecode", "Trace"):
+        data = [rows[mode.lower()+"_O0", g] for g in ("ops","subgraph","model")]
+        counts[mode] = [(r["passed"], r["tested"]) for r in data]
+    fig = rates(counts, audit=True)
     target = HERE/"figs/capture.svg"
     fig.savefig(target,metadata={"Date":None})
     target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")

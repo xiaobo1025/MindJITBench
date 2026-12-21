@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
+from paper_plots import INK, line_grid, line_style, mode_name, rates, switches
 
 matplotlib.rcParams["svg.hashsalt"] = "MindJITBench"
 matplotlib.rcParams["savefig.dpi"] = 120
@@ -43,25 +44,17 @@ CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level 
 
 
 def coverage_bars(rows, groups):
-    fig, ax = plt.subplots(figsize=(7.6, 2.75), layout="constrained")
-    modes = ("eager", "ast", "bytecode", "trace")
-    for j, (mode, color) in enumerate(zip(modes, ("#899397", "#236783", "#ac5c39", "#3c7966"))):
+    data = {}
+    for mode in ("eager", "ast", "bytecode", "trace"):
         counts = []
         for cases in groups.values():
             configs = ["eager"] if mode == "eager" else [mode + "_O0", mode + "_O1"]
             completed = [{case for case, _ in cases if rows[case, cfg]["status"] == "ok"}
                          for cfg in configs]
             assert completed[0] == completed[-1]
-            counts.append(100*len(completed[0])/len(cases))
-        bars = ax.bar(np.arange(3) + (j-1.5)*.18, counts, .15, color=color,
-                      label=("PyNative", "AST", "Bytecode", "Trace")[j])
-        ax.bar_label(bars, labels=[str(round(v*len(g)/100)) for v,g in zip(counts,groups.values())], fontsize=8, padding=1)
-    ax.set_xticks(range(3), [f"{g} (n={len(cases)})" for g,cases in groups.items()])
-    ax.set_ylim(0, 115)
-    ax.set_yticks(range(0,101,20))
-    ax.set_ylabel("Execution coverage $C(c)$ (%)")
-    ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
-    ax.spines[["right", "top"]].set_visible(False)
+            counts.append((len(completed[0]), len(cases)))
+        data[mode_name(mode)] = counts
+    fig = rates(data)
     save_figure(fig, "coverage.svg")
     plt.close(fig)
 
@@ -201,35 +194,26 @@ def optimal_ranges(entries):
 def budget_figures(rows):
     cases = CASES["Models"]
     configs = ["eager"] + CONFIGS
-    labels = ["PyNative", "AST-O0", "AST-O1", "Bytecode-O0", "Bytecode-O1", "Trace-O0", "Trace-O1"]
-    colors = ["#899397", "#236783", "#236783", "#ac5c39", "#ac5c39", "#3c7966", "#3c7966"]
     budgets = [250, 500, 1000, 3000]
-    curve, axes = plt.subplots(7, 2, figsize=(11, 14))
-    axes.flat[-1].axis("off")
-    curve.subplots_adjust(left=.09, right=.97, bottom=.06, top=.97, wspace=.18, hspace=.53)
+    curve, axes = line_grid(operators=False)
     bars, ax = plt.subplots(figsize=(13, 3.4), layout="constrained")
-    regions, reg = plt.subplots(figsize=(11, 6.8), layout="constrained")
     ranges, results = [], []
     for i, (case, name) in enumerate(cases):
         entries = {cfg: rows[case, cfg] for cfg in configs}
         panel = axes.flat[i]
-        calls = np.arange(1, 3001)
-        for j, cfg in enumerate(configs):
-            panel.plot(calls, total(entries[cfg], calls)/1000, color=colors[j],
-                       ls="--" if j % 2 else "-", lw=1.4, label=labels[j])
-        panel.set_title(name, loc="left", fontsize=10, weight="bold")
-        panel.set(xlim=(0, 3000), ylim=(0, None), xticks=[0,1000,2000,3000])
-        panel.tick_params(labelsize=8)
-        panel.grid(color="#e6eaed", linewidth=.6)
+        # The estimator is affine in N, so the endpoints give the exact segment.
+        calls = np.array([1, 3000])
+        for cfg in configs:
+            style = line_style(mode_name(cfg), cfg[-2:])
+            if cfg == "eager":
+                style.update(lw=1.4, zorder=5)
+            panel.plot(calls, total(entries[cfg], calls)/1000, **style)
+        panel.set_title(name, fontsize=8, color=INK, weight="bold", pad=4)
+        panel.set_ylim(bottom=0)
         intervals = optimal_ranges(entries)
         for k, (start, cfg) in enumerate(intervals):
             end = intervals[k+1][0] if k+1 < len(intervals) else None
             ranges.append(dict(workload=case, first_total=start, last_total=end-1 if end else "", config=cfg))
-            j = configs.index(cfg)
-            reg.barh(i, (end or 20001)-max(start, 100), left=max(start, 100), height=.68, color=colors[j],
-                     edgecolor="white", hatch="////" if j % 2 else None)
-            if start > 1:
-                reg.text(start, i-.36, str(start), ha="center", va="bottom", fontsize=8)
         for j, n in enumerate(budgets):
             best = min(CONFIGS, key=lambda c: total(entries[c], n))
             ratio = total(entries["eager"], n) / total(entries[best], n)
@@ -238,25 +222,12 @@ def budget_figures(rows):
                    label=f"N = {n:,}" if i == 0 else None)
     write_records("configuration-ranges.csv", ranges)
     write_records("budget-speedups.csv", results)
-    axes.flat[-1].legend(*axes.flat[0].get_legend_handles_labels(), loc="center", ncol=2, fontsize=10, frameon=False)
-    curve.supylabel("Estimated time $\\widehat{T}_{w,c}(N)$ (s)", fontsize=10)
-    curve.supxlabel("Total forward calls $N$", fontsize=10)
+    regions = switches(cases, ranges)
     ax.set_xticks(range(len(cases)), [name for _,name in cases], fontsize=8)
     ax.axhline(1, color="#343b40", linestyle="--", lw=1)
     ax.set_ylabel("Best JIT $\\widehat{R}_{w,c}(N)$ (×)")
     ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=4, frameon=False)
-    reg.set_ylabel("Optimal configuration $c_w^*(N)$")
-    reg.set_yticks(range(len(cases)), [name for _,name in cases])
-    reg.set_xscale("log")
-    reg.set_xticks([100,200,500,1000,2000,5000,10000,20000],
-                   ["100","200","500","1k","2k","5k","10k","20k"])
-    reg.minorticks_off()
-    reg.set(xlim=(100,20000), ylim=(len(cases)-.45,-.94), xlabel="Total forward calls $N$")
-    reg.legend(handles=[Patch(facecolor=colors[j], edgecolor="white", hatch="////" if j%2 else None,
-                              label=labels[j]) for j in sorted({configs.index(r["config"]) for r in ranges})],
-               ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
-    for axis in [ax, reg, *axes.flat]:
-        axis.spines[["right","top"]].set_visible(False)
+    ax.spines[["right","top"]].set_visible(False)
     for fig, stem in [(curve,"total-time"), (bars,"budget-speedups"), (regions,"configuration-ranges")]:
         save_figure(fig, f"{stem}.svg")
         plt.close(fig)
@@ -329,7 +300,7 @@ def population(rows):
                 "各行给出 PyNative 稳态延迟 $`L_{w,p}`$（ms）和六种 JIT 的稳态加速比 $`S_{w,c}`$（×）。算子名后为规模参数。"
                 "破折号表示未完成计时。配置按 AST、Bytecode、Trace 排列，每组先 O0 后 O1。", ""]
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.5), sharey=True, layout="constrained")
-    scale, panels = plt.subplots(4, 4, figsize=(12, 8), sharex=True, sharey=True, layout="constrained")
+    scale, panels = line_grid(operators=True)
     for ax, (group, cases) in zip(axes, groups.items()):
         common = [w for w,_ in cases if all(rows[w,c]["status"]=="ok" for c in CONFIGS)]
         appendix += [f"## {group} ({len(cases)})", "",
@@ -356,8 +327,8 @@ def population(rows):
                 for i,(w,label) in enumerate(CASES[group]):
                     panel = panels.flat[i]
                     panel.plot(range(14), [rows[w.rsplit("/",1)[0]+"/"+str(n),c]["steady_speedup"]
-                                           for n in sizes], **style)
-                    panel.set_title(label,fontsize=10)
+                                           for n in sizes], **line_style(mode_name(c), c[-2:]))
+                    panel.set_title(label, fontsize=8, color=INK, weight="bold", pad=4)
         ax.set_title(f"{group} (n={len(x)})")
         ax.set_xscale("log")
         ax.axvline(1, color="0.4", ls=":")
@@ -365,17 +336,6 @@ def population(rows):
     axes[0].set_ylabel("Empirical CDF")
     fig.supxlabel("Steady-state speedup $S_{w,c}$ (×)")
     axes[1].legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1.13), frameon=False, fontsize=9)
-    for i,panel in enumerate(panels.flat):
-        if i >= 13:
-            panel.axis("off")
-            continue
-        panel.set_yscale("log")
-        panel.set_xticks([0,4,8,13],["1","16","256","8192"])
-        panel.tick_params(labelbottom=i>=9)
-        panel.grid(alpha=.2)
-    panels.flat[14].legend(*panels.flat[0].get_legend_handles_labels(), ncol=3, loc="center", frameon=False)
-    scale.supxlabel("Input size parameter $n$")
-    scale.supylabel("Steady-state speedup $S_{w,c}$ (×)")
     for chart,name in [(fig,"cdf-common.svg"),(scale,"operator-sizes.svg")]:
         save_figure(chart,name)
         plt.close(chart)
