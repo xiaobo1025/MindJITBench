@@ -123,14 +123,14 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 
 MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
 
-**执行兼容性。** 对实例集合 $`\mathcal{W}`$，记在配置 $`c\in\mathcal{C}`$ 下完成全部 100 次同步前向的集合为 $`\mathcal{W}_c`$。执行覆盖率为
+**执行兼容性。** 对实例集合 $`\mathcal{W}`$，记在配置 $`c\in\mathcal{C}`$ 下成功执行的集合为 $`\mathcal{W}_c`$。执行覆盖率为
 
 ```math
 C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
 \qquad (2)
 ```
 
-**图捕获。** AST 和 Bytecode 启用 `fullgraph=True`，以验证是否支持当前工作负载的整图捕获。此项检查独立于默认模式的性能测量。由于Trace不支持'fullgraph=True'，故Trace 采用**单次前向 MindIR 审计**。使用 `save_graphs=2` 保存编译阶段的图即MindIR，以验证是否支持当前工作负载的整图捕获。
+**图捕获。** AST 和 Bytecode 启用 `fullgraph=True`，以验证是否支持当前工作负载的整图捕获。此项检查独立于默认模式的性能测量。由于Trace不支持'fullgraph=True'，故Trace 采用MindIR 审计。使用 `save_graphs=2` 保存编译阶段的图即MindIR，以验证是否支持当前工作负载的整图捕获。
 
 ### 3.3 Performance Evaluation
 
