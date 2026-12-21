@@ -1,6 +1,6 @@
 # MindJITBench 全文研究进度与投稿前工作清单
 
-> **2026-12-21 更新。** 以下保留早期阶段记录。现稿见[论文](MindJITBench-zh.md)第 4 节及[逐实例附表](Performance-appendix.md)。性能统计覆盖 264 个实例（182 个算子输入、13 个子图、69 个模型），39 例用于代表分析。[模型捕获](model-capture.csv)已覆盖 69 个模型，每档 AST、Bytecode 严格执行分别通过 68、53 个，Trace 前向 MindIR 审计通过 65 个。历史缓存命中数据仅用于诊断。图表统一在 [figs](figs/)。
+> **2026-12-21 更新。** 以下保留早期阶段记录。现稿见[论文](MindJITBench-zh.md)第 4 节及[逐实例附表](Performance-appendix.md)。性能统计覆盖 264 个实例（182 个算子输入、13 个子图、69 个模型），39 例用于代表分析。[模型捕获](model-capture.csv)已覆盖 69 个模型，每档 AST、Bytecode 严格执行分别通过 68、53 个，Trace 前向 MindIR 审计通过 65 个。[算子审计](trace-ops1024.csv)已覆盖规模 1,024 的全部 13 个直接入口，每档通过 11 个。图 5 现统一覆盖 95 个实例。历史缓存命中数据仅用于诊断。图表统一在 [figs](figs/)。
 
 **评估日期：2026-12-18**　｜　[中文全文](MindJITBench-zh.md) · 录用摘要（本地 `TPDS-paper/Bench26-abstract-accepted.md`） · 原论文草稿（本地 `archive/paper/Bench26/Draft-note.pdf`） · 审稿意见（本地 `archive/paper/Bench26/reviewer-comment.md`）
 

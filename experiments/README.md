@@ -45,6 +45,12 @@ GitHub 仅保留主批次的 `metadata.json`、`step_raw.csv`、`failures.csv` �
 
 [返回项目首页](../README.md)
 
+## 图 5 的算子前向审计
+
+已完成批次 `20261221_210223_986372`。使用 [trace_ops1024.py](trace_ops1024.py) 补测 10 个算子的 Trace-O0 和 Trace-O1，规模参数固定为 1,024。与 `20261218_130259_792728` 的 NonZero、Reshape、Split 合并后，每档覆盖 13 个直接算子入口。只审计首次前向的验证图。采集命令为 `python trace_ops1024.py --device-id 0`，加 `--list` 可预览原补测清单。
+
+在保留原始图的实验机上，运行 `python ../TPDS-paper/representative/audit_trace.py` 可离线重建[26 条算子审计记录](../TPDS-paper/representative/trace-ops1024.csv)。使用仓库内已有 CSV 时只需执行 `python ../TPDS-paper/representative/analyze_fullgraph.py --plot-only` 即可重绘图 5。旧批次中的 3 个算子仅在合并后的算子表中计数。
+
 ## 图 5 的完整模型补测
 
 已完成批次 `20261221_153534_095609` 覆盖全部 336 项。较早的 `20261221_152259_452955` 未跑完，不参与合并。复算使用 [analyze_model_capture.py](../TPDS-paper/representative/analyze_model_capture.py)，合并原 13 个模型的记录与补测结果，生成 [414 条模型证据](../TPDS-paper/representative/model-capture.csv)。再用 `analyze_fullgraph.py --plot-only` 重建[分层汇总](../TPDS-paper/representative/capture-overview.csv)和图 5。复算无需再次运行下方采集命令。

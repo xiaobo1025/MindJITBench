@@ -177,7 +177,9 @@ def combined_summary():
     timing = {(r["workload"],r["config"]):r for r in read(HERE/"all-metrics.csv")}
 
     strict = [r for r in read(HERE/"capture-cases.csv") if group_of(r["case"]) != "model" and r["fullgraph_ok"]]
-    trace = [dict(r, audit=r["result"]) for r in read(HERE/"trace-mindir.csv") if group_of(r["case"]) != "model"]
+    trace = [dict(r, audit=r["result"]) for r in read(HERE/"trace-mindir.csv")
+             if group_of(r["case"]) == "subgraph"]
+    trace.extend(dict(r, audit=r["result"]) for r in read(HERE/"trace-ops1024.csv"))
     rows = strict + trace + read(HERE/"model-capture.csv")
     checks = {}
     summary = []
@@ -187,7 +189,9 @@ def combined_summary():
             part = [r for r in rows if r["config"] == cfg]
             outcomes = {r["case"]: r["audit"] if mode == "trace" else
                         ("pass" if r["fullgraph_ok"] == "1" else "failed") for r in part}
-            assert len(outcomes) == len(part) == (85 if mode == "trace" else 95)
+            assert len(outcomes) == len(part) == 95
+            if checks:
+                assert outcomes.keys() == checks["ast"].keys()
             if level == "O1":
                 assert checks[mode] == outcomes
             checks[mode] = outcomes

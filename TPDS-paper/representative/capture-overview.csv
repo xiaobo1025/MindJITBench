@@ -11,9 +11,9 @@ bytecode_O0,model,69,53,53,27,16,,
 bytecode_O1,ops,13,13,13,0,0,,
 bytecode_O1,subgraph,13,0,0,0,13,,
 bytecode_O1,model,69,53,53,27,16,,
-trace_O0,ops,3,2,2,0,,1,0
+trace_O0,ops,13,11,11,0,,2,0
 trace_O0,subgraph,13,6,6,0,,6,1
 trace_O0,model,69,65,64,14,,2,2
-trace_O1,ops,3,2,2,0,,1,0
+trace_O1,ops,13,11,11,0,,2,0
 trace_O1,subgraph,13,6,6,0,,6,1
 trace_O1,model,69,65,64,14,,2,2

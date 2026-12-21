@@ -1,0 +1,27 @@
+case,config,batch,inputs,ir,missing_args,fallback,value_ops,result
+ops/batch_matmul/1024,trace_O0,20261221_210223_986372,2,28_validate_0029.ir,,0,BatchMatMulExt:1,pass
+ops/batch_matmul/1024,trace_O1,20261221_210223_986372,2,28_validate_0029.ir,,0,BatchMatMulExt:1,pass
+ops/conv2d/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,Conv2DExt:1,pass
+ops/conv2d/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,Conv2DExt:1,pass
+ops/gather/1024,trace_O0,20261221_210223_986372,2,28_validate_0029.ir,,0,GatherD:1,pass
+ops/gather/1024,trace_O1,20261221_210223_986372,2,28_validate_0029.ir,,0,GatherD:1,pass
+ops/layer_norm/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,LayerNormExt:1 TupleGetItem:1,pass
+ops/layer_norm/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,LayerNormExt:1 TupleGetItem:1,pass
+ops/matmul/1024,trace_O0,20261221_210223_986372,2,28_validate_0029.ir,,0,MatMulExt:1,pass
+ops/matmul/1024,trace_O1,20261221_210223_986372,2,28_validate_0029.ir,,0,MatMulExt:1,pass
+ops/nonzero/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,,0,NonZero:1,pass
+ops/nonzero/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,,0,NonZero:1,pass
+ops/reduce_sum/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,SumExt:1,pass
+ops/reduce_sum/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,SumExt:1,pass
+ops/relu/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,ReLU:1,pass
+ops/relu/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,ReLU:1,pass
+ops/reshape/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,,0,Reshape:1,pass
+ops/reshape/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,,0,Reshape:1,pass
+ops/softmax/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,Softmax:1,pass
+ops/softmax/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,Softmax:1,pass
+ops/split/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,0,0,Depend:1,incomplete
+ops/split/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,0,0,Depend:1,incomplete
+ops/topk/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,,0,MakeTuple:1 TopkExt:1 TupleGetItem:2,pass
+ops/topk/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,,0,MakeTuple:1 TopkExt:1 TupleGetItem:2,pass
+ops/transpose/1024,trace_O0,20261221_210223_986372,1,28_validate_0029.ir,0,0,Depend:1,incomplete
+ops/transpose/1024,trace_O1,20261221_210223_986372,1,28_validate_0029.ir,0,0,Depend:1,incomplete

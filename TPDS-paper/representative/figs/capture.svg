@@ -1727,8 +1727,8 @@ L 745.79976 65.95564
    <g id="patch_12">
     <path d="M 429.472813 217.821635
 L 487.781928 217.821635
-L 487.781928 116.577638
-L 429.472813 116.577638
+L 487.781928 89.319639
+L 429.472813 89.319639
 z
 " clip-path="url(#p56b7c5e6fb)" style="fill: #337862"/>
    </g>
@@ -1749,11 +1749,13 @@ z
 " clip-path="url(#p56b7c5e6fb)" style="fill: #337862"/>
    </g>
    <g id="text_28">
-    <!-- 2/3 -->
-    <g transform="translate(451.385183 111.705919) scale(0.09 -0.09)">
-     <use xlink:href="#DejaVuSans-32"/>
-     <use xlink:href="#DejaVuSans-2f" transform="translate(63.623047 0)"/>
-     <use xlink:href="#DejaVuSans-33" transform="translate(97.314453 0)"/>
+    <!-- 11/13 -->
+    <g transform="translate(445.658933 84.44792) scale(0.09 -0.09)">
+     <use xlink:href="#DejaVuSans-31"/>
+     <use xlink:href="#DejaVuSans-31" transform="translate(63.623047 0)"/>
+     <use xlink:href="#DejaVuSans-2f" transform="translate(127.246094 0)"/>
+     <use xlink:href="#DejaVuSans-31" transform="translate(160.9375 0)"/>
+     <use xlink:href="#DejaVuSans-33" transform="translate(224.560547 0)"/>
     </g>
    </g>
    <g id="text_29">
