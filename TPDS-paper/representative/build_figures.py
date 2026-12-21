@@ -1,4 +1,4 @@
-"""Recompute the paper's 39 paired cases and paper figures from saved step timings."""
+"""Recompute 264 instances, 39 representative cases and figures from saved step timings."""
 import csv
 import math
 import sys
@@ -42,24 +42,24 @@ for group, additions in ADDED.items():
 CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level in ("O0", "O1")]
 
 
-def coverage_bars(rows):
+def coverage_bars(rows, groups):
     fig, ax = plt.subplots(figsize=(7.6, 2.75), layout="constrained")
     modes = ("eager", "ast", "bytecode", "trace")
     for j, (mode, color) in enumerate(zip(modes, ("#899397", "#236783", "#ac5c39", "#3c7966"))):
         counts = []
-        for cases in CASES.values():
+        for cases in groups.values():
             configs = ["eager"] if mode == "eager" else [mode + "_O0", mode + "_O1"]
             completed = [{case for case, _ in cases if rows[case, cfg]["status"] == "ok"}
                          for cfg in configs]
             assert completed[0] == completed[-1]
-            counts.append(len(completed[0]))
+            counts.append(100*len(completed[0])/len(cases))
         bars = ax.bar(np.arange(3) + (j-1.5)*.18, counts, .15, color=color,
                       label=("PyNative", "AST", "Bytecode", "Trace")[j])
-        ax.bar_label(bars, fontsize=8, padding=1)
-    ax.set_xticks(range(3), CASES.keys())
-    ax.set_ylim(0, 14.6)
-    ax.set_yticks([0, 3, 6, 9, 13])
-    ax.set_ylabel("Completed cases (of 13)")
+        ax.bar_label(bars, labels=[str(round(v*len(g)/100)) for v,g in zip(counts,groups.values())], fontsize=8, padding=1)
+    ax.set_xticks(range(3), [f"{g} (n={len(cases)})" for g,cases in groups.items()])
+    ax.set_ylim(0, 115)
+    ax.set_yticks(range(0,101,20))
+    ax.set_ylabel("Completion (%)")
     ax.legend(ncol=4, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
     ax.spines[["right", "top"]].set_visible(False)
     save_figure(fig, "coverage.svg")
@@ -262,20 +262,17 @@ def budget_figures(rows):
 
 
 def save_figure(fig, name):
-    path = HERE / name
+    path = HERE / "figs" / name
     fig.savefig(path, metadata={"Date":None})
     path.write_text("\n".join(s.rstrip() for s in path.read_text().splitlines())+"\n")
 
 
-if __name__ == "__main__":
-    rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
-    assert {len(cases) for cases in CASES.values()} == {13}
-    common_models(rows)
-    with (HERE / "metrics.csv").open("w", newline="") as stream:
+def export_metrics(rows, groups, filename):
+    with (HERE / filename).open("w", newline="") as stream:
         fields = ["workload","config","status","first_ms","steady_ms","total_ms","steady_speedup","cumulative_speedup","extra_first_ms","saving_per_call_ms","estimated_extra_calls","estimated_total_calls"]
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
-        for cases in CASES.values():
+        for cases in groups.values():
             for case, label in cases:
                 base = rows[case, "eager"]
                 for cfg in ["eager"] + CONFIGS:
@@ -290,7 +287,115 @@ if __name__ == "__main__":
                             r["estimated_total_calls"] = 1 + r["estimated_extra_calls"]
                     writer.writerow(r)
 
-    coverage_bars(rows)
+
+def check_estimates(rows, groups):
+    """Compare the fitted 100-call total and the alternative post-first mean."""
+    costs, changes, errors = [], [], []
+    for cfg in CONFIGS:
+        models = []
+        for group, cases in groups.items():
+            for w, _ in cases:
+                r, b = rows[w,cfg], rows[w,"eager"]
+                if r["status"] != "ok":
+                    continue
+                assert r["extra_first_ms"] > 0
+                if group == "Models":
+                    models.append(r)
+                s99 = (b["total_ms"]-b["first_ms"])/(r["total_ms"]-r["first_ms"])
+                if (s99 > 1) != (r["steady_speedup"] > 1):
+                    changes.append(dict(workload=w, config=cfg, trimmed=r["steady_speedup"], post_first=s99))
+                errors.append(abs(total(r,100)/r["total_ms"]-1))
+        finite = [r["estimated_extra_calls"] for r in models if "estimated_extra_calls" in r]
+        standard = [r["steady_speedup"] for r in models if r["workload"] != "model/LLMs/qwen3"
+                    and all(rows[r["workload"],c]["status"]=="ok" for c in CONFIGS)]
+        costs.append(dict(config=cfg, completed=len(models), standard_common=len(standard),
+                          standard_gm=geometric_mean(standard),
+                          median_extra_ms=np.median([r["extra_first_ms"] for r in models]),
+                          finite=len(finite), median_k=np.median(finite), min_k=min(finite), max_k=max(finite)))
+    write_records("model-costs.csv", costs)
+    write_records("steady-sensitivity.csv", changes)
+    print("Absolute relative error at 100 calls (median, p95):", np.percentile(errors, [50,95]))
+
+
+def population(rows):
+    sizes = [2**i for i in range(14)]
+    groups = {
+        "Operators": [(f"{w.rsplit('/',1)[0]}/{n}", f"{name} / {n}")
+                      for w, name in CASES["Operators"] for n in sizes],
+        "Subgraphs": CASES["Subgraphs"],
+        "Models": [(w, w) for w,c in rows if c == "eager" and not w.startswith(("ops/", "subgraph/"))],
+    }
+    assert [len(g) for g in groups.values()] == [182, 13, 69]
+    summary = []
+    appendix = ["# MindJITBench 逐实例性能附表", "",
+                "[返回论文](MindJITBench-zh.md) · [全部计时与回本估计](all-metrics.csv)", "",
+                "各行给出 PyNative 稳态延迟（ms）和六种 JIT 的稳态加速比（×）。算子名后为规模参数。"
+                "破折号表示未完成计时。配置按 AST、Bytecode、Trace 排列，每组先 O0 后 O1。", ""]
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.5), sharey=True, layout="constrained")
+    scale, panels = plt.subplots(4, 4, figsize=(12, 8), sharex=True, sharey=True, layout="constrained")
+    for ax, (group, cases) in zip(axes, groups.items()):
+        common = [w for w,_ in cases if all(rows[w,c]["status"]=="ok" for c in CONFIGS)]
+        appendix += [f"## {group} ({len(cases)})", "",
+                     "| 实例 | PyNative | AST-O0 | AST-O1 | Bytecode-O0 | Bytecode-O1 | Trace-O0 | Trace-O1 |",
+                     "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        for w,label in cases:
+            values = [f"{rows[w,'eager']['steady_ms']:.4f}"]
+            for c in CONFIGS:
+                r = rows[w,c]
+                values.append(f"{r['steady_speedup']:.4f}" if r["status"]=="ok" else "—")
+            appendix.append("| "+label+" | "+" | ".join(values)+" |")
+        appendix.append("")
+        for j,c in enumerate(CONFIGS):
+            valid = [rows[w,c] for w,_ in cases if rows[w,c]["status"]=="ok"]
+            x = sorted(rows[w,c]["steady_speedup"] for w in common)
+            summary.append(dict(group=group,config=c,planned=len(cases),completed=len(valid),
+                                faster=sum(r["steady_speedup"]>1 for r in valid),
+                                gm=geometric_mean(r["steady_speedup"] for r in valid),
+                                common=len(x),common_gm=geometric_mean(x)))
+            style = dict(color=("#236783","#ac5c39","#3c7966")[j//2], ls="--" if j%2==0 else "-",
+                         label=("AST","Bytecode","Trace")[j//2]+"-"+c[-2:], lw=1.35, zorder=4-j%2)
+            ax.step([0.001]+x+[5], [0]+list(np.arange(1,len(x)+1)/len(x))+[1], where="post", **style)
+            if group == "Operators":
+                for i,(w,label) in enumerate(CASES[group]):
+                    panel = panels.flat[i]
+                    panel.plot(range(14), [rows[w.rsplit("/",1)[0]+"/"+str(n),c]["steady_speedup"]
+                                           for n in sizes], **style)
+                    panel.set_title(label,fontsize=10)
+        ax.set_title(f"{group} (n={len(x)})")
+        ax.set_xscale("log")
+        ax.axvline(1, color="0.4", ls=":")
+        ax.grid(alpha=.2)
+    axes[0].set_ylabel("Empirical CDF")
+    fig.supxlabel("Steady-state speedup over PyNative (×)")
+    axes[1].legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1.13), frameon=False, fontsize=9)
+    for i,panel in enumerate(panels.flat):
+        if i >= 13:
+            panel.axis("off")
+            continue
+        panel.set_yscale("log")
+        panel.set_xticks([0,4,8,13],["1","16","256","8192"])
+        panel.tick_params(labelbottom=i>=9)
+        panel.grid(alpha=.2)
+    panels.flat[14].legend(*panels.flat[0].get_legend_handles_labels(), ncol=3, loc="center", frameon=False)
+    scale.supxlabel("Input size parameter")
+    scale.supylabel("Steady-state speedup over PyNative (×)")
+    for chart,name in [(fig,"cdf-common.svg"),(scale,"operator-sizes.svg")]:
+        save_figure(chart,name)
+        plt.close(chart)
+    write_records("all-summary.csv",summary)
+    (HERE/"Performance-appendix.md").write_text("\n".join(appendix))
+    return groups
+
+
+if __name__ == "__main__":
+    rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
+    assert {len(cases) for cases in CASES.values()} == {13}
+    common_models(rows)
+    export_metrics(rows, CASES, "metrics.csv")
+    groups = population(rows)
+    export_metrics(rows, groups, "all-metrics.csv")
+    check_estimates(rows, groups)
+    coverage_bars(rows, groups)
     steady_bars(rows)
     model_bars(rows, first=True)
     model_bars(rows)

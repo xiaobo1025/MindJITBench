@@ -129,7 +129,7 @@ def plot(rows):
     axes[-1].set_xticks(x,[r["case"].split("/")[1] for r in jit])
     fig.legend(*axes[0].get_legend_handles_labels(),loc="upper center",ncol=4,frameon=False,fontsize=10)
     fig.supylabel("Steady-state latency (ms)",x=.008,fontsize=10)
-    fig.savefig(HERE/"entry-performance.svg",metadata={"Date":None})
+    fig.savefig(HERE/"figs/entry-performance.svg",metadata={"Date":None})
     plt.close(fig)
 
 

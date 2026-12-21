@@ -1,5 +1,7 @@
 # MindJITBench 全文研究进度与投稿前工作清单
 
+> **2026-12-21 更新。** 以下保留早期阶段记录。现稿见[论文](MindJITBench-zh.md)第 5 节及[逐实例附表](Performance-appendix.md)。性能统计覆盖 264 个实例（182 个算子输入、13 个子图、69 个模型），39 例用于代表分析。Trace 捕获统一采用[前向 MindIR 审计](trace-mindir.csv)，每档通过 21/29 例。历史缓存命中数据仅用于诊断。图表统一在 [figs](figs/)。
+
 **评估日期：2026-12-18**　｜　[中文全文](MindJITBench-zh.md) · 录用摘要（本地 `TPDS-paper/Bench26-abstract-accepted.md`） · 原论文草稿（本地 `archive/paper/Bench26/Draft-note.pdf`） · 审稿意见（本地 `archive/paper/Bench26/reviewer-comment.md`）
 
 主目录为 `/home/ma-user/work/MindJITBench`。论文的实验数值统一来自新目录下的 `experiments/`。旧目录 `/home/ma-user/work/mindbench` 和归档材料用于查阅写作结构、实验方法和审稿意见。
@@ -12,7 +14,7 @@
 
 - [x] 三层各扩充至 13 个负载，以已有性能数据重建图 2、图 4–9 和表 1–4。
 - [x] 已核对[增量实验](../../experiments/README.md#本轮增量实验)的 54 条记录并更新第 5 节与图 3。批次 `20261218_130259_792728` 使用 910B2。
-- [x] [910B2 增量剖析](Profile3-notes.md)已覆盖 BERT、DCGAN、AlexNet 的 21 个首次步与 210 个稳态步，见第 8.1、8.5、8.6 节与[图 11](profile3-models.svg)。
+- [x] [910B2 增量剖析](Profile3-notes.md)已覆盖 BERT、DCGAN、AlexNet 的 21 个首次步与 210 个稳态步，见第 8.1、8.5、8.6 节与[图 11](figs/profile3-models.svg)。
 - [ ] 控制设备与插桩条件，核查 DCGAN 的 Bytecode 相对 PyNative 排名变化。验证 Trace 结果日志格式化的开销。
 
 - [x] 将第 3 节的共同模型统计表写入正文或附录，保留正文 13+13+13 的案例图。
@@ -56,17 +58,17 @@
 | 数据与材料 | 设备及用途 |
 |---|---|
 | [主批次](../../experiments/data/20261208_114721_746682/) · [全部配对结果](../../experiments/data/20261208_114721_746682/paired_metrics.csv) | Ascend 910B1，主性能结果 |
-| [代表案例数据](metrics.csv) · [绘图脚本](build_figures.py) | [覆盖率](coverage.svg) · [稳态](steady.svg) · [回本](break-even.svg) · [首次成本](first-call.svg) |
-| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 10](profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
+| [代表案例数据](metrics.csv) · [绘图脚本](build_figures.py) | [覆盖率](figs/coverage.svg) · [稳态](figs/steady.svg) · [回本](figs/break-even.svg) · [首次成本](figs/first-call.svg) |
+| [910B1 六负载剖析](Profile6-notes.md) · [代表步](profile6-selected.csv) · [图 10](figs/profile6-models.svg) | 20261217_145527_357860，42 个首次步和 420 个稳态步 |
 | 历史剖析批次（本地 `experiments/profiling/20261211_112408_261919/`） · [采集脚本](../../experiments/profile_representative.py) | Ascend 910B2，独立配对诊断 |
-| [剖析复算](analyze_profiles.py) · [逐步数据](profile-steps.csv) · [分解图](profile-breakdown.svg) | 每个配置 4 个稳态活动步 |
+| [剖析复算](analyze_profiles.py) · [逐步数据](profile-steps.csv) · [分解图](figs/profile-breakdown.svg) | 每个配置 4 个稳态活动步 |
 | 已有长序列批次（本地 `experiments/validation/20261210_182905/`） | Ascend 910B2，已有 Qwen3 验证记录，当前 13 个模型仍需独立验证 |
 
 ## 3. 模型选择与审稿意见
 
 审稿人要求明确三种策略的图捕获判据，尤其是 Trace IR 审计和严格整图验证的可比性；同时要求在共同成功集合上比较不同策略的性能。
 
-主批次有 69 个模型，56 个完成全部配置。六种配置中有 6、4、2、0 种加速的模型分别有 13、15、5、23 个。正文保留 10 个全部加速模型，并加入 BERT、DCGAN 和 AlexNet 各代表其余一类。以 56 个模型衡量总体覆盖，13 个具名案例用于逐例比较。[模型分组](model-coverage.csv) · [分层统计](level-summary.csv) · [论文表 3](MindJITBench-zh.md#64-共同成功模型上的对照)
+主批次有 69 个模型，56 个完成全部配置。六种配置中有 6、4、2、0 种加速的模型分别有 13、15、5、23 个。正文保留 10 个全部加速模型，并加入 BERT、DCGAN 和 AlexNet 各代表其余一类。以 56 个模型衡量总体覆盖，13 个具名案例用于逐例比较。[模型分组](model-coverage.csv) · [分层统计](level-summary.csv) · [论文表 3](MindJITBench-zh.md#522-代表实例与共同成功模型的对照)
 
 ## 4. RQ1　执行兼容性与图捕获
 

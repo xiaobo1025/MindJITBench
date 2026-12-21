@@ -44,7 +44,7 @@ def plot(prefix="profile6", models=MODELS):
         ax.tick_params(length=0,pad=4)
     axes[0].set_ylabel("Profiled step (ms)")
     fig.legend(*axes[0].get_legend_handles_labels(),loc="upper center",ncol=4,frameon=False,fontsize=10)
-    fig.savefig(HERE/(prefix+"-models.svg"),metadata={"Date":None})
+    fig.savefig(HERE/"figs"/(prefix+"-models.svg"),metadata={"Date":None})
     return fig
 
 

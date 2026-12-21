@@ -1,0 +1,59 @@
+case,config,batch,inputs,ir,missing_args,fallback,value_ops,result
+ops/nonzero/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,,0,NonZero:1,pass
+ops/nonzero/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,,0,NonZero:1,pass
+ops/reshape/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,,0,Reshape:1,pass
+ops/reshape/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,,0,Reshape:1,pass
+ops/split/1024,trace_O0,20261218_130259_792728,1,28_validate_0029.ir,0,0,Depend:1,incomplete
+ops/split/1024,trace_O1,20261218_130259_792728,1,28_validate_0029.ir,0,0,Depend:1,incomplete
+subgraph/resnet_block,trace_O0,20261217_113012_324038,7,28_validate_0029.ir,,0,AddExt:1 Conv2DExt:3 ReLU:2,pass
+subgraph/resnet_block,trace_O1,20261217_113012_324038,7,28_validate_0029.ir,,0,AddExt:1 Conv2DExt:3 ReLU:2,pass
+subgraph/geglu,trace_O0,20261217_113012_324038,4,28_validate_0029.ir,,0,AddExt:1 GeluExt:1 MatMulExt:3 Mul:1,pass
+subgraph/geglu,trace_O1,20261217_113012_324038,4,28_validate_0029.ir,,0,AddExt:1 GeluExt:1 MatMulExt:3 Mul:1,pass
+subgraph/gqa,trace_O0,20261217_113012_324038,5,28_validate_0029.ir,1 2 3,0,AddExt:1 Concat:1 Depend:1 MakeTuple:1 MatMulExt:9 Muls:4 Softmax:4,incomplete
+subgraph/gqa,trace_O1,20261217_113012_324038,5,28_validate_0029.ir,1 2 3,0,AddExt:1 Concat:1 Depend:1 MakeTuple:1 MatMulExt:9 Muls:4 Softmax:4,incomplete
+subgraph/mqa,trace_O0,20261217_113012_324038,5,28_validate_0029.ir,1 2,0,AddExt:1 Concat:1 Depend:1 MakeTuple:1 MatMulExt:10 Muls:4 Softmax:4,incomplete
+subgraph/mqa,trace_O1,20261217_113012_324038,5,28_validate_0029.ir,1 2,0,AddExt:1 Concat:1 Depend:1 MakeTuple:1 MatMulExt:10 Muls:4 Softmax:4,incomplete
+subgraph/falcon_block,trace_O0,20261217_113012_324038,10,28_validate_0029.ir,3 4,0,AddExt:2 Concat:1 Depend:1 LayerNormExt:1 MakeTuple:1 MatMulExt:13 Mul:1 Muls:4 SiLU:1 Softmax:4 TupleGetItem:1,incomplete
+subgraph/falcon_block,trace_O1,20261217_113012_324038,10,28_validate_0029.ir,3 4,0,AddExt:2 Concat:1 Depend:1 LayerNormExt:1 MakeTuple:1 MatMulExt:13 Mul:1 Muls:4 SiLU:1 Softmax:4 TupleGetItem:1,incomplete
+subgraph/cbam_block,trace_O0,20261217_113012_324038,7,28_validate_0029.ir,3 4,0,AddExt:1 Concat:1 Conv2DExt:2 Depend:1 MakeTuple:1 MeanExt:1 Mul:2 ReLU:1 ReduceMax:1 Sigmoid:1,incomplete
+subgraph/cbam_block,trace_O1,20261217_113012_324038,7,28_validate_0029.ir,3 4,0,AddExt:1 Concat:1 Conv2DExt:2 Depend:1 MakeTuple:1 MeanExt:1 Mul:2 ReLU:1 ReduceMax:1 Sigmoid:1,incomplete
+subgraph/darts_cell,trace_O0,20261217_113012_324038,12,28_validate_0029.ir,,0,AddExt:2 Concat:1 Conv2DExt:5 MakeTuple:1 ReLU:4,pass
+subgraph/darts_cell,trace_O1,20261217_113012_324038,12,28_validate_0029.ir,,0,AddExt:2 Concat:1 Conv2DExt:5 MakeTuple:1 ReLU:4,pass
+subgraph/embedding_mixer,trace_O0,20261217_113012_324038,12,,,,,no_graph
+subgraph/embedding_mixer,trace_O1,20261217_113012_324038,12,,,,,no_graph
+subgraph/fanout_branch_fusion,trace_O0,20261217_113012_324038,9,28_validate_0029.ir,,0,AddExt:4 GeluExt:1 MatMulExt:8 ReLU:2 SiLU:1,pass
+subgraph/fanout_branch_fusion,trace_O1,20261217_113012_324038,9,28_validate_0029.ir,,0,AddExt:4 GeluExt:1 MatMulExt:8 ReLU:2 SiLU:1,pass
+subgraph/moe_routed,trace_O0,20261217_113012_324038,5,28_validate_0029.ir,0 1 2 3,0,Concat:1 MakeTuple:1 MatMulExt:13 Mul:4 SiLU:4,incomplete
+subgraph/moe_routed,trace_O1,20261217_113012_324038,5,28_validate_0029.ir,0 1 2 3,0,Concat:1 MakeTuple:1 MatMulExt:13 Mul:4 SiLU:4,incomplete
+subgraph/nasnet_cell,trace_O0,20261218_130259_792728,11,28_validate_0029.ir,,0,AddExt:1 Concat:1 Conv2DExt:5 MakeTuple:1 ReLU:4,pass
+subgraph/nasnet_cell,trace_O1,20261218_130259_792728,11,28_validate_0029.ir,,0,AddExt:1 Concat:1 Conv2DExt:5 MakeTuple:1 ReLU:4,pass
+subgraph/senet_block,trace_O0,20261218_130259_792728,9,28_validate_0029.ir,7 8,0,AddExt:1 Conv2DExt:3 Depend:1 Mul:1 ReLU:2,incomplete
+subgraph/senet_block,trace_O1,20261218_130259_792728,9,28_validate_0029.ir,7 8,0,AddExt:1 Conv2DExt:3 Depend:1 Mul:1 ReLU:2,incomplete
+subgraph/swiglu,trace_O0,20261218_130259_792728,4,28_validate_0029.ir,,0,AddExt:1 MatMulExt:3 Mul:1 SiLU:1,pass
+subgraph/swiglu,trace_O1,20261218_130259_792728,4,28_validate_0029.ir,,0,AddExt:1 MatMulExt:3 Mul:1 SiLU:1,pass
+torchbench/resnet18,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:8 BatchNorm:20 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 Load:102 MaxPoolWithMask:1 MeanExt:1 ReLU:17 TupleGetItem:21,pass
+torchbench/resnet18,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:8 BatchNorm:20 Conv2DExt:20 Dense:1 Depend:1 FlattenExt:1 Load:102 MaxPoolWithMask:1 MeanExt:1 ReLU:17 TupleGetItem:21,pass
+torchbench/resnet50,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54,pass
+torchbench/resnet50,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54,pass
+torchbench/resnet152,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:50 BatchNorm:155 Conv2DExt:155 Dense:1 Depend:1 FlattenExt:1 Load:777 MaxPoolWithMask:1 MeanExt:1 ReLU:151 TupleGetItem:156,pass
+torchbench/resnet152,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:50 BatchNorm:155 Conv2DExt:155 Dense:1 Depend:1 FlattenExt:1 Load:777 MaxPoolWithMask:1 MeanExt:1 ReLU:151 TupleGetItem:156,pass
+torchbench/resnext50_32x4d,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54,pass
+torchbench/resnext50_32x4d,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:16 BatchNorm:53 Conv2DExt:53 Dense:1 Depend:1 FlattenExt:1 Load:267 MaxPoolWithMask:1 MeanExt:1 ReLU:49 TupleGetItem:54,pass
+torchbench/timm_regnet,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:11 BatchNorm:38 Conv2DExt:38 Dense:1 Depend:1 FlattenExt:1 Load:192 MeanExt:1 ReLU:34 TupleGetItem:38,pass
+torchbench/timm_regnet,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:11 BatchNorm:38 Conv2DExt:38 Dense:1 Depend:1 FlattenExt:1 Load:192 MeanExt:1 ReLU:34 TupleGetItem:38,pass
+torchbench/timm_efficientnet,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:9 BatchNorm:50 Conv2DExt:82 Dense:1 Depend:1 FlattenExt:1 Load:316 MeanExt:17 Mul:16 SiLU:50 Sigmoid:16 TupleGetItem:50,pass
+torchbench/timm_efficientnet,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:9 BatchNorm:50 Conv2DExt:82 Dense:1 Depend:1 FlattenExt:1 Load:316 MeanExt:17 Mul:16 SiLU:50 Sigmoid:16 TupleGetItem:50,pass
+torchbench/phlippe_densenet,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:52 Concat:24 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:263 MakeTuple:24 ReLU:52 TupleGetItem:52,pass
+torchbench/phlippe_densenet,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AdaptiveAvgPool2DExt:1 AvgPool2D:3 BatchNorm:52 Concat:24 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:263 MakeTuple:24 ReLU:52 TupleGetItem:52,pass
+torchbench/mobilenet_v2,trace_O0,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52,pass
+torchbench/mobilenet_v2,trace_O1,20261217_113012_324038,1,28_validate_0029.ir,,0,AddExt:10 BatchNorm:52 Conv2DExt:52 Dense:1 Depend:1 FlattenExt:1 Load:262 MeanExt:1 ReLU:35 TupleGetItem:52,pass
+torchbench/speech_transformer,trace_O0,20261217_113012_324038,2,28_validate_0029.ir,,0,AddExt:12 BatchMatMulExt:12 Dense:34 Depend:1 Div:6 Gather:3 GeLU:4 LayerNorm:10 Load:91 Reshape:50 Softmax:6 Transpose:30 TupleGetItem:10,pass
+torchbench/speech_transformer,trace_O1,20261217_113012_324038,2,28_validate_0029.ir,,0,AddExt:12 BatchMatMulExt:12 Dense:34 Depend:1 Div:6 Gather:3 GeLU:4 LayerNorm:10 Load:91 Reshape:50 Softmax:6 Transpose:30 TupleGetItem:10,pass
+torchbench/torch_multimodal_clip,trace_O0,20261217_113012_324038,2,28_validate_0029.ir,,0,AddExt:5 BatchMatMulExt:4 Conv2DExt:3 Dense:13 Depend:1 Div:2 Gather:2 GeLU:2 LayerNorm:4 Load:42 MatMulExt:1 MaxPoolWithMask:1 MeanExt:3 Mul:1 ReLU:3 Reshape:18 Softmax:2 Transpose:11 TupleGetItem:5,pass
+torchbench/torch_multimodal_clip,trace_O1,20261217_113012_324038,2,28_validate_0029.ir,,0,AddExt:5 BatchMatMulExt:4 Conv2DExt:3 Dense:13 Depend:1 Div:2 Gather:2 GeLU:2 LayerNorm:4 Load:42 MatMulExt:1 MaxPoolWithMask:1 MeanExt:3 Mul:1 ReLU:3 Reshape:18 Softmax:2 Transpose:11 TupleGetItem:5,pass
+torchbench/hf_Bert,trace_O0,20261218_130259_792728,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26,pass
+torchbench/hf_Bert,trace_O1,20261218_130259_792728,1,28_validate_0501.ir,,0,AddExt:27 BatchMatMulExt:24 Dense:73 Depend:1 Div:12 Gather:3 GeLU:13 LayerNorm:26 Load:202 MatMulExt:1 Reshape:100 Softmax:12 Transpose:61 TupleGetItem:26,pass
+torchbench/dcgan,trace_O0,20261218_130259_792728,1,28_validate_0501.ir,,0,BatchNorm:4 ConvTranspose2D:5 Depend:1 Load:21 ReLU:4 Tanh:1 TupleGetItem:4,pass
+torchbench/dcgan,trace_O1,20261218_130259_792728,1,28_validate_0501.ir,,0,BatchNorm:4 ConvTranspose2D:5 Depend:1 Load:21 ReLU:4 Tanh:1 TupleGetItem:4,pass
+torchbench/alexnet,trace_O0,20261218_130259_792728,1,28_validate_0147.ir,,0,Conv2DExt:5 Dense:3 Depend:1 Flatten:1 Load:16 MaxPoolWithMask:3 ReLU:7 TupleGetItem:3,pass
+torchbench/alexnet,trace_O1,20261218_130259_792728,1,28_validate_0147.ir,,0,Conv2DExt:5 Dense:3 Depend:1 Flatten:1 Load:16 MaxPoolWithMask:3 ReLU:7 TupleGetItem:3,pass

@@ -67,7 +67,7 @@ def main():
         ax.tick_params(length=0, labelsize=8)
         ax.spines[:].set_visible(False)
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False, fontsize=9)
-    fig.savefig(HERE/"profile-breakdown.svg")
+    fig.savefig(HERE/"figs/profile-breakdown.svg")
     plt.close(fig)
     with (HERE/"profile-steps.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=records[0].keys())

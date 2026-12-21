@@ -1,6 +1,6 @@
 # 六个负载的 CPU/NPU 时间线核验
 
-[论文第 8 节](MindJITBench-zh.md#8-性能剖析首次开销与稳态收益的来源) · [代表步索引](profile6-selected.csv) · [全部 462 步](profile6-steps.csv) · [图 10](profile6-models.svg)
+[论文第 5.2 节](MindJITBench-zh.md#52-稳态执行性能) · [代表步索引](profile6-selected.csv) · [全部 462 步](profile6-steps.csv) · [图 10](figs/profile6-models.svg)
 
 主性能批次为 `20261208_114721_746682`。独立剖析批次为 `experiments/profiling/20261217_145527_357860/`，Ascend 910B1、MindSpore 2.8.0，`fullgraph=False`。本批次未单独采集 IR 或重复无插桩计时。
 

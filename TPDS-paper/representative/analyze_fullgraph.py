@@ -192,24 +192,29 @@ def plot(rows):
     ax.legend(loc="upper center",ncol=2,frameon=False)
     ax.set_title("(a) Full-graph capture",loc="left",weight="bold")
     ax = axes[1]
-    row = groups["trace_O0"]
-    for offset,key,label,color in [(-.2,"run_ok","Completed","#738895"),(.2,"reused","Graph reused","#337862")]:
-        levels = ["ops","subgraph","torchbench"]
-        bars = ax.bar([i+offset for i in range(3)], [int(row[k+"_"+key]) for k in levels],
-                      width=.36,color=color,label=label)
-        ax.bar_label(bars,labels=[f"{row[k+'_'+key]}/{row[k+'_tested']}" for k in levels],padding=3,fontsize=10)
+    audit_rows = read(HERE/"trace-mindir.csv")
+    results = {cfg: {r["case"]: r["result"] for r in audit_rows if r["config"] == cfg}
+               for cfg in ("trace_O0", "trace_O1")}
+    assert results["trace_O0"] == results["trace_O1"]
+    counts, labels = [], []
+    for level in ("ops", "subgraph", "torchbench"):
+        values = [v for k, v in results["trace_O0"].items() if k.startswith(level+"/")]
+        counts.append(values.count("pass"))
+        labels.append(f"{counts[-1]}/{len(values)}")
+    bars = ax.bar(range(3), counts, width=.48, color="#337862", label="Input dependencies preserved")
+    ax.bar_label(bars, labels=labels, padding=3, fontsize=10)
     ax.set_xticks(range(3),["Operator","Subgraph","Model"])
     ax.set_ylim(0,18)
     ax.set_yticks(range(0,15,2))
     ax.legend(loc="upper center",ncol=2,frameon=False)
-    ax.set_title("(b) Trace replay",loc="left",weight="bold")
+    ax.set_title("(b) Trace: forward MindIR audit",loc="left",weight="bold")
     for a in axes:
         a.set_axisbelow(True)
         a.grid(axis="y",color="#dce3e5",linewidth=.6)
         a.spines[:].set_visible(False)
         a.tick_params(length=0)
         a.set_ylabel("Cases")
-    target = HERE/"capture.svg"
+    target = HERE/"figs/capture.svg"
     fig.savefig(target,metadata={"Date":None})
     target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")
     plt.close(fig)

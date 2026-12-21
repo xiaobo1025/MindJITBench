@@ -31,5 +31,5 @@ if __name__=="__main__":
         verify()
     from plot_profile6 import plot
     plot("profile3", MODELS)
-    target = HERE/"profile3-models.svg"
+    target = HERE/"figs/profile3-models.svg"
     target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")

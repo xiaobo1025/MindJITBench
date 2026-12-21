@@ -61,7 +61,7 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 | fullgraph | NonZero、Reshape、Split、NASNet、SENet、SwiGLU、BERT、DCGAN、AlexNet，各 6 种 JIT 配置，共 54 个进程 | `fullgraph/<批次>/` |
 | profile | BERT、DCGAN、AlexNet 各 7 种配置，分别采首次 1 步、稳态 10 步，共 42 个进程 | `profiling/<批次>/` |
 
-算子直接编译算子函数。整图实验不运行 PyNative 参考前向，Trace 单独记录缓存复用。profiling 不重复计时、不比对输出、不另跑 IR 导出。每个批次完成后查看 `results.csv`，整图另有 `coverage.csv`。若有任务失败，先保留日志用于分析。中断续跑按下方说明使用 `paper30.py` 和已保存的批次清单。
+算子直接编译算子函数。整图实验不运行 PyNative 参考前向，Trace 保存前向 MindIR，另记缓存日志用于诊断。profiling 不重复计时、不比对输出、不另跑 IR 导出。每个批次完成后查看 `results.csv`，整图另有 `coverage.csv`。若有任务失败，先保留日志用于分析。中断续跑按下方说明使用 `paper30.py` 和已保存的批次清单。
 
 ## 39 个论文负载的通用运行器
 
@@ -89,9 +89,9 @@ PY=/home/ma-user/work/miniconda/envs/minbench_env/bin/python
 | `trace_replay` | 仅 Trace。要求同一 phase 首次构图后连续两次命中缓存，且 Python 前向调用次数为 1/0/0。缺少本地构建的缓存日志时需人工核查。 |
 | `execute_ir_found / fallback_flagged` | 找到最终 execute IR 的配置数，以及其中出现 PyExecute 或 PyInterpret 文本的配置数。需回看 `audit.json`、`graphs/`、`run.log`，文本筛查不能证明完整依赖链。 |
 
-[MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。重放检查只覆盖当前签名和所测路径。论文中报告路径级捕获前，仍须检查最终图输入至输出的依赖、主机端常量固化及图外执行。不同级别分别统计，整图成功率分母只包括进入 JIT 的任务。失败任务单独核对日志。
+[MindSpore 2.8.0 的 jit 接口](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)仅对 AST 和 Bytecode 定义严格整图约束。Trace 同样传入 `fullgraph=True`，严格指标填 NA。论文使用[审计脚本](../TPDS-paper/representative/audit_trace.py)检查首次前向 validate 图中返回值对顶层输入的值依赖和 Python 回退节点。缓存命中不参与判定。不同级别分别统计，整图成功率分母只包括进入 JIT 的任务。失败任务单独核对日志。
 
-论文合并了首轮数据和 910B2 批次 `20261218_130259_792728`。AST 和 Bytecode 各覆盖 39 个用例，Trace 重放覆盖 3 个算子、13 个子图和 13 个模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
+论文合并了首轮数据和 910B2 批次 `20261218_130259_792728`。AST 和 Bytecode 各覆盖 39 个用例，[Trace 前向审计](../TPDS-paper/representative/trace-mindir.csv)覆盖 3 个算子、13 个子图和 13 个模型。`capture-summary.csv` 中 `planned` 为计划数，`pre_jit_failed` 为进入 JIT 前退出数，`tested` 为可判定数。各档优化级别独立计数。[逐例记录](../TPDS-paper/representative/capture-cases.csv)
 
 ### 首轮 6 个负载的剖析（本轮无需重复）
 
