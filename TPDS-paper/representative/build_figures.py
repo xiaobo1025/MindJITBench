@@ -72,6 +72,10 @@ def steady_bars(rows):
     mode_names = {"ast": "AST", "bytecode": "Bytecode", "trace": "Trace"}
     handles = []
     for ax, (group, cases) in zip(axes, CASES.items()):
+        # Only Fig. 6 uses twelve aligned groups per panel.
+        if group == "Models":
+            cases = [(w, label) for w, label in cases if w != "torchbench/resnext50_32x4d"]
+        assert len(cases) == 12
         floor = 0 if group == "Models" else 1 / 512
         for j, cfg in enumerate(CONFIGS):
             mode, level = cfg.split("_")
