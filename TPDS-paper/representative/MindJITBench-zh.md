@@ -219,7 +219,9 @@ c_w^{*}(N)\in
 
 ## 4 Evaluation
 
-### 4.1 工作负载
+### 4.1 Experimental Setup
+
+### 4.1.1 Workloads
 
 MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输入规模，覆盖从 1 到 8,192 的所有二次幂，表1给出了工作负载实例数及JIT配置，表 2 给出规模参数与实际张量形状的对应关系。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
 
@@ -249,15 +251,15 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 
 完整模型包括来自 TorchBench [2]、Hugging Face 和 TIMM 的 68 个标准模型，以及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
 
-### 4.2 实验平台
+### 4.1.2 Platorms 
 
 实验在 Ascend 910B NPU 上进行，软件环境为 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。以 PyNative 为基线，分别测试 AST、Bytecode 和 Trace 在 O0、O1 下的六种 JIT 配置。各配置在独立进程中使用相同输入规格和随机种子。主实验设置 `fullgraph=False`，每次前向后同步设备。延迟、加速比与回本次数均由[无插桩计时](all-metrics.csv)计算。
 
 图捕获按第 3.2 节独立检查。使用 MindSpore Profiler 采集 CPU/NPU 时间线，按式（4）分解步时，并结合设备任务数和主机事件的持续时间定位开销。
 
-### 4.3 执行覆盖与图捕获
+### 4.2 Applicability
 
-#### 4.3.1 默认执行与严格整图
+#### 4.2.1 Execution Compatibility
 
 ![三个粒度下各策略的执行覆盖](figs/coverage.svg)
 
@@ -268,6 +270,8 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 **Embedding mixer 的查表权重未通过签名检查。** 该子图分别执行词元、位置、分段和领域四路查表，再将结果投影至共同的隐藏维度。两档优化级别的失败 IR 均指向[第一路查表](../../experiments/subgraph/embedding_mixer/source_model.py#L58)。失败节点的前两个输入分别是词元索引和形状为 2,048 × 128 的查表权重。异常栈从 `_jit_trace_end` 进入 `GetNewInputsBySignatures`，报告第 2 个实参（编号 1）的类型为 `Tensor[Float16]`。在所测实现中，`Embedding` 将权重标记为可写参数（`RW_WRITE`），而该路径收到的是普通张量，未满足写入所需的引用类型约束。故障发生在构图结束时的权重签名处理阶段。AST 和 Bytecode 的默认模式均能执行相同输入。
 
 **MoE branches 的首次调用与缓存调用传入了不同数量的实参。** [前向函数](../../experiments/subgraph/moe_routed/source_model.py#L64)接收五个顶层参数。专家输入以及门控、上投影和下投影权重分别组成四个普通元组，第五个参数是合并投影矩阵。首次构图后，Trace 的 `_get_args_for_run` 过滤掉未标记为可变的四个元组，仅传入合并投影矩阵。固定输入再次命中缓存时，`_jit_trace_begin` 直接将原始五个参数传给 `run_graph`。执行器尝试将第二个实参写入长度为 1 的参数列表，触发 `ProcessVmArgInner` 的越界检查。两档日志均报告 `i:1 output of range:1`。越界检查发生在执行器绑定实参时，尚未进入专家分支的设备计算。
+
+#### 4.2.2 Graph Capture Capability
 
 ![严格整图与前向 MindIR 审计](figs/capture.svg)
 
@@ -290,7 +294,7 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 
 Bytecode 的 16 个未通过模型中，7 个报告 `Unsupported function`，包括上述 4 个入口和 3 个 [T5 入口](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L153)。Phi-4-mini-instruct 和 BioGPT 报告数据依赖的条件控制流不受支持。其余 7 个模型中，5 个报告数据复制错误，2 个报告设备流同步失败。
 
-#### 4.3.2 Trace 前向 MindIR 审计
+#### 4.2.3 Trace MindIR Audit
 
 Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接将算子函数传给 JIT。每档有 92 个实例生成验证图，其中 82 个通过审计，10 个缺少部分输入到返回值的显式值依赖。[算子审计](trace-ops1024.csv) · [子图审计](trace-mindir.csv) · [模型审计](model-capture.csv)
 
@@ -311,13 +315,11 @@ Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接�
 
 GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未出现在返回值的依赖路径上。以 MQA 为例，残差输入仍能到达输出，但查询和键投影权重对应的 `arg1`、`arg2` 不可达。MoE branches 仅保留合并投影矩阵 `arg4`，其余四组输入出现在图中作为常量。Embedding mixer 在签名处理阶段失败。
 
-#### 4.3.3 通过捕获检查的模型能否加速？
+在每档优化级别下，AST 通过严格整图检查的 68 个模型中有 39 个获得稳态加速，Bytecode 为 27/53。Trace 同时通过前向审计并完成计时的 64 个模型中，仅 14 个获得稳态加速。
 
-将各模型的捕获判定与同配置的默认模式计时[逐项配对](capture-overview.csv)，以稳态加速比 $`S_{w,c}`$ 大于 1 为加速判据。在每档优化级别下，AST 通过严格整图检查的 68 个模型中有 39 个获得稳态加速，Bytecode 为 27/53。Trace 同时通过前向审计并完成计时的 64 个模型中，仅 14 个获得稳态加速。各分母取对应检查与计时成功集合的交集。
+### 4.3 Performance
 
-### 4.4 稳态执行性能
-
-#### 4.4.1 全量结果与输入规模
+#### 4.3.1 Performance across Workload Granularities
 
 **表 5　各配置的稳态收益。** 每格为稳态加速比 $`S_{w,c}`$ 大于 1 的实例数与计划实例数之比，括号内为配置 $c$ 在成功配对集合 $A$ 上的几何平均加速比 $`G_c(A)`$。失败项仅计入计划数。[复算数据](all-summary.csv)
 
@@ -355,7 +357,7 @@ GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未�
 
 对 56 个共同成功模型进一步按加速配置数分类，6、4、2、0 个配置加速的模型分别为 13、15、5、23 个。因此，多数模型并未在所有前端下呈现相同收益。AST-O1、Bytecode-O1 和 Trace-O1 在该集合上分别为 33/56、27/56 与 14/56 个模型加速，Trace-O1 的几何平均仅 0.368×。
 
-#### 4.4.2 代表实例与共同成功模型的对照
+#### 4.3.2 代表实例与共同成功模型的对照
 
 ![39 个工作负载的稳态加速比](figs/steady.svg)
 
@@ -374,7 +376,7 @@ GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未�
 
 13 个代表模型中有 10 个在全部配置下加速，直接用该集合估计整体加速比例会高估收益。以 Trace-O1 为例，代表集合中 10/13 个模型加速，而共同集合中只有 14/56 个。
 
-#### 4.4.3 端到端延迟分解
+#### 4.3.3 端到端延迟分解
 
 **表 8　子图在 O1 下的代表步分解（ms）。** 各时间分量的定义见式（4），步号对应原始时间线中的 `ProfilerStep#`。
 
@@ -403,7 +405,7 @@ CBAM Block 的 Bytecode-O1 每步则出现 17 次 `PIJitGuard` 和 6 次 `PIJitR
 
 Speech Transformer 提供了相反的任务数量变化。AST-O1 的任务数从 123 增至 129，设备执行时间从 1.029 ms 变为 1.028 ms，任务间隙却从 12.729 ms 缩至 4.495 ms，主实验仍获得 2.120× 加速。对三个模型逐一检查，六种 JIT 配置各 10 步中的最大任务间隙总量均低于该模型 PyNative 的最小值。**这三个模型共有的收益来源是设备任务衔接更紧密，任务数下降并非必要条件。**
 
-#### 4.4.4 整图捕获成功后，哪些开销仍会抵消收益？
+#### 4.3.4 整图捕获成功后，哪些开销仍会抵消收益？
 
 BERT、DCGAN 和 AlexNet 均通过 AST 与 Bytecode 的严格整图实验，三者也均通过 Trace 前向 MindIR 审计。然而，三个模型在主实验中分别只有四种、两种和零种配置获得加速。图 10 比较这三个模型在 Ascend 910B 上的执行时间线。对每个模型，六种 JIT 配置在全部稳态步中的设备任务类型及各类型计数均相同。这使我们可以在任务构成一致的条件下比较不同前端的执行开销。
 
@@ -421,9 +423,27 @@ BERT、DCGAN 和 AlexNet 均通过 AST 与 Bytecode 的严格整图实验，三�
 
 **AlexNet 可节省的任务间隙很小。** PyNative 与全部 JIT 配置每步均执行 33 个设备任务。与 PyNative 相比，AST-O1 将任务间隙从 0.732 ms 缩至 0.575 ms，设备执行仅缩短 0.013 ms，首任务前却从 0.131 ms 增至 0.838 ms。Bytecode-O1 与 Trace-O1 的首任务前时间分别达到 0.987 和 3.349 ms。六种 JIT 配置共 60 步的最短准备时间为 0.838 ms，仍高于 PyNative 10 步的最大值 0.379 ms。即使能够整图执行，有限的任务衔接收益也难以抵消每次调用的准备成本。
 
-### 4.5 首次调用成本、回本与预算相关的收益
+### 4.5 Profitability
 
-#### 4.5.1 全量回本条件与首次成本
+#### 4.5.1 First-invocation Cost
+
+Bytecode 的首次延迟对优化级别的响应在两个子图上尤为显著。ResNet Block 从 O0 的 19.675 s 降至 O1 的 8.863 s，CBAM Block 从 44.110 s 降至 9.845 s。放大这两个子图的首次调用时间线，主导长延迟的是嵌套在 `PIJitCapture` 内的 `GeCompileGraph`。下表列出同一采集窗口内的步时和 GE 编译区间并集，单位为秒。
+
+**表 11　Bytecode 首步与 GE 编译时间（s）。** 步时为插桩测得的 $`T_{\mathrm{e2e}}`$，首次延迟 $`F_{w,c}`$ 取自无插桩主实验。
+
+| Bytecode 子图 | O0 步时 | O0 GE 编译 | O1 步时 | O1 GE 编译 |
+|---|---:|---:|---:|---:|
+| ResNet Block | 31.292 | 30.205 | 10.613 | 9.604 |
+| CBAM Block | 56.222 | 54.488 | 11.714 | 9.951 |
+| MQA | 0.949 | 未观测到 | 1.029 | 未观测到 |
+
+ResNet Block 的采集步时在两档之间相差 20.679 s，其中 GE 编译区间相差 20.601 s。CBAM Block 的两个差值分别为 44.508 s 和 44.537 s。两例中，GE 编译时间的变化均接近整步变化。MQA 同样进入 `PIJitCapture`，但两档均未出现对应的 GE 编译事件，首次调用也没有同量级的开销。
+
+完整模型还存在与 PyNative 共有的首次开销。ResNet-50 的 PyNative 首步为 11.015 s，其中 `AscendCL@opCompile` 覆盖 10.044 s。AST-O1 首步为 14.678 s，框架编译器事件占 5.548 s，随后首次执行中的 `opCompile` 占 8.794 s。ResNet-152 的 AST-O1 编译器事件进一步增至 12.332 s，内部的 `AbstractAnalyze` 从 ResNet-50 的 3.012 s 增至 7.311 s。图分析与首次算子编译共同影响首次延迟。
+
+**首次算子编译在时间线中的位置也随模型变化。** BERT 的 AST-O1 首步为 14.268 s，首个设备任务启动前已出现 3.997 s 的框架编译和 9.549 s 的 `opCompile`。Bytecode-O1 的 `PIJitCapture` 在首任务前覆盖 10.623 s，首步达到 19.523 s。相比之下，DCGAN 的 AST-O1 在 1.347 s 时便启动首个任务，9.714 s 的 `opCompile` 全部位于首末任务之间。其 PyNative 在同一区间也有 10.003 s 的 `opCompile`。AlexNet 的七种配置均未观测到该事件，AST-O1 和 Bytecode-O1 的首次步时分别为 1.695 和 2.523 s，其中框架编译和字节码捕获分别覆盖 1.390 和 2.248 s。
+
+#### 4.5.2 Break-even Analysis
 
 **实测 100 次仍未获得累计收益。** 按式（3）累加每次同步调用耗时得到 $`T_{w,c}(100)`$。1,548 个成功 JIT 组合的实测累计加速比 $`R_{w,c}(100)`$ 均低于 1×，最高为 0.997×。其中 1,166 个算子和子图组合首次与稳态延迟均高于 PyNative。382 个成功模型组合中，220 个同样无有限回本点，另 162 个的稳态单次节省 $`D_{w,c}`$ 为正，按式（7）预计需 113–27,781 次后续调用。按模型取各自最小的有限 $K$，39 个可回本模型的中位数为 294 次。
 
@@ -472,29 +492,9 @@ BERT、DCGAN 和 AlexNet 均通过 AST 与 Bytecode 的严格整图实验，三�
 
 **首次额外成本更低的模型，可能需要更多次调用才能回本。** 在 Trace-O0 下，ResNet-18 的首次额外成本为 2.318 s，约为 ResNet-152 的四分之一。但 ResNet-18 的稳态延迟仅从 10.531 ms 降至 10.370 ms，每次节省 0.161 ms。因此，ResNet-18 的回本阈值达到 14,401 次，约为 ResNet-152 的 80 倍。
 
-#### 4.5.2 首次调用中的编译开销
-
-Bytecode 的首次延迟对优化级别的响应在两个子图上尤为显著。ResNet Block 从 O0 的 19.675 s 降至 O1 的 8.863 s，CBAM Block 从 44.110 s 降至 9.845 s。放大这两个子图的首次调用时间线，主导长延迟的是嵌套在 `PIJitCapture` 内的 `GeCompileGraph`。下表列出同一采集窗口内的步时和 GE 编译区间并集，单位为秒。
-
-**表 11　Bytecode 首步与 GE 编译时间（s）。** 步时为插桩测得的 $`T_{\mathrm{e2e}}`$，首次延迟 $`F_{w,c}`$ 取自无插桩主实验。
-
-| Bytecode 子图 | O0 步时 | O0 GE 编译 | O1 步时 | O1 GE 编译 |
-|---|---:|---:|---:|---:|
-| ResNet Block | 31.292 | 30.205 | 10.613 | 9.604 |
-| CBAM Block | 56.222 | 54.488 | 11.714 | 9.951 |
-| MQA | 0.949 | 未观测到 | 1.029 | 未观测到 |
-
-ResNet Block 的采集步时在两档之间相差 20.679 s，其中 GE 编译区间相差 20.601 s。CBAM Block 的两个差值分别为 44.508 s 和 44.537 s。两例中，GE 编译时间的变化均接近整步变化。MQA 同样进入 `PIJitCapture`，但两档均未出现对应的 GE 编译事件，首次调用也没有同量级的开销。
-
-完整模型还存在与 PyNative 共有的首次开销。ResNet-50 的 PyNative 首步为 11.015 s，其中 `AscendCL@opCompile` 覆盖 10.044 s。AST-O1 首步为 14.678 s，框架编译器事件占 5.548 s，随后首次执行中的 `opCompile` 占 8.794 s。ResNet-152 的 AST-O1 编译器事件进一步增至 12.332 s，内部的 `AbstractAnalyze` 从 ResNet-50 的 3.012 s 增至 7.311 s。图分析与首次算子编译共同影响首次延迟。
-
-**首次算子编译在时间线中的位置也随模型变化。** BERT 的 AST-O1 首步为 14.268 s，首个设备任务启动前已出现 3.997 s 的框架编译和 9.549 s 的 `opCompile`。Bytecode-O1 的 `PIJitCapture` 在首任务前覆盖 10.623 s，首步达到 19.523 s。相比之下，DCGAN 的 AST-O1 在 1.347 s 时便启动首个任务，9.714 s 的 `opCompile` 全部位于首末任务之间。其 PyNative 在同一区间也有 10.003 s 的 `opCompile`。AlexNet 的七种配置均未观测到该事件，AST-O1 和 Bytecode-O1 的首次步时分别为 1.695 和 2.523 s，其中框架编译和字节码捕获分别覆盖 1.390 和 2.248 s。
-
-#### 4.5.3 稳态最快与最早回本
+#### 4.5.3 Budget-aware Configuration Selection
 
 **12 个存在有限回本点的模型中，5 个的稳态最快配置与最早回本配置不同。** ResNet-18 和 ResNet-50 的 AST-O1 稳态更快，AST-O0 却更早回本。EfficientNet、MobileNetV2 和 Speech Transformer 呈现相反的次序。以 EfficientNet 为例，AST-O1 首次执行比 AST-O0 少耗时 264 ms，稳态每次调用却多耗时 0.364 ms。前者在 254 次后续调用后即可回本，后者需要 266 次。
-
-#### 4.5.4 调用预算与累计性能
 
 ![13 个模型的累计时间预测曲线](figs/total-time.svg)
 
@@ -505,8 +505,6 @@ ResNet Block 的采集步时在两档之间相差 20.679 s，其中 GE 编译区
 **图 14　预算 $N$ 下的最佳 JIT 预计累计加速比。** 对每个模型取六种 JIT 配置中最大的 $`\widehat{R}_{w,c}(N)`$。 [各预算的配置与预测值](budget-speedups.csv)
 
 **总调用预算为 250、500、1,000 和 3,000 次时，分别有 8、11、12 和 12 个模型预计可获得累计收益。** BERT 在 250 次时已达到 1.086×。DCGAN 虽然有两种配置稳态加速，但在 500 次时最佳 JIT 的累计加速比仍为 0.994×，到 1,000 次时才达到 1.025×。AlexNet 在 3,000 次时仍只有 0.614×。其所有 JIT 配置的首次成本和稳态延迟均高于 PyNative，延长调用序列无法逆转这一关系。
-
-#### 4.5.5 最优配置的适用区间
 
 ![随总调用预算变化的最优配置](figs/configuration-ranges.svg)
 
