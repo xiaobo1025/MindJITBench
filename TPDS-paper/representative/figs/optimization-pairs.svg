@@ -1560,6 +1560,37 @@ z
     </g>
    </g>
    <g id="text_17">
+    <!-- ViT -->
+    <g style="fill: #1d3044" transform="translate(329.178652 76.28256) scale(0.07 -0.07)">
+     <defs>
+      <path id="DejaVuSans-56" d="M 1831 0
+L 50 4666
+L 709 4666
+L 2188 738
+L 3669 4666
+L 4325 4666
+L 2547 0
+L 1831 0
+z
+" transform="scale(0.015625)"/>
+      <path id="DejaVuSans-54" d="M -19 4666
+L 3928 4666
+L 3928 4134
+L 2272 4134
+L 2272 0
+L 1638 0
+L 1638 4134
+L -19 4134
+L -19 4666
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#DejaVuSans-56"/>
+     <use xlink:href="#DejaVuSans-69" transform="translate(66.158203 0)"/>
+     <use xlink:href="#DejaVuSans-54" transform="translate(93.941406 0)"/>
+    </g>
+   </g>
+   <g id="text_18">
     <!-- Trace -->
     <g style="fill: #00816f" transform="translate(29.726606 127.25854) scale(0.08 -0.08)">
      <defs>
@@ -1621,7 +1652,7 @@ z
      <use xlink:href="#DejaVuSans-Bold-65" transform="translate(233.287109 0)"/>
     </g>
    </g>
-   <g id="text_18">
+   <g id="text_19">
     <!-- n = 66 -->
     <g style="fill: #1d3044" transform="translate(30.157699 140.785003) scale(0.07 -0.07)">
      <use xlink:href="#DejaVuSans-6e"/>
@@ -1633,7 +1664,7 @@ z
     </g>
    </g>
   </g>
-  <g id="text_19">
+  <g id="text_20">
    <!-- &lt; −5% -->
    <g style="fill: #1d3044" transform="translate(379.4853 14.58) scale(0.08 -0.08)">
     <defs>
@@ -1735,7 +1766,7 @@ z
     <use xlink:href="#DejaVuSans-Bold-25" transform="translate(271.972656 0)"/>
    </g>
   </g>
-  <g id="text_20">
+  <g id="text_21">
    <!-- ±5% -->
    <g style="fill: #1d3044" transform="translate(433.204075 14.58) scale(0.08 -0.08)">
     <defs>
@@ -1766,7 +1797,7 @@ z
     <use xlink:href="#DejaVuSans-Bold-25" transform="translate(153.369141 0)"/>
    </g>
   </g>
-  <g id="text_21">
+  <g id="text_22">
    <!-- &gt; +5% -->
    <g style="fill: #1d3044" transform="translate(474.8565 14.58) scale(0.08 -0.08)">
     <defs>
@@ -1803,13 +1834,13 @@ z
     <use xlink:href="#DejaVuSans-Bold-25" transform="translate(271.972656 0)"/>
    </g>
   </g>
-  <g id="text_22">
+  <g id="text_23">
    <!-- 6 -->
    <g style="fill: #1d3044" transform="translate(391.509675 41.039438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-36"/>
    </g>
   </g>
-  <g id="text_23">
+  <g id="text_24">
    <!-- 54 -->
    <g style="fill: #2066ac" transform="translate(437.085169 41.039438) scale(0.09 -0.09)">
     <defs>
@@ -1837,26 +1868,26 @@ z
     <use xlink:href="#DejaVuSans-Bold-34" transform="translate(69.580078 0)"/>
    </g>
   </g>
-  <g id="text_24">
+  <g id="text_25">
    <!-- 8 -->
    <g style="fill: #1d3044" transform="translate(486.880875 41.039438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-38"/>
    </g>
   </g>
-  <g id="text_25">
+  <g id="text_26">
    <!-- 3 -->
    <g style="fill: #1d3044" transform="translate(391.509675 87.047438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-33"/>
    </g>
   </g>
-  <g id="text_26">
+  <g id="text_27">
    <!-- 45 -->
    <g style="fill: #c45319" transform="translate(437.085169 87.047438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-Bold-34"/>
     <use xlink:href="#DejaVuSans-Bold-35" transform="translate(69.580078 0)"/>
    </g>
   </g>
-  <g id="text_27">
+  <g id="text_28">
    <!-- 9 -->
    <g style="fill: #1d3044" transform="translate(486.880875 87.047438) scale(0.09 -0.09)">
     <defs>
@@ -1894,13 +1925,13 @@ z
     <use xlink:href="#DejaVuSans-39"/>
    </g>
   </g>
-  <g id="text_28">
+  <g id="text_29">
    <!-- 3 -->
    <g style="fill: #1d3044" transform="translate(391.509675 133.055438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-33"/>
    </g>
   </g>
-  <g id="text_29">
+  <g id="text_30">
    <!-- 57 -->
    <g style="fill: #00816f" transform="translate(437.085169 133.055438) scale(0.09 -0.09)">
     <defs>
@@ -1919,7 +1950,7 @@ z
     <use xlink:href="#DejaVuSans-Bold-37" transform="translate(69.580078 0)"/>
    </g>
   </g>
-  <g id="text_30">
+  <g id="text_31">
    <!-- 6 -->
    <g style="fill: #1d3044" transform="translate(486.880875 133.055438) scale(0.09 -0.09)">
     <use xlink:href="#DejaVuSans-36"/>
