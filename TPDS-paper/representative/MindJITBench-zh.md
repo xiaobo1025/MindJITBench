@@ -290,7 +290,7 @@ MindJITBench 包含 264 个工作负载实例。每类算子分别取 14 个输�
 
 Bytecode 的 16 个未通过模型中，7 个报告 `Unsupported function`，包括上述 4 个入口和 3 个 [T5 入口](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L153)。Phi-4-mini-instruct 和 BioGPT 报告数据依赖的条件控制流不受支持。其余 7 个模型中，5 个报告数据复制错误，2 个报告设备流同步失败。
 
-#### 4.3.2 Trace 单次前向 MindIR 审计
+#### 4.3.2 Trace 前向 MindIR 审计
 
 Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接将算子函数传给 JIT。每档有 92 个实例生成验证图，其中 82 个通过审计，10 个缺少部分输入到返回值的显式值依赖。[算子审计](trace-ops1024.csv) · [子图审计](trace-mindir.csv) · [模型审计](model-capture.csv)
 
@@ -303,17 +303,17 @@ Trace 与严格整图实验采用相同的 95 个实例。所有算子均直接�
 | 模型 | 69 | 65 | 2 | 2 |
 | 合计 | 95 | 82 | 10 | 3 |
 
-**算子出现在图中，是否意味着其结果参与了返回值计算？** 13 个算子均完成 Trace 前向并生成验证图，但 Transpose 和 Split 未通过值依赖检查。以 Transpose 为例，输入形状为 $[1024,16]$。验证图中，`TransposeExtView` 读取该输入，`Return` 则返回 `Depend` 的结果。其值操作数是形状为 $[16,1024]$ 的张量常量，视图操作通过 `UpdateState` 连接到排序操作数。Split 也呈现相同结构，值操作数为两个张量组成的常量元组。排除排序依赖后，两者均无法从返回值追踪到输入。
+13 个算子均完成 Trace 前向并生成验证图，但 Transpose 和 Split 未通过值依赖检查。以 Transpose 为例，输入形状为 $[1024,16]$。验证图中，`TransposeExtView` 读取该输入，`Return` 则返回 `Depend` 的结果。其值操作数是形状为 $[16,1024]$ 的张量常量，视图操作通过 `UpdateState` 连接到排序操作数。Split 也呈现相同结构，值操作数为两个张量组成的常量元组。排除排序依赖后，两者均无法从返回值追踪到输入。
 
-**单次前向与连续执行的结果并不重合。** 69 个模型中，Phi-4-mini-instruct 与 BioGPT 均在首次前向报告涉及 `Int64` 的异常，未生成验证图。其余 67 个模型中，DistilBertForMaskedLM 通过了单次前向审计，却在默认模式的 100 次计时中[两档均超时](../../experiments/data/20261208_114721_746682/huggingface/DistilBertForMaskedLM/failures.csv)。反过来，T5ForConditionalGeneration 和 Qwen3-0.6B 均完成默认计时，但未通过值依赖检查。因此，65 个通过审计的模型中有 64 个也完成了默认计时。
+69 个模型中，Phi-4-mini-instruct 与 BioGPT 均在首次前向报告涉及 `Int64` 的异常，未生成验证图。其余 67 个模型中，DistilBertForMaskedLM 通过了单次前向审计，却在默认模式的 100 次计时中[两档均超时](../../experiments/data/20261208_114721_746682/huggingface/DistilBertForMaskedLM/failures.csv)。反过来，T5ForConditionalGeneration 和 Qwen3-0.6B 均完成默认计时，但未通过值依赖检查。因此，65 个通过审计的模型中有 64 个也完成了默认计时。
 
 两个未通过值依赖检查的模型都将词元编号作为第一个输入。T5ForConditionalGeneration 的验证图声明了编码器和解码器两组输入，但从返回值反向仅能追踪到解码器输入。Qwen3-0.6B 的验证图中，注意力掩码位于返回值的依赖路径上，使用词元编号的 `Embedding` 节点仅通过排序依赖与返回值相连。两档均出现相同现象。
 
-**子图可能只保留部分输入的值依赖。** GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未出现在返回值的依赖路径上。以 MQA 为例，残差输入仍能到达输出，但查询和键投影权重对应的 `arg1`、`arg2` 不可达。仅检查首个输入会漏掉这类情况。MoE branches 仅保留合并投影矩阵 `arg4`，其余四组输入出现在图中作为常量。Embedding mixer 在签名处理阶段失败，无法检查返回路径。
+GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未出现在返回值的依赖路径上。以 MQA 为例，残差输入仍能到达输出，但查询和键投影权重对应的 `arg1`、`arg2` 不可达。MoE branches 仅保留合并投影矩阵 `arg4`，其余四组输入出现在图中作为常量。Embedding mixer 在签名处理阶段失败。
 
 #### 4.3.3 通过捕获检查的模型能否加速？
 
-将各模型的捕获判定与同配置的默认模式计时[逐项配对](capture-overview.csv)，以稳态加速比 $`S_{w,c}`$ 大于 1 为加速判据。在每档优化级别下，AST 通过严格整图检查的 68 个模型中有 39 个获得稳态加速，Bytecode 为 27/53。Trace 同时通过前向审计并完成计时的 64 个模型中，仅 14 个获得稳态加速。各分母取对应检查与计时成功集合的交集。这里的加速比反映默认配置的性能，不能据此推断打开严格约束会使程序变快或变慢。
+将各模型的捕获判定与同配置的默认模式计时[逐项配对](capture-overview.csv)，以稳态加速比 $`S_{w,c}`$ 大于 1 为加速判据。在每档优化级别下，AST 通过严格整图检查的 68 个模型中有 39 个获得稳态加速，Bytecode 为 27/53。Trace 同时通过前向审计并完成计时的 64 个模型中，仅 14 个获得稳态加速。各分母取对应检查与计时成功集合的交集。
 
 ### 4.4 稳态执行性能
 
