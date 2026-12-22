@@ -181,8 +181,11 @@ def combined_summary():
     trace = [dict(r, audit=r["result"]) for r in read(HERE/"trace-mindir.csv")
              if group_of(r["case"]) == "subgraph"]
     trace.extend(dict(r, audit=r["result"]) for r in read(HERE/"trace-ops1024.csv"))
-    rows = strict + trace + read(HERE/"model-capture.csv")
+    # Archived checks cover more cases than the paper. Match the timing cohort.
+    rows = [r for r in strict + trace + read(HERE/"model-capture.csv")
+            if (r["case"], "eager") in timing]
     checks = {}
+    selected = []
     summary = []
     for mode in ("ast", "bytecode", "trace"):
         for level in ("O0", "O1"):
@@ -190,12 +193,17 @@ def combined_summary():
             part = [r for r in rows if r["config"] == cfg]
             outcomes = {r["case"]: r["audit"] if mode == "trace" else
                         ("pass" if r["fullgraph_ok"] == "1" else "failed") for r in part}
-            assert len(outcomes) == len(part) == 95
+            assert len(outcomes) == len(part) == 93
             if checks:
                 assert outcomes.keys() == checks["ast"].keys()
             if level == "O1":
                 assert checks[mode] == outcomes
             checks[mode] = outcomes
+            for r in part:
+                w = r["case"]
+                selected.append(dict(case=w, config=cfg, batch=r["batch"],
+                                     check="forward_mindir" if mode=="trace" else "fullgraph",
+                                     outcome=outcomes[w], timing_status=timing[w,cfg]["status"]))
             for group in ("ops", "subgraph", "model"):
                 cases = [w for w in outcomes if group_of(w) == group]
                 paired = [timing[w,cfg] for w in cases
@@ -207,6 +215,7 @@ def combined_summary():
                     strict_failed=sum(outcomes[w]=="failed" for w in cases) if mode!="trace" else "",
                     incomplete=sum(outcomes[w]=="incomplete" for w in cases) if mode=="trace" else "",
                     no_graph=sum(outcomes[w]=="no_graph" for w in cases) if mode=="trace" else ""))
+    write("capture-selected.csv", selected)
     write("capture-overview.csv", summary)
     return {(r["config"],r["group"]):r for r in summary}
 

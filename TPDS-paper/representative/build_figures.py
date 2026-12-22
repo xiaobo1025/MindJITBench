@@ -1,4 +1,4 @@
-"""Recompute 264 instances, 39 representative cases and figures from saved step timings."""
+"""Recompute 249 instances, the original 39-case archive and figures from saved step timings."""
 import csv
 import math
 import sys
@@ -23,7 +23,7 @@ from analyze import collect
 from paper39 import ADDED
 
 BATCH = EXP / "data/20261208_114721_746682"
-CASES = {
+ARCHIVE = {
     "Operators": [(f"ops/{name}/1024", label) for name, label in zip(
                   ("relu", "reduce_sum", "matmul", "batch_matmul", "conv2d", "gather", "transpose", "layer_norm", "softmax", "topk"),
                   ("ReLU","ReduceSum","MatMul","BatchMatMul","Conv2D","Gather","Transpose","LayerNorm","Softmax","TopK"), strict=True)],
@@ -39,7 +39,13 @@ CASES = {
                ("torchbench/torch_multimodal_clip", "CLIP")],
 }
 for group, additions in ADDED.items():
-    CASES[group].extend(additions)
+    ARCHIVE[group].extend(additions)
+
+# Keep the original timing index for replaying the archived capture manifests.
+# The paper uses one dense matrix product and one gated FFN design.
+CASES = {group: [(w, label) for w, label in cases
+                 if w not in {"ops/batch_matmul/1024", "subgraph/geglu"}]
+         for group, cases in ARCHIVE.items()}
 CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level in ("O0", "O1")]
 
 
@@ -293,7 +299,7 @@ def population(rows):
         "Subgraphs": CASES["Subgraphs"],
         "Models": [(w, w) for w,c in rows if c == "eager" and not w.startswith(("ops/", "subgraph/"))],
     }
-    assert [len(g) for g in groups.values()] == [182, 13, 69]
+    assert [len(g) for g in groups.values()] == [168, 12, 69]
     summary = []
     appendix = ["# MindJITBench 逐实例性能附表", "",
                 "[返回论文](MindJITBench-zh.md) · [全部计时与回本估计](all-metrics.csv)", "",
@@ -346,9 +352,9 @@ def population(rows):
 
 if __name__ == "__main__":
     rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
-    assert {len(cases) for cases in CASES.values()} == {13}
+    assert [len(cases) for cases in CASES.values()] == [12, 12, 13]
     common_models(rows)
-    export_metrics(rows, CASES, "metrics.csv")
+    export_metrics(rows, ARCHIVE, "metrics.csv")
     groups = population(rows)
     export_metrics(rows, groups, "all-metrics.csv")
     check_estimates(rows, groups)

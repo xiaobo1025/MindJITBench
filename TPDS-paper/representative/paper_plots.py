@@ -39,10 +39,13 @@ def rates(counts, audit=False):
 
 
 def line_grid(operators):
-    """Thirteen panels and one two-cell key, with shared axis titles."""
-    fig, axes = plt.subplots(3, 5, figsize=(DOUBLE, 3.84), sharex=True, sharey=operators)
-    fig.subplots_adjust(left=.092 if operators else .084, right=.98, bottom=.126,
-                        top=.937, hspace=.65, wspace=.17 if operators else .39)
+    """Use a 2×6 operator grid or the 13-model layout with a two-cell key."""
+    if operators:
+        fig, axes = plt.subplots(2, 6, figsize=(DOUBLE, 2.68), sharex=True, sharey=True)
+        fig.subplots_adjust(left=.084, right=.978, bottom=.165, top=.814, hspace=.55, wspace=.26)
+    else:
+        fig, axes = plt.subplots(3, 5, figsize=(DOUBLE, 3.84), sharex=True)
+        fig.subplots_adjust(left=.084, right=.98, bottom=.126, top=.937, hspace=.65, wspace=.39)
     for i, ax in enumerate(axes.flat):
         if i >= 13:
             ax.axis("off")
@@ -51,7 +54,7 @@ def line_grid(operators):
         ax.grid(axis="y", color=GRID, linewidth=.5)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.spines["bottom"].set_color("#a4b2bf")
-        ax.tick_params(length=0, labelsize=7, colors=INK, pad=2, labelbottom=i>=8)
+        ax.tick_params(length=0, labelsize=7, colors=INK, pad=2, labelbottom=ax.get_subplotspec().is_last_row() if operators else i >= 8)
         if operators:
             ax.set_yscale("log")
             ax.set_yticks([.001, .01, .1, 1], ["0.001", "0.01", "0.1", "1"])
@@ -70,6 +73,10 @@ def line_grid(operators):
     for level in ("O0", "O1"):
         for mode in list(MODES)[1:]:
             handles.append(Line2D([], [], label=mode+"-"+level, **line_style(mode, level)))
+    if operators:
+        fig.legend(handles=handles, ncol=6, loc="upper center", frameon=False,
+                   fontsize=7.5, columnspacing=1.2, handlelength=2, handletextpad=.4, labelcolor=INK)
+        return fig, axes
     key = fig.add_subplot(axes[2,3].get_gridspec()[2,3:])
     key.axis("off")
     key.legend(handles=handles, ncol=2, loc="center", frameon=False, fontsize=7.5,
