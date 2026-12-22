@@ -30,6 +30,6 @@ if __name__=="__main__":
     if not parser.parse_args().plot_only:
         verify()
     from plot_profile6 import plot
-    plot("profile3", MODELS)
+    plot("profile3", [(name, label) for name, label in MODELS if name != "dcgan"])
     target = HERE/"figs/profile3-models.svg"
     target.write_text("\n".join(line.rstrip() for line in target.read_text().splitlines())+"\n")

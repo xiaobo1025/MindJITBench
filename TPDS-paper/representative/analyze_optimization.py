@@ -1,9 +1,9 @@
 """Rebuild Fig. 8 and the O0/O1 pairs with Python and matplotlib.
 
-Pass --extract QWEN_BATCH REGNET_BATCH to refresh the AST evidence from
-the two local profile_representative.py archives (IR and steady stages).
-The RegNet collection uses the existing --worker torchbench/timm_regnet
-ast_O{0,1} {ir,steady} entry, one fresh working directory per job.
+Pass --extract QWEN_BATCH RESNET_IR_BATCH to refresh the AST evidence.
+ResNet-50 uses the archived profile6 steady traces and the paired IR dumps
+from profile_representative.py --worker torchbench/resnet50 ast_O{0,1} ir
+(one fresh working directory per job).
 """
 import argparse
 from collections import Counter, defaultdict
@@ -12,10 +12,10 @@ from pathlib import Path
 import re
 from statistics import median
 
-from analyze_profile6 import HERE, ns, read, union, write
+from analyze_profile6 import BATCH as PROFILE6_BATCH, HERE, ns, read, union, write
 
 QWEN = "model/LLMs/qwen3"
-REGNET = "torchbench/timm_regnet"
+RESNET = "torchbench/resnet50"
 MODES = ("AST", "Bytecode", "Trace")
 
 
@@ -104,20 +104,23 @@ def steps(folder):
 
 def extract(batches):
     counts, timings = [], []
-    for case, batch in zip((QWEN, REGNET), batches):
+    for case, batch in zip((QWEN, RESNET), batches, strict=True):
+        profile = batch if case == QWEN else PROFILE6_BATCH
         inputs = []
         for cfg in ("ast_O0", "ast_O1"):
             folder = batch / case / cfg
-            for stage in ("ir", "steady"):
-                entry = json.loads((folder / stage / "entry.json").read_text())
+            steady = profile / case / cfg / "steady"
+            for stage in (folder / "ir", steady):
+                entry = json.loads((stage / "entry.json").read_text())
                 inputs.append((entry["forward"], entry["inputs"]))
             meta = dict(batch=batch.name, workload=case, config=cfg)
             for stage in ("validate", "graph_build"):
                 path, = (folder / "ir/graphs").glob(f"*{stage}_*.ir")
                 for op, n in sorted(ir_counts(path).items()):
                     counts.append(dict(**meta, source=path.name, op=op, count=n))
-            profiles, records = zip(*steps(folder/"steady"))
-            assert len(records) == json.loads((batch/"manifest.json").read_text())["steady_active_steps"]
+            meta["batch"] = profile.name
+            profiles, records = zip(*steps(steady))
+            assert len(records) == json.loads((profile/"manifest.json").read_text())["steady_active_steps"]
             assert all(p == profiles[0] for p in profiles)
             for op, n in sorted(profiles[0].items()):
                 counts.append(dict(**meta, source="kernel_details.csv", op=op, count=n))
@@ -165,8 +168,8 @@ def plot(rows):
                     break
             assert abs(dy)<.48
             dots.append((x,dy))
-            if mode == "AST" and row["workload"] in (QWEN, REGNET):
-                ax.text(x, y+.18, "Qwen3" if x<0 else "RegNet", ha="center", fontsize=7, color=INK)
+            if mode == "AST" and row["workload"] == QWEN:
+                ax.text(x, y+.18, "Qwen3", ha="center", fontsize=7, color=INK)
         ax.scatter([x for x,_ in dots], [y+v for _,v in dots], s=5, color=color, linewidths=0)
         counts = Counter(-1 if x < -5 else 1 if x > 5 else 0 for x,_ in dots)
         for col, band in zip(columns, (-1,0,1)):
@@ -182,7 +185,7 @@ def plot(rows):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--extract", nargs=2, type=Path, metavar=("QWEN_BATCH", "REGNET_BATCH"))
+    parser.add_argument("--extract", nargs=2, type=Path, metavar=("QWEN_BATCH", "RESNET_IR_BATCH"))
     args = parser.parse_args()
     data = pairs()
     compare_frontends(data)
