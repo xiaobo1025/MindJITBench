@@ -4,15 +4,13 @@
 
 ## 摘要
 
-即时编译（Just-in-Time Compilation，JIT）能够通过图捕获（Graph Capture）和编译优化提升深度学习模型的执行效率。然而，成功完成图捕获并不意味着一定能够获得稳态性能提升，而即使获得了性能提升，其收益也未必足以在有限的执行次数内抵消首次调用所产生的额外开销。目前，现有针对昇腾 NPU 的评估工作主要聚焦于硬件特性和工作负载性能，而深度学习编译器相关研究则主要面向其他框架和硬件平台，对于 MindSpore JIT 中上述相互关联的问题，尚缺乏充分的研究。因此，有必要针对不同工作负载和编译策略开展系统性评估，以明确图捕获在何种情况下能够转化为执行加速，以及这种加速在何种情况下能够带来累积性能收益。
+深度学习框架通过即时编译（JIT）将动态图程序转换为可复用的计算图。对推理任务而言，选择 JIT 配置需要回答三个问题：前端能否捕获目标计算，图执行能否缩短单次前向延迟，以及在任务结束前能否收回首次调用的额外成本。本文提出 MindJITBench，在 Ascend 910 NPU 上以 PyNative 为基线，比较 MindSpore 的 AST、Bytecode 和 Trace 三种捕获策略及 O0、O1 两种优化等级。基准包含 249 个实例，覆盖 12 类算子、12 个子图和 69 个模型。
 
-为此，我们提出了 MindJITBench，一个面向昇腾 NPU 上 MindSpore JIT 的基准测试套件，包含 249 个输入实例，涵盖 12 类算子、12 个子图，以及来自 TorchBench、Hugging Face 和 TIMM 的 68 个标准模型，并额外对 Qwen3-0.6B 进行了评估。以 MindSpore 的 PyNative 执行模式作为基线，我们在两种编译优化等级（O0 和 O1）下对三种图捕获策略（AST、Bytecode 和 Trace）进行了评估。MindJITBench 从适用性、稳态性能和累计收益三个相互补充的维度开展评估。
+实验发现，Python 程序的模块边界会显著影响 Bytecode 的整图捕获能力。在 Bytecode 的两种优化等级下，均有 53/69 个模型通过严格整图检查，12 个子图却全部失败。在 O1 下保持入口和计算代码不变，仅将共享辅助模块加入允许内联的范围，便有 9 个子图通过检查。
 
-在 1,494 个 JIT 组合中，1,458 个完成执行。在全部 69 个模型上，AST 和 Bytecode 在 O0 和 O1 下每档分别有 68 和 53 个模型通过严格整图检查。Trace 采用独立的单次前向 MindIR 审计，每档有 65 个模型通过。即使通过严格整图检查，AST 和 Bytecode 每档仍分别有 29 和 26 个模型未获得稳态加速。
+CPU/NPU 时间线表明，JIT 可通过缩短设备任务间隙降低端到端延迟，但图调用准备和结果处理也可能抵消这一收益。全部 1,076 个成功执行的算子与子图 JIT 组合均出现稳态减速。69 个模型中有 39 个获得稳态加速，AST 在 O0 和 O1 下均加速了这 39 个模型。
 
-全部 1,008 个算子组合与 68 个成功子图组合均出现稳态减速。在完成全部配置的 56 个模型中，AST、Bytecode 和 Trace 每档分别加速 33、27 和 14 个模型。CPU/NPU 时间线显示，设备任务间隙的缩短可带来端到端收益，但图调用准备及结果处理开销也可能抵消这一收益。
-
-在 69 个模型的 382 个成功 JIT 组合中，162 个取得稳态加速。实测前 100 次调用的累计耗时均高于 PyNative。按首次与稳态延迟估计，这 162 个组合需要在首次之后再调用 113–27,781 次才能持平。MindJITBench 将捕获证据、稳态性能和成本摊销纳入同一评测协议，为不同调用预算下的配置选择提供定量依据。
+实测 100 次调用后，所有完成计时的 JIT 组合的累计耗时仍高于各自的 PyNative 基线。根据首次与稳态延迟估计，获得稳态加速的 162 个模型与配置组合需在首次之后再调用 113–27,781 次才能回本。39 个获益模型中，有 9 个的稳态最快配置与预计最早回本配置不同。
 
 **关键词**　性能表征，MindSpore，即时编译，昇腾 NPU
 
@@ -252,63 +250,50 @@ MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个�
 
 ![三个粒度下各策略的执行覆盖](figs/coverage.svg)
 
-**图 4　默认模式的执行覆盖率 $C(c)$。** 数值为完成 100 次前向的实例数与测试实例数之比。
+**图 4　默认模式的执行覆盖率 $C(c)$。** 数值为完成 100 次同步前向的实例数与测试实例数之比。
 
-图 4 汇总了默认模式下连续完成 100 次同步前向的情况。249 个 PyNative 基线全部完成。1,494 个 JIT 组合中，1,458 个完成（97.59%），36 个失败。O0 和 O1 下失败的工作负载与前端组合完全相同，涉及 13 个模型和 2 个子图。所有算子均完成计时。[全部失败记录与日志摘要](execution-failures.csv)
+在默认模式下，249 个实例均能在 PyNative 上完成计时，1,494 个 JIT 组合中有 1,458 个完成（97.59%）。图 4 显示，三种前端均能执行全部 168 个算子实例，差异集中在子图和模型上。O0 与 O1 下各前端未完成计时的实例完全相同。
 
-**模型失败主要集中在 Bytecode。** 69 个模型中，56 个完成全部六种 JIT 配置，12 个仅完成部分配置，BioGPT 在六种配置下均未完成。每档 AST、Bytecode 和 Trace 分别完成 68、57 和 66 个模型。32 个失败组合中，Bytecode 占 24 个（75%），Trace 占 6 个，AST 占 2 个。
+**前端选择对模型执行覆盖的影响大于优化等级。** 每档 69 个模型中，AST、Bytecode 和 Trace 分别完成 68、57 和 66 个。56 个模型在六种 JIT 配置下均能执行，12 个仅在部分配置下完成，只有 BioGPT 在全部配置下均未完成。Bytecode 占模型失败组合的 75%（24/32），涉及的 12 个模型均在加载 Python 局部变量时报告异常。[失败记录](execution-failures.csv)
 
-- **Bytecode。** 两档下均有 12 个模型失败，覆盖 Hugging Face 的 6 个入口、TIMM 的 3 个入口和 TorchBench 的 3 个入口。24 份日志均报告加载局部变量时出现 `SystemError`（`no locals when loading`）。这一共同报错跨越 T5、ViT 和 DLRM 等不同模型，仅凭异常信息尚无法确定它们是否具有相同根因。
-- **Trace。** Phi-4-mini-instruct 与 BioGPT 分别在生成缓存位置和构造注意力掩码时调用 `ops.arange`，两档均报告不支持 `Int64`。DistilBertForMaskedLM 的两次运行均[超时退出](../../experiments/data/20261208_114721_746682/huggingface/DistilBertForMaskedLM/failures.csv)，因此只能判定其未在规定时间内完成计时。
-- **AST。** 仅 BioGPT 失败，两档均在 `Cast` 的类型检查处报告目标类型参数为 `AbstractNegligible`。同一模型在三种前端下的异常位置不同，说明按模型汇总失败数会掩盖前端之间的差异。
-
-**子图的 4 个失败组合均来自 Trace。** Embedding mixer 在结束构图时检查[第一路查表](../../experiments/subgraph/embedding_mixer/source_model.py#L58)的权重签名。该路径传入普通张量，未满足 `Embedding` 对可写参数的引用类型要求。MoE branches 则在复用缓存图时失败。[前向函数](../../experiments/subgraph/moe_routed/source_model.py#L64)的五个参数中，首次执行过滤了四个元组，仅保留合并投影矩阵。缓存命中后，执行器收到原始五个参数，在绑定第二个参数时越界。两者分别暴露了构图结束时的签名约束与复用时的参数绑定问题。[日志与 IR 证据](failure-evidence.csv)
+**首次前向成功的子图仍可能在图复用时失败。** 在 12 个子图中，AST 和 Bytecode 均完成全部计时，Trace 完成 10 个。Trace 在 Embedding mixer 构图结束时未通过权重签名检查，而在 MoE branches 上能够完成首次前向，却在复用缓存图时因实参与图参数不匹配而失败。[调用阶段与图参数证据](failure-evidence.csv)
 
 #### 4.2.2 Graph Capture Capability
 
 ![严格整图与前向 MindIR 审计](figs/capture.svg)
 
-**图 5　严格整图检查与 Trace 前向 MindIR 审计。** (a) AST 与 Bytecode 的严格整图通过率。(b) Trace 的前向审计通过率。[分层统计](capture-overview.csv) · [93 个实例的逐项结果](capture-selected.csv) · [模型逐项结果](model-capture.csv)
+**图 5　不同前端的图捕获能力。** (a) AST 与 Bytecode 的严格整图检查。(b) Trace 的单次前向 MindIR 审计。每档包含规模为 1,024 的 12 个算子实例、12 个子图和 69 个模型。[逐项结果](capture-selected.csv)
 
-**严格整图约束对不同粒度的影响。** 图 4 统计默认模式下完成 100 次前向的比例，图 5(a) 检查选定入口在严格约束下能否执行。每档 93 个实例中，AST 通过 92 个，Bytecode 通过 65 个。两者均通过全部 12 个算子。AST 和 Bytecode 在默认模式下均能运行全部 12 个子图，严格模式下 AST 全部通过，Bytecode 全部在首次前向停止。两档下各子图的异常类别和最内层用户代码行一致。
+**为什么 Bytecode 能整图捕获 53 个模型，却无法捕获任何一个子图？** 图 5(a) 显示，AST 在两档下均通过 92/93 个实例，Bytecode 均通过 65/93 个。两者在默认模式下都能执行全部 12 个子图，但在严格整图约束下，AST 全部通过，Bytecode 全部在首次前向停止。
 
-**表 3　Bytecode 严格捕获停止位置的源码分类。**
+**表 3　Bytecode 严格整图检查的 JIT 入口与通过数。** O0 与 O1 结果一致。[入口构造](../../experiments/workloads.py) · [模型适配器](../../experiments/model/benchmark_models/torchbench/fullgraph_capture/infer_adapter.py)
 
-| Bytecode 停止捕获的位置 | 涉及的子图 | 日志指向的表达式 |
-|---|---|---|
-| 分组循环 | GQA | `enumerate(zip(k_groups, v_groups))` |
-| 卷积及其外层调用 | ResNet block、CBAM、DARTS、NASNet、SENet | 捷径卷积、卷积接激活、双路卷积后相加 |
-| 线性投影及其输入处理 | SwiGLU、Fan-out、Embedding mixer、MoE branches | 门控投影、分支投影、查表接投影、专家门控投影 |
-| 归一化与缩放 | Falcon、MQA | `layer_norm`、包含 `np.sqrt(HEAD_DIM)` 的缩放表达式 |
+| 工作负载 | 传给 JIT 的入口 | 每档通过数 |
+|---|---|---:|
+| 算子 | 直接传入算子函数 | 12/12 |
+| 子图 | Python 函数 `workload`，向子图函数传入数据和权重 | 0/12 |
+| 标准模型 | 绑定到模型实例的 `Cell.construct` 方法 | 53/68 |
+| Qwen3-0.6B | 调用模型实例的 Python 函数 `forward` | 0/1 |
 
-[GQA](../../experiments/subgraph/gqa/source_model.py#L66) 将四个查询头分配给两组键和值。尽管分组数固定，Bytecode 在遍历键值对的外层循环报告 `Trace loop control flow failed`。其余 11 例报告 `Unsupported function`。例如，[ResNet block](../../experiments/subgraph/resnet_block/source_model.py#L52) 的失败位置是捷径分支调用 `conv2d` 的语句，而单独测试的 Conv2D 在两档下均可整图捕获。[SENet](../../experiments/subgraph/senet_block/source_model.py#L54) 同样在捷径卷积处停止，[NASNet](../../experiments/subgraph/nasnet_cell/source_model.py#L56) 则停在首个分支的卷积与 ReLU 组合处。[SwiGLU](../../experiments/subgraph/swiglu/source_model.py#L49) 的异常定位到门控投影与 SiLU 的嵌套调用，早于门控乘法。单个算子可捕获，并不保证前端可以连续处理包含该算子的函数调用链。[逐例失败位置](failure-evidence.csv) · [日志与源码核查](Failure-notes.md)
+表 3 显示，53 个通过检查的模型均从绑定的 `construct` 方法进入。子图则从独立的 Python 函数进入，沿调用链访问共享辅助模块。以 [ResNet block](../../experiments/subgraph/resnet_block/source_model.py#L51) 为例，`workload` 调用残差块函数，后者再通过独立模块 [graph_ops](../../experiments/subgraph/graph_ops.py) 中的 `conv2d` 调用框架卷积接口。Bytecode 将入口函数所属的顶层模块加入允许内联的范围，但这一规则不会自动涵盖独立导入的 `graph_ops`。图中断日志显示，10 个子图在首次调用该模块中的辅助函数时停止捕获。
 
-**模型层的差异来自哪些入口？** AST 在默认与严格模式下均通过 68/69 个模型。唯一未通过的 BioGPT 在严格模式下报告 `getattr` 的输入不满足常量要求。Bytecode 在默认模式下完成 57/69 个模型，在严格模式下通过 53/69 个。新增的 4 个失败入口是 BartForConditionalGeneration、bart-base、bart-large-cnn 和 Qwen3-0.6B。前三者均停在 [BART 前向中的日志调用](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L256)，Qwen3-0.6B 则定位到[模型调用入口](../../experiments/workloads.py#L49)。
+**模块边界解释了 12 个子图中的 9 个捕获失败。** 在 Bytecode-O1 的对照实验中，我们固定 `workload` 入口、源码、输入和 `fullgraph=True`，仅将 `graph_ops` 加入前端内部的 `allowed_inline_modules` 列表。表 4 显示，原先停在卷积或线性投影辅助函数处的 9 个子图全部通过。图 5 和主性能实验均保留原配置。
 
-Bytecode 的 16 个未通过模型中，7 个报告 `Unsupported function`，包括上述 4 个入口和 3 个 [T5 入口](../../experiments/model/benchmark_models/huggingface/seq2seq_models.py#L153)。Phi-4-mini-instruct 和 BioGPT 报告数据依赖的条件控制流不受支持。其余 7 个模型中，5 个报告数据复制错误，2 个报告设备流同步失败。
+**表 4　Bytecode-O1 对模块内联范围的敏感性。** 按原配置下首次停止捕获的位置分组。[对照脚本](check_bytecode_boundary.py) · [逐项记录](bytecode-boundary.csv)
 
-#### 4.2.3 Trace MindIR Audit
+| 首次停止捕获的位置 | 原配置通过数 | 允许内联 `graph_ops` 后的通过数 |
+|---|---:|---:|
+| 共享卷积函数 `conv2d` | 0/5 | 5/5 |
+| 共享投影函数 `linear` | 0/4 | 4/4 |
+| 共享归一化函数 `layer_norm` | 0/1 | 0/1 |
+| MQA 的注意力缩放、GQA 的分组循环 | 0/2 | 0/2 |
+| 合计 | 0/12 | 9/12 |
 
-Trace 与严格整图实验采用相同的 93 个实例。所有算子均直接将算子函数传给 JIT。每档有 90 个实例生成验证图，其中 80 个通过审计，10 个缺少部分输入到返回值的显式值依赖。[逐项判定](capture-selected.csv) · [算子审计原始记录](trace-ops1024.csv) · [子图审计原始记录](trace-mindir.csv) · [模型审计](model-capture.csv)
+Falcon 越过归一化调用后，与 MQA 一样停在注意力缩放中的 `np.sqrt`，GQA 仍停在分组循环。因此，跨粒度比较整图捕获能力时，还需考虑 JIT 入口与被调用函数之间的模块边界。
 
-**表 4　Trace 单次前向 MindIR 审计结果。** O0 与 O1 的逐例判定一致，每档分别计数。
+**Trace 的捕获结果采用独立判据。** Trace 不提供与 AST、Bytecode 等价的严格整图约束。按第 3.2 节的单次前向 MindIR 审计，每档有 10/12 个算子、5/12 个子图和 65/69 个模型通过（图 5(b)）。其中 64 个模型也完成了默认模式计时。[分层统计](capture-overview.csv)
 
-| 粒度 | 纳入数 | 通过 | 值依赖不完整 | 未生成验证图 |
-|---|---:|---:|---:|---:|
-| 算子 | 12 | 10 | 2 | 0 |
-| 子图 | 12 | 5 | 6 | 1 |
-| 模型 | 69 | 65 | 2 | 2 |
-| 合计 | 93 | 80 | 10 | 3 |
-
-12 个算子均完成 Trace 前向并生成验证图，但 Transpose 和 Split 未通过值依赖检查。以 Transpose 为例，输入形状为 $[1024,16]$。验证图中，`TransposeExtView` 读取该输入，`Return` 则返回 `Depend` 的结果。其值操作数是形状为 $[16,1024]$ 的张量常量，视图操作通过 `UpdateState` 连接到排序操作数。Split 也呈现相同结构，值操作数为两个张量组成的常量元组。排除排序依赖后，两者均无法从返回值追踪到输入。
-
-69 个模型中，Phi-4-mini-instruct 与 BioGPT 均在首次前向报告涉及 `Int64` 的异常，未生成验证图。其余 67 个模型中，DistilBertForMaskedLM 通过了单次前向审计，却在默认模式的 100 次计时中[两档均超时](../../experiments/data/20261208_114721_746682/huggingface/DistilBertForMaskedLM/failures.csv)。反过来，T5ForConditionalGeneration 和 Qwen3-0.6B 均完成默认计时，但未通过值依赖检查。因此，65 个通过审计的模型中有 64 个也完成了默认计时。
-
-两个未通过值依赖检查的模型都将词元编号作为第一个输入。T5ForConditionalGeneration 的验证图声明了编码器和解码器两组输入，但从返回值反向仅能追踪到解码器输入。Qwen3-0.6B 的验证图中，注意力掩码位于返回值的依赖路径上，使用词元编号的 `Embedding` 节点仅通过排序依赖与返回值相连。两档均出现相同现象。
-
-GQA、MQA、Falcon、CBAM、SENet 和 MoE branches 均有部分前向实参未出现在返回值的依赖路径上。以 MQA 为例，残差输入仍能到达输出，但查询和键投影权重对应的 `arg1`、`arg2` 不可达。MoE branches 仅保留合并投影矩阵 `arg4`，其余四组输入出现在图中作为常量。Embedding mixer 在签名处理阶段失败。
-
-在每档优化级别下，AST 通过严格整图检查的 68 个模型中有 39 个获得稳态加速，Bytecode 为 27/53。Trace 同时通过前向审计并完成计时的 64 个模型中，仅 14 个获得稳态加速。
+在通过各自捕获检查且完成默认计时的模型中，AST、Bytecode 和 Trace 每档分别有 39/68、27/53 和 14/64 个获得稳态加速。下一节进一步分析图执行如何改变端到端延迟。
 
 ### 4.3 Performance
 

@@ -1,0 +1,25 @@
+case,setting,entry,completed,stop_reason,source_model_line,first_forbidden
+subgraph/resnet_block,default,workload,0,Unsupported function,52,"<function conv2d> is forbidden to analyze, module is graph_ops"
+subgraph/gqa,default,workload,0,Trace loop control flow failed,66,
+subgraph/mqa,default,workload,0,Unsupported function,47,"<class 'numpy.ufunc'> is forbidden to analyze, module is"
+subgraph/falcon_block,default,workload,0,Unsupported function,80,"<function layer_norm> is forbidden to analyze, module is graph_ops"
+subgraph/cbam_block,default,workload,0,Unsupported function,52,"<function conv2d> is forbidden to analyze, module is graph_ops"
+subgraph/darts_cell,default,workload,0,Unsupported function,57,"<function conv2d> is forbidden to analyze, module is graph_ops"
+subgraph/embedding_mixer,default,workload,0,Unsupported function,58,"<function linear> is forbidden to analyze, module is graph_ops"
+subgraph/fanout_branch_fusion,default,workload,0,Unsupported function,55,"<function linear> is forbidden to analyze, module is graph_ops"
+subgraph/moe_routed,default,workload,0,Unsupported function,51,"<function linear> is forbidden to analyze, module is graph_ops"
+subgraph/nasnet_cell,default,workload,0,Unsupported function,56,"<function conv2d> is forbidden to analyze, module is graph_ops"
+subgraph/senet_block,default,workload,0,Unsupported function,54,"<function conv2d> is forbidden to analyze, module is graph_ops"
+subgraph/swiglu,default,workload,0,Unsupported function,49,"<function linear> is forbidden to analyze, module is graph_ops"
+subgraph/resnet_block,allow_graph_ops,workload,3,,,
+subgraph/gqa,allow_graph_ops,workload,0,Trace loop control flow failed,66,
+subgraph/mqa,allow_graph_ops,workload,0,Unsupported function,47,"<class 'numpy.ufunc'> is forbidden to analyze, module is"
+subgraph/falcon_block,allow_graph_ops,workload,0,Unsupported function,58,"<class 'numpy.ufunc'> is forbidden to analyze, module is"
+subgraph/cbam_block,allow_graph_ops,workload,3,,,
+subgraph/darts_cell,allow_graph_ops,workload,3,,,
+subgraph/embedding_mixer,allow_graph_ops,workload,3,,,
+subgraph/fanout_branch_fusion,allow_graph_ops,workload,3,,,
+subgraph/moe_routed,allow_graph_ops,workload,3,,,
+subgraph/nasnet_cell,allow_graph_ops,workload,3,,,
+subgraph/senet_block,allow_graph_ops,workload,3,,,
+subgraph/swiglu,allow_graph_ops,workload,3,,,
