@@ -11,10 +11,6 @@ torchbench/resnet152,250,trace_O1,1.1372055227947426
 torchbench/resnet152,500,trace_O1,1.5060477517792303
 torchbench/resnet152,1000,trace_O1,1.923302025265843
 torchbench/resnet152,3000,trace_O1,2.4726623999263992
-torchbench/resnext50_32x4d,250,ast_O0,1.0382822316302591
-torchbench/resnext50_32x4d,500,ast_O0,1.2477357144500454
-torchbench/resnext50_32x4d,1000,ast_O0,1.5230874948084636
-torchbench/resnext50_32x4d,3000,ast_O0,1.9671057232639761
 torchbench/timm_regnet,250,ast_O0,1.0269053627254072
 torchbench/timm_regnet,500,ast_O0,1.2067728278985657
 torchbench/timm_regnet,1000,ast_O0,1.4627836185819485

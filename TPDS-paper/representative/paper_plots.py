@@ -39,22 +39,16 @@ def rates(counts, audit=False):
 
 
 def line_grid(operators):
-    """Use a 2×6 operator grid or the 13-model layout with a two-cell key."""
-    if operators:
-        fig, axes = plt.subplots(2, 6, figsize=(DOUBLE, 2.68), sharex=True, sharey=True)
-        fig.subplots_adjust(left=.084, right=.978, bottom=.165, top=.814, hspace=.55, wspace=.26)
-    else:
-        fig, axes = plt.subplots(3, 5, figsize=(DOUBLE, 3.84), sharex=True)
-        fig.subplots_adjust(left=.084, right=.98, bottom=.126, top=.937, hspace=.65, wspace=.39)
-    for i, ax in enumerate(axes.flat):
-        if i >= 13:
-            ax.axis("off")
-            continue
+    """Two rows of six panels with a single shared legend."""
+    fig, axes = plt.subplots(2, 6, figsize=(DOUBLE, 2.68), sharex=True, sharey=operators)
+    fig.subplots_adjust(left=.084, right=.978, bottom=.165, top=.814,
+                        hspace=.55, wspace=.26 if operators else .52)
+    for ax in axes.flat:
         ax.set_axisbelow(True)
         ax.grid(axis="y", color=GRID, linewidth=.5)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.spines["bottom"].set_color("#a4b2bf")
-        ax.tick_params(length=0, labelsize=7, colors=INK, pad=2, labelbottom=ax.get_subplotspec().is_last_row() if operators else i >= 8)
+        ax.tick_params(length=0, labelsize=7, colors=INK, pad=2, labelbottom=ax.get_subplotspec().is_last_row())
         if operators:
             ax.set_yscale("log")
             ax.set_yticks([.001, .01, .1, 1], ["0.001", "0.01", "0.1", "1"])
@@ -62,6 +56,7 @@ def line_grid(operators):
             ax.set_xticks([0, 4, 8, 13], ["1", "16", "256", "8192"])
             ax.set_xlim(-.3, 13.3)
         else:
+            ax.tick_params(axis="x", pad=4)
             ax.set_xticks([0, 1000, 2000, 3000], ["0", "1k", "2k", "3k"])
             ax.set_xlim(0, 3000)
             ax.locator_params(axis="y", nbins=3)
@@ -73,17 +68,11 @@ def line_grid(operators):
     for level in ("O0", "O1"):
         for mode in list(MODES)[1:]:
             handles.append(Line2D([], [], label=mode+"-"+level, **line_style(mode, level)))
-    if operators:
-        fig.legend(handles=handles, ncol=6, loc="upper center", frameon=False,
-                   fontsize=7.5, columnspacing=1.2, handlelength=2, handletextpad=.4, labelcolor=INK)
-        return fig, axes
-    key = fig.add_subplot(axes[2,3].get_gridspec()[2,3:])
-    key.axis("off")
-    key.legend(handles=handles, ncol=2, loc="center", frameon=False, fontsize=7.5,
-               columnspacing=1, handlelength=2, handletextpad=.45, labelcolor=INK)
     if not operators:
-        key.plot([.33,.45], [.03,.03], color=MODES["PyNative"], transform=key.transAxes)
-        key.text(.49,.03,"PyNative", transform=key.transAxes, fontsize=7.5, color=INK, va="center")
+        handles.insert(0, Line2D([], [], label="PyNative", color=MODES["PyNative"], lw=1.4))
+    fig.legend(handles=handles, ncol=len(handles), loc="upper center", frameon=False,
+               fontsize=7.5, columnspacing=1.2 if operators else .85,
+               handlelength=2 if operators else 1.6, handletextpad=.4, labelcolor=INK)
     return fig, axes
 
 

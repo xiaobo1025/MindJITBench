@@ -44,7 +44,7 @@ for group, additions in ADDED.items():
 # Keep the original timing index for replaying the archived capture manifests.
 # The paper uses one dense matrix product and one gated FFN design.
 CASES = {group: [(w, label) for w, label in cases
-                 if w not in {"ops/batch_matmul/1024", "subgraph/geglu"}]
+                 if w not in {"ops/batch_matmul/1024", "subgraph/geglu", "torchbench/resnext50_32x4d"}]
          for group, cases in ARCHIVE.items()}
 CONFIGS = [f"{mode}_{level}" for mode in ("ast", "bytecode", "trace") for level in ("O0", "O1")]
 
@@ -72,9 +72,6 @@ def steady_bars(rows):
     mode_names = {"ast": "AST", "bytecode": "Bytecode", "trace": "Trace"}
     handles = []
     for ax, (group, cases) in zip(axes, CASES.items()):
-        # Only Fig. 6 uses twelve aligned groups per panel.
-        if group == "Models":
-            cases = [(w, label) for w, label in cases if w != "torchbench/resnext50_32x4d"]
         assert len(cases) == 12
         floor = 0 if group == "Models" else 1 / 512
         for j, cfg in enumerate(CONFIGS):
@@ -356,7 +353,7 @@ def population(rows):
 
 if __name__ == "__main__":
     rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
-    assert [len(cases) for cases in CASES.values()] == [12, 12, 13]
+    assert [len(cases) for cases in CASES.values()] == [12, 12, 12]
     common_models(rows)
     export_metrics(rows, ARCHIVE, "metrics.csv")
     groups = population(rows)
