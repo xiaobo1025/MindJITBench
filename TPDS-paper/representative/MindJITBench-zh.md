@@ -72,23 +72,15 @@ MindSpore 允许通过 `fullgraph` 参数约束 AST 和 Bytecode 的图捕获行
 
 ### 2.3 Motivation
 
-MindSpore JIT 为减少主机端调度开销和实施跨算子优化提供了机会。然而，其实际收益受到图捕获能力、运行时执行成本以及编译开销等多方面因素的共同影响。
+MindSpore JIT 为减少主机端调度开销和实施跨算子优化提供了机会，但成功的图捕获并不必然带来稳态性能提升，而稳态性能提升也不一定能够转化为累积性能收益。如图 2 所示，我们固定编译优化等级为 O1，通过三个代表性工作负载说明评估 MindSpore JIT 实际收益时需要考虑的关键问题。
 
-Graph capture does not guarantee execution speedup. 不同图捕获方式所支持的程序结构及捕获边界存在差异。即使工作负载能够在 JIT 配置下成功执行，部分计算也可能未进入可优化的计算图。另一方面，即使整个目标计算区域均被成功捕获，对于单算子或计算规模较小的工作负载，有限的跨算子优化机会和主机端开销节省也可能不足以抵消图调用所引入的额外成本。因此，执行兼容性、图捕获能力与实际性能需要分别进行评估。
+Graph capture does not guarantee execution speedup. 如图 2(a) 所示，AlexNet 在 AST 下通过了严格整图捕获检查，但其默认 JIT 配置下的稳态延迟为 1.963 ms，高于 PyNative 的 1.254 ms，加速比仅为 0.639×。这一现象表明，即使计算区域能够被完整捕获，跨算子优化和主机端开销节省也可能不足以抵消图调用引入的额外成本。此外，不同捕获方式在支持的程序结构与捕获边界上存在差异。因此，需要分别评估 JIT 的执行兼容性、图捕获能力及实际执行性能。
 
-Execution speedup depends on both host and device behavior. JIT 的性能收益不仅取决于计算图结构是否发生变化，还取决于编译后的图如何组织运行时执行。减少主机端调度开销可能缩短设备任务之间的空闲间隙。相反，即使编译优化通过算子融合减少了设备任务数量，额外的图运行时开销或设备端执行行为的变化仍可能限制端到端性能收益。因此，仅通过图结构或编译优化等级难以判断 JIT 的实际执行性能。
+Execution speedup depends on both host and device behavior. 如图 2(b) 所示，在 CBAM Block 中，Bytecode 相较于 AST 将设备任务数量从 30 个减少至 27 个，设备活动时间从 0.192 ms 降至 0.150 ms。然而，设备任务间隙却从 0.649 ms 增至 6.949 ms，使插桩测得的端到端步时从 2.135 ms 增至 7.729 ms。这表明，减少设备端计算开销并不一定能够改善端到端性能，图调用及设备任务衔接等运行时开销同样影响 JIT 的实际收益。因此，有必要结合计算图分析与 CPU/NPU 性能剖析，深入理解不同 JIT 配置下的性能差异及其运行时机制。[CPU/NPU 时间线](profile6-selected.csv)
 
-Steady-state speedup does not guarantee cumulative performance benefits. JIT 通过复用编译产物获得的稳态性能收益，需要经过多次执行才能摊销额外的首次调用开销。对于具有相同稳态加速比的工作负载，其绝对单次时间节省和首次调用成本可能存在显著差异，从而导致不同的回本条件。进一步地，具有较高稳态性能的 JIT 配置也可能因首次调用成本较高，在有限执行次数下不如其他配置或 PyNative。
+Steady-state speedup does not guarantee cumulative performance benefits. 如图 2(c) 所示，ResNet-50 在 AST 下的稳态延迟从 PyNative 的 27.579 ms 降至 11.226 ms，实现了 2.457× 的加速。然而，JIT 引入了 3.496 s 的额外首次调用开销，预计需要在首次调用之后再执行 214 次才能摊销该成本。在实测的 100 次调用中，AST 的累计耗时为 14.070 s，仍高于 PyNative 的 12.203 s。因此，仅依据稳态加速比难以判断 JIT 在实际任务中的收益，还需要联合考虑首次调用成本、稳态延迟和预期执行次数。[主实验计时](all-metrics.csv)
 
-**动机示例（Motivating Example）。** 固定优化级别为 O1，以下三个例子分别考察图捕获、运行时开销和调用次数对性能判断的影响。
-
-**整图捕获能否带来稳态加速？** AlexNet 通过了 AST 的严格整图检查，但在默认模式下，AST 的稳态延迟为 1.963 ms，高于 PyNative 的 1.254 ms，加速比仅为 0.639×。因此，即使前端支持整图捕获，仍需实测端到端延迟才能判断收益。[严格整图记录](model-capture.csv)
-
-**设备任务减少后，时间花在哪里？** 对 CBAM Block，Bytecode 相比 AST 将设备任务数从 30 个降至 27 个。在插桩采集的稳态步中，设备活动时间从 0.192 ms 降至 0.150 ms，任务间隙却从 0.649 ms 增至 6.949 ms，端到端步时随之从 2.135 ms 增至 7.729 ms。只统计设备任务数或执行时间，会遗漏任务衔接的开销。[CPU/NPU 时间线](profile6-selected.csv)
-
-**稳态加速能否缩短整个任务？** ResNet-50 的 AST 稳态延迟从 PyNative 的 27.579 ms 降至 11.226 ms，加速比达到 2.457×。然而，首次调用额外耗时 3.496 s，按每次节省 16.353 ms 估算，需再调用 214 次才能抵消这笔成本。实测 100 次调用时，AST 累计耗时为 14.070 s，仍高于 PyNative 的 12.203 s。[主实验计时](all-metrics.csv)
-
-这些因素表明，MindSpore JIT 的适用性不能仅通过图捕获成功率或稳态加速比衡量，而需要结合工作负载特征、捕获策略、编译优化等级和预期执行次数进行综合评估。这也构成了 MindJITBench 开展适用性、稳态性能和累积性能收益三个维度表征研究的主要动机。
+上述实例表明，MindSpore JIT 的实际收益受到图捕获能力、运行时执行效率以及首次调用成本的共同影响。这 motivates MindJITBench 从 Applicability、Performance 和 Profitability 三个相互关联的维度开展系统性表征。
 
 ## 3 Methodology
 
