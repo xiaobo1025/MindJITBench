@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88mm" height="47.623529mm" viewBox="0 0 340 184" role="img" aria-labelledby="title desc">
+<title id="title">Operator-wise PyNative dispatch and JIT graph dispatch</title>
+<desc id="desc">A compact two-panel conceptual comparison of Python, runtime and NPU layers. PyNative invokes three representative operators individually, each with inference, allocation and launch. JIT reuses a compiled graph through one graph invocation and runtime scheduling; both examples include three device tasks.</desc>
+<defs>
+  <marker id="head" markerWidth="4.6" markerHeight="4.6" refX="3.9" refY="2.3" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0,0 L4.6,2.3 L0,4.6 Z" fill="#58616b"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="340" height="184" fill="#ffffff"/>
+<text x="4" y="7.5" font-family="Arial, Helvetica, sans-serif" font-size="13.3" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">(a) PyNative execution</text>
+<text x="4" y="28" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">Python</text>
+<text x="4" y="53" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">Runtime</text>
+<text x="4" y="78" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">NPU</text>
+<rect x="71" y="18" width="82" height="20" rx="2.5" fill="#eef1f5" stroke="#7f8b99" stroke-width="0.85"/>
+<text x="112" y="28" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">op1</text>
+<rect x="71" y="43" width="82" height="20" rx="2.5" fill="#f7e7dc" stroke="#b78f78" stroke-width="0.85"/>
+<path d="M98.33333333333333 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<path d="M125.66666666666666 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<text x="84.66666666666667" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">I</text>
+<text x="112.0" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">A</text>
+<text x="139.33333333333331" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">L</text>
+<rect x="71" y="68" width="82" height="20" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="112" y="78" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D1</text>
+<path d="M112 38 L112 42.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M112 63 L112 67.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M153 28 L162.4 28" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<rect x="163" y="18" width="82" height="20" rx="2.5" fill="#eef1f5" stroke="#7f8b99" stroke-width="0.85"/>
+<text x="204" y="28" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">op2</text>
+<rect x="163" y="43" width="82" height="20" rx="2.5" fill="#f7e7dc" stroke="#b78f78" stroke-width="0.85"/>
+<path d="M190.33333333333334 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<path d="M217.66666666666666 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<text x="176.66666666666666" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">I</text>
+<text x="204.0" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">A</text>
+<text x="231.33333333333331" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">L</text>
+<rect x="163" y="68" width="82" height="20" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="204" y="78" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D2</text>
+<path d="M204 38 L204 42.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M204 63 L204 67.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M245 28 L254.4 28" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<rect x="255" y="18" width="82" height="20" rx="2.5" fill="#eef1f5" stroke="#7f8b99" stroke-width="0.85"/>
+<text x="296" y="28" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">op3</text>
+<rect x="255" y="43" width="82" height="20" rx="2.5" fill="#f7e7dc" stroke="#b78f78" stroke-width="0.85"/>
+<path d="M282.3333333333333 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<path d="M309.6666666666667 43 V63" stroke="#b78f78" stroke-width="0.72" fill="none"/>
+<text x="268.6666666666667" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">I</text>
+<text x="296.0" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">A</text>
+<text x="323.3333333333333" y="53" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">L</text>
+<rect x="255" y="68" width="82" height="20" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="296" y="78" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D3</text>
+<path d="M296 38 L296 42.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M296 63 L296 67.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<path d="M4 94.5 H337" stroke="#b7bec7" stroke-width="0.65" stroke-dasharray="2.4 2.4"/>
+<text x="4" y="104.5" font-family="Arial, Helvetica, sans-serif" font-size="13.3" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">(b) JIT execution (graph reuse)</text>
+<text x="4" y="125" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">Python</text>
+<text x="4" y="150" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">Runtime</text>
+<text x="4" y="175" font-family="Arial, Helvetica, sans-serif" font-size="11.9" font-weight="700" text-anchor="start" fill="#202a35" dominant-baseline="middle">NPU</text>
+<rect x="71" y="115" width="266" height="20" rx="2.5" fill="#e0efe7" stroke="#75a288" stroke-width="0.85"/>
+<text x="204" y="125" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">Graph call: op1 → op2 → op3</text>
+<rect x="71" y="140" width="266" height="20" rx="2.5" fill="#e0efe7" stroke="#75a288" stroke-width="0.85"/>
+<text x="204" y="150" font-family="Arial, Helvetica, sans-serif" font-size="11.3" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">Input prep. · Graph dispatch · Output handling</text>
+<path d="M204 135 L204 139.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<rect x="71" y="165" width="82" height="18" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="112" y="174" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D1</text>
+<path d="M112 160 L112 164.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<rect x="163" y="165" width="82" height="18" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="204" y="174" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D2</text>
+<path d="M204 160 L204 164.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+<rect x="255" y="165" width="82" height="18" rx="2.5" fill="#e0ebf8" stroke="#7495b9" stroke-width="0.85"/>
+<text x="296" y="174" font-family="Arial, Helvetica, sans-serif" font-size="12.2" font-weight="400" text-anchor="middle" fill="#202a35" dominant-baseline="middle">D3</text>
+<path d="M296 160 L296 164.8" stroke="#58616b" stroke-width="0.85" fill="none" marker-end="url(#head)"/>
+</svg>
