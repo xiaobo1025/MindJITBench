@@ -50,7 +50,7 @@ MindSpore 采用 Python 作为前端接口，并通过 C++ 运行时完成算子
 
 如图 1 所示，与 PyNative 逐算子调用不同，JIT 将捕获区域内的张量运算及其依赖关系组织为可复用的计算图。在复用编译产物时，可以通过图级调用触发计算图执行，而不必逐一发起其中的张量运算。这种执行方式能够减少重复的主机端处理，并为编译器进行跨算子优化提供机会。
 
-![PyNative 与 JIT 的调度路径](figs/PyNative-JIT-dispatch.svg)
+![PyNative 与 JIT 的调度路径](figs/PyNative-JIT-dispatch-single-column.svg)
 
 **图 1　PyNative 逐算子调度与 JIT 图级调度。** (a) PyNative 对每个算子执行推导、内存分配和任务提交。(b) 复用编译图时，主机仍需准备输入、调度计算图和处理输出。
 
