@@ -148,9 +148,9 @@ T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\math
 \qquad (4)
 ```
 
-![设备活动区间与步时分解](figs/E2E-Latency-Breakdown.svg)
+![设备活动区间与步时分解](figs/E2E-Latency-Breakdown-single-column.svg)
 
-**图 3　CPU/NPU 时间线分解。** 首任务前、设备活动、任务间隙与末任务后四部分互不重叠。间隙只表示没有观测到设备任务的时间，可能同时发生主机处理或等待。对嵌套的 CPU 事件按重叠区间取并集。
+**图 3　端到端执行延迟的时间线分解。**  \(a\) 和 \(b\) 分别表示调用的起止时刻，\(s\) 和 \(e\) 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。设备活动时间按任务区间并集计算，重叠任务仅计一次。
 
 ### 3.5 Profitability Evaluation
 
