@@ -1,0 +1,232 @@
+%%
+%% Copyright 2019-2021 Elsevier Ltd
+%%
+%% This file is part of the 'CAS Bundle'.
+%% --------------------------------------
+%%
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.2 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.2 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
+%%
+%% The list of all files belonging to the 'CAS Bundle' is
+%% given in the file `manifest.txt'.
+%%
+%% Template article for cas-dc documentclass for
+%% double column output.
+
+\documentclass[a4paper,fleqn]{cas-dc}
+
+% If the frontmatter runs over more than one page
+% use the longmktitle option.
+
+%\documentclass[a4paper,fleqn,longmktitle]{cas-dc}
+
+\usepackage[numbers,sort&compress]{natbib}
+%\usepackage[authoryear]{natbib}
+%\usepackage[authoryear,longnamesfirst]{natbib}
+
+%%%Author macros
+\def\tsc#1{\csdef{#1}{\textsc{\lowercase{#1}}\xspace}}
+\tsc{WGM}
+\tsc{QE}
+%%%
+
+% Uncomment and use as if needed
+%\newtheorem{theorem}{Theorem}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newdefinition{rmk}{Remark}
+%\newproof{pf}{Proof}
+%\newproof{pot}{Proof of Theorem \ref{thm}}
+
+%% User Definition
+%\usepackage{multicol}
+%\usepackage{flushend}
+\usepackage{bm}
+\usepackage{multirow}
+\usepackage{enumerate}
+\usepackage[normalem]{ulem}
+\usepackage{makecell}
+\usepackage{colortbl}
+% \usepackage{arydshln} % Conflicts with tabular* in this template.
+\usepackage{verbatim}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{color}
+\usepackage{amsmath}
+% \usepackage{wasysym} %'\CheckedBox'
+
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}%[ruled,vlined]{
+\usepackage{algpseudocode}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\usepackage{url}
+\def\UrlBreaks{\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J
+\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V
+\do\W\do\X\do\Y\do\Z\do\[\do\\\do\]\do\^\do\_\do\`\do\a\do\b
+\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n
+\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z
+\do\.\do\@\do\\\do\/\do\!\do\_\do\|\do\;\do\>\do\]\do\)\do\,
+\do\?\do\'\do+\do\=\do\#}
+\usepackage{listings}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    %backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    %numberstyle=\tiny\color{codegray},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    %basicstyle=\footnotesize,
+    %basicstyle=\footnotesize\monaco,
+    %basicstyle=\footnotesize\ttfamily,
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    captionpos=b,
+    abovecaptionskip=\smallskipamount,
+    frame=lines,
+}
+
+\usepackage{flushend}
+\usepackage[scale=.92]{tgheros}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+% Short title
+\shorttitle{MindJITBench}
+
+% Short author
+\shortauthors{Y Wu et~al.}
+
+% Main title of the paper
+\title [mode = title]{Characterizing the Performance and Applicability of MindSpore JIT on Ascend NPUs}
+% Title footnote mark
+% eg: \tnotemark[1]
+%\tnotemark[1]
+
+% Title footnote 1.
+% eg: \tnotetext[1]{Title footnote text}
+%\tnotetext[1]{}
+
+% First author
+%
+% Options: Use if required
+% eg: \author[1,3]{Author Name}[type=editor,
+%       style=chinese,
+%       auid=000,
+%       bioid=1,
+%       prefix=Sir,
+%       orcid=0000-0000-0000-0000,
+%       facebook=<facebook id>,
+%       twitter=<twitter id>,
+%       linkedin=<linkedin id>,
+%       gplus=<gplus id>]
+
+\author[1]{Yanxia Wu}
+
+\author[1]{Xiangbo Xu}
+
+\author[2,3]{Qiuchu Yu}
+
+\author[2,3]{Zhaoyang Hao}
+
+\author[4]{Xueying Wang}
+
+\author[2,3]{Xiaobing Feng}
+
+\author[2,3]{Huimin Cui}
+
+\author[2,3]{Guangli Li}[orcid=0000-0002-9738-261X]
+\cormark[1]
+\ead{liguangli@ict.ac.cn}
+
+\affiliation[1]{organization={College of Computer Science and Technology, Harbin Engineering University},
+            city={Harbin},
+            country={China}}
+
+\affiliation[2]{organization={State Key Lab of Processors, Institute of Computing Technology, Chinese Academy of Sciences},
+            city={Beijing},
+            country={China}}
+
+\affiliation[3]{organization={University of Chinese Academy of Sciences},
+            city={Beijing},
+            country={China}}
+
+\affiliation[4]{organization={School of Computer Science, Beijing University of Posts and Telecommunications},
+            city={Beijing},
+            country={China}}
+
+% Corresponding author text
+\cortext[1]{Guangli Li is the corresponding author of this paper. (Institute of Computing Technology, Chinese Academy of Sciences, 100190 Beijing, China)}
+
+% Here goes the abstract
+% TODO: Abstract pending in the Chinese manuscript.
+% \begin{abstract}
+% Just-in-Time (JIT) compilation can improve the execution efficiency of deep learning models through graph capture and compilation optimizations.
+% Nevertheless, successful graph capture does not necessarily translate into steady-state performance gains, and such gains may not be sufficient to amortize the additional first-invocation costs over a limited number of executions.
+% While existing evaluations of Ascend NPUs primarily focus on hardware and workload performance, studies of deep learning compilers largely target other frameworks and hardware platforms, leaving these interrelated aspects of MindSpore JIT largely unexplored.
+% A systematic characterization across workloads and compilation strategies is therefore needed to establish when graph capture translates into execution speedups and when those speedups yield cumulative performance benefits.
+%
+% ...
+%
+% \end{abstract}
+
+\begin{abstract}
+TODO
+\vspace*{45pt}
+\end{abstract}
+
+% Use if graphical abstract is present
+%\begin{graphicalabstract}
+%\includegraphics{}
+%\end{graphicalabstract}
+
+% Keywords
+% Each keyword is seperated by \sep
+\begin{keywords}
+Performance characterization \sep MindSpore \sep Just-in-time compilation \sep Ascend NPUs
+\end{keywords}
+
+\maketitle
+
+% Keep reference numbers aligned with MindJITBench-zh.md.
+\nocite{mindspore,torchbench,ansel,hermes,deep500,aibench,wang,zhu,tvm,ansor}
+\input{1_introduction}
+
+\input{2_background}
+
+\input{3_method}
+
+\input{4_evaluation}
+
+\input{5_discussion}
+
+\input{6_related_work}
+
+\input{7_conclusion}
+
+\section*{Acknowledgments}
+This work is supported by the National Key Research and Development Program of China (2024YFB4505603), the National Natural Science Foundation of China (62232015, 62302479, U23B2020), the Beijing Natural Science Foundation (L2607013), and the China Postdoctoral Science Foundation (2023M733566). This work is sponsored by CAAI-MindSpore Open Fund, developed on OpenI Community.
+
+%\bibliographystyle{cas-model2-names}
+\bibliographystyle{elsarticle-num}
+\bibliography{refs}
+
+\end{document}

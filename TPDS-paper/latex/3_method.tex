@@ -1,0 +1,134 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Benchmark Overview}
+\label{sec:overview}
+
+MindJITBench evaluates the applicability, performance, and profitability of MindSpore JIT on Ascend NPUs. We organize the workloads at three granularities to expose different opportunities for optimization.
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{Operators.} Twelve operator types cover elementwise operations, reductions, matrix computations, and data manipulation. These tests isolate the cost of executing individual operations under JIT compilation.
+\item \textbf{Subgraphs.} Twelve neural network subgraphs include residual connections, attention, gating, and multiple branches. They expose the effects of cross-operator optimization and graph-level scheduling.
+\item \textbf{Models.} We evaluate JIT applicability and performance on forward passes through 69 complete neural networks.
+\end{itemize}
+
+Let $w$ denote a workload instance defined by its computation, input specification, and model state. Let $p$ denote PyNative. The six JIT configurations form the set $\mathcal{J}$. Adding the baseline gives the full configuration set $\mathcal{C}$.
+\begin{equation}
+\label{eq:configs}
+\begin{aligned}
+\mathcal{J} &= \{\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\}\\
+            &\quad {}\times\{\mathrm{O0},\mathrm{O1}\},\\
+\mathcal{C} &= \{p\}\cup\mathcal{J}.
+\end{aligned}
+\end{equation}
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\columnwidth]{figs/MindJITBench-overview-refined.pdf}
+\caption{MindJITBench evaluation framework. We compare JIT configurations against PyNative using the same inputs, model state, and execution protocol. Execution status and graph capture checks establish applicability. End-to-end timing and profiling characterize steady-state performance. We combine first-invocation costs and steady-state savings to estimate cumulative gains at different invocation budgets.}
+\label{fig:overview}
+\end{figure}
+
+We run each instance under PyNative and all six JIT configurations. Figure~\ref{fig:overview} shows how the same protocol supports three analyses. Execution outcomes and capture checks establish applicability. End-to-end timing and CPU/NPU profiling quantify and explain performance. First-invocation cost and steady-state savings determine profitability for a given invocation budget.
+
+\subsection{Applicability Evaluation}
+\label{sec:applicability}
+
+\noindent\textbf{Execution compatibility.}
+For a set of instances $\mathcal{W}$, let $\mathcal{W}_c$ contain the instances that complete all 100 synchronized forward passes under configuration $c\in\mathcal{C}$. We define execution coverage as
+\begin{equation}
+\label{eq:coverage}
+C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
+\end{equation}
+
+\noindent\textbf{Graph capture.}
+We test capture independently of the default timing runs. For AST and Bytecode, we set \texttt{fullgraph=True} and invoke the same JIT instance three times, first with the original inputs and then with two sets of inputs whose values differ. The instance passes the strict full-graph check if all three forward passes and their device synchronizations succeed. This check covers both compilation and execution. For failed runs, we inspect the logs to distinguish front-end rejection from runtime errors.
+
+For Trace, we audit MindIR for a single forward pass. We set \texttt{save\_graphs=2} and inspect the graph emitted at the \texttt{validate} stage of the first pass. Starting at \texttt{Return}, we follow value dependencies backward, excluding the ordering operand of \texttt{Depend} and the control dependencies of \texttt{UpdateState}. A graph passes if it contains exactly one subgraph, has no \texttt{PyExecute} or \texttt{PyInterpret} fallback nodes, and has a value-dependence path from every top-level input to the return value. We report instances that produce no validation graph separately.
+
+\subsection{Performance Evaluation}
+\label{sec:performance}
+
+\noindent\textbf{First-invocation and steady-state latency.}
+Let $t_{w,c,i}$ denote the end-to-end latency of the $i$th synchronized forward pass of instance $w$ under configuration $c$. The first-invocation latency $F_{w,c}$ is the first measurement. It includes computation and any initialization, graph capture, and compilation triggered by that call. To limit the effects of warm-up and occasional long delays, we sort the 80 latencies from invocations 21 through 100, discard the 20 smallest and 20 largest values, and take the arithmetic mean of the remaining 40 as the steady-state latency $L_{w,c}$.
+
+\noindent\textbf{Steady-state speedup.}
+For the same instance, we divide the PyNative latency $L_{w,p}$ by the JIT latency $L_{w,c}$ to obtain $S_{w,c}$. A ratio above one indicates a speedup, a ratio of one indicates parity, and a ratio below one indicates a slowdown. We denote the equally weighted geometric mean of these ratios over an instance set $A$ by $G_c(A)$.
+
+\noindent\textbf{Cumulative speedup.}
+For $1\leq N\leq 100$, we sum the first $N$ measured latencies, including the first invocation, transient behavior, and long delays. We compare PyNative and JIT execution over the same number of invocations.
+\begin{equation}
+\label{eq:measured}
+\begin{aligned}
+T_{w,c}(N)&=\sum_{i=1}^{N}t_{w,c,i},\\
+R_{w,c}(N)&=\frac{T_{w,p}(N)}{T_{w,c}(N)}.
+\end{aligned}
+\end{equation}
+
+\subsection{Performance Characterization}
+\label{sec:characterization}
+
+We examine operators and data dependencies in MindIR alongside CPU/NPU timelines from separate profiling runs. For a profiled step spanning $[a,b]$, let $s$ be the start of the first device task and $e$ the end of the last. Let $U$ be the union of the device task intervals within the step. Its duration $\lvert U\rvert$ counts overlapping activity only once. We decompose the end-to-end step time as follows.
+\begin{equation}
+\label{eq:breakdown}
+\begin{gathered}
+\begin{aligned}
+T_{\mathrm{pre}}&=s-a,& T_{\mathrm{dev}}&=\lvert U\rvert,\\
+T_{\mathrm{gap}}&=e-s-\lvert U\rvert,& T_{\mathrm{post}}&=b-e,
+\end{aligned}\\
+T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
+\end{gathered}
+\end{equation}
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\columnwidth]{figs/E2E-Latency-Breakdown-single-column.pdf}
+\caption{Timeline of end-to-end latency. An invocation starts at $a$ and ends at $b$. The first device task starts at $s$ and the last ends at $e$. Pre, Dev, Gap, and Post denote time before the first task, time with at least one active device task, gaps between tasks, and time after the last task, respectively. We compute Dev as the duration of the union of device task intervals, counting overlaps only once.}
+\label{fig:breakdown}
+\end{figure}
+
+Figure~\ref{fig:breakdown} illustrates the four components. For nested CPU events, we likewise measure the duration of the union of their intervals to avoid double counting.
+
+\subsection{Profitability Evaluation}
+\label{sec:profitability}
+
+\noindent\textbf{Break-even condition.}
+For each JIT configuration that completes the run along with its PyNative baseline, we express the additional first-invocation cost $H_{w,c}$ and the saving per steady-state invocation $D_{w,c}$ in the same time unit.
+\begin{equation}
+\label{eq:cost}
+\begin{aligned}
+H_{w,c}&=F_{w,c}-F_{w,p},\\
+D_{w,c}&=L_{w,p}-L_{w,c}.
+\end{aligned}
+\end{equation}
+
+We assume that input specifications remain fixed, compiled artifacts remain reusable, and steady-state latency approximates the cost of every subsequent invocation. For a total of $N$ invocations, we estimate cumulative time and speedup as
+\begin{equation}
+\label{eq:estimated}
+\begin{aligned}
+\widehat{T}_{w,c}(N)&=F_{w,c}+(N-1)L_{w,c},\\
+\widehat{R}_{w,c}(N)&=\frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
+\end{aligned}
+\end{equation}
+
+For a fixed instance and configuration, write $H=H_{w,c}$ and $D=D_{w,c}$. The break-even count $K_{w,c}$ is the smallest nonnegative integer $k$ satisfying $H-kD\leq 0$. We set it to infinity if no such integer exists.
+\begin{equation}
+\label{eq:breakeven}
+K_{w,c}=
+\begin{cases}
+0, & H\leq 0,\\
+\lceil H/D\rceil, & H>0,\ D>0,\\
++\infty, & H>0,\ D\leq 0.
+\end{cases}
+\end{equation}
+
+Since $K$ counts only invocations after the first, JIT first matches or beats PyNative after $1+K$ total invocations when $K$ is finite. In every successful comparison, the first JIT invocation takes longer than the first PyNative invocation.
+
+\noindent\textbf{Configuration selection under a budget.}
+For a positive integer budget $N$, let $\mathcal{C}_w=\{c\in\mathcal{C}\mid w\in\mathcal{W}_c\}$ be the configurations that complete the run for $w$. We select any configuration that minimizes estimated cumulative time, allowing ties.
+\begin{equation}
+\label{eq:choice}
+c_w^{*}(N)\in\operatorname*{arg\,min}_{c\in\mathcal{C}_w}\,
+\widehat{T}_{w,c}(N).
+\end{equation}
+
+We use Eq.~\eqref{eq:measured} for comparisons within the measurement window. Equations~\eqref{eq:estimated}--\eqref{eq:choice} estimate the savings at each budget and the invocation counts at which the preferred configuration changes. Estimates beyond 100 invocations are extrapolations.

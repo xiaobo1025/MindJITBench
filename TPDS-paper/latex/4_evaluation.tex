@@ -1,0 +1,433 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\subsubsection{Workloads}
+\label{sec:workloads}
+
+We select 12 operator types and 12 subgraphs to cover different computations and data-dependence patterns. Together with 69 complete models, they yield 249 workload instances. Each operator runs at 14 input sizes spanning every power of two from 1 to 8,192. Table~\ref{tab:workloads} summarizes the instances and JIT configurations. Table~\ref{tab:shapes} maps the size parameter $n$ to the actual tensor dimensions. The supplementary performance tables report PyNative latency and steady-state speedups for all six JIT configurations for each instance.
+
+\begin{table}[t]
+\centering
+\caption{Workload instances and JIT runs. Each instance is measured under PyNative and six JIT configurations.}
+\label{tab:workloads}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr>{\raggedright\arraybackslash}p{.44\columnwidth}@{}}
+\toprule
+Level & Instances & JIT runs & Coverage\\
+\midrule
+Operators & 168 & 1,008 & 12 types, 14 sizes each\\
+Subgraphs & 12 & 72 & Residual paths, gating, attention, embeddings, and branching\\
+Models & 69 & 414 & TorchBench (45), Hugging Face (15), TIMM (8), and Qwen3-0.6B\\
+\midrule
+Total & 249 & 1,494 & 1,743 runs including 249 PyNative baselines\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Operator input specifications. The size parameter $n=2^k$, $k=0,\ldots,13$, controls different dimensions across operators.}
+\label{tab:shapes}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{.36\columnwidth}>{\raggedright\arraybackslash}p{.60\columnwidth}@{}}
+\toprule
+Operator & Tensor shapes and parameters\\
+\midrule
+ReLU, NonZero, TopK & Input $[n]$. TopK selects $\min(16,n)$ elements.\\
+ReduceSum, LayerNorm, Softmax & Input $[32,n]$. Reduce or normalize along the last dimension.\\
+MatMul & Inputs $[128,n]$ and $[n,128]$.\\
+Conv2D & Input $[1,16,1,n]$ and kernel $[32,16,1,3]$.\\
+Gather & Data and indices both have shape $[n,16]$. Gather along axis 0.\\
+Transpose, Reshape & $[n,16]\rightarrow[16,n]$.\\
+Split & Split $[2,n]$ along axis 0 into two tensors of shape $[1,n]$.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The subgraphs preserve dependencies across operators. They comprise a ResNet block, GQA, MQA, Falcon, CBAM, DARTS, Embedding mixer, Fan-out, MoE branches, a NASNet cell, a SENet block, and SwiGLU. GQA, MQA, and Falcon use inputs of shape $4\times128\times256$. CBAM and DARTS use feature maps of shape $4\times32\times28\times28$. In MoE branches, the four experts receive fixed assignments of 48, 24, 16, and 8 tokens, respectively.
+
+The 69 models include workloads from TorchBench~\cite{torchbench}, Hugging Face, and TIMM, as well as Qwen3-0.6B. They cover image classification, speech recognition, language modeling, multimodal learning, and image generation. We use the default batch size and input specification provided by each benchmark adapter.
+
+\subsubsection{Platforms}
+\label{sec:platforms}
+
+We conduct the experiments on Ascend 910B NPUs with MindSpore 2.8.0, CANN 8.3.RC1, Python 3.11.14, and NumPy 1.26.4. We compare AST, Bytecode, and Trace at O0 and O1 with the PyNative baseline. For each workload, we run each configuration in a separate process with the same input specification and random seed. For each configuration, we set \texttt{fullgraph=False}, synchronize the device after each forward pass, and record end-to-end latency for 100 consecutive invocations.
+
+We test graph capture separately as described in Section~\ref{sec:applicability}. We collect CPU/NPU timelines with MindSpore Profiler and decompose each profiled step using Eq.~\eqref{eq:breakdown}. We examine device task counts and host event durations alongside this decomposition to locate execution overheads. For Figs.~\ref{fig:model-scheduling} and~\ref{fig:model-overheads} and Table~\ref{tab:subgraph-scheduling}, we sort ten steady-state steps by duration for each configuration and report the phase breakdown of the fifth shortest step.
+
+\subsection{Applicability}
+\label{sec:eval-applicability}
+
+\subsubsection{Execution Compatibility}
+\label{sec:execution-compatibility}
+
+\begin{figure}[pos=!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/coverage.pdf}
+\caption{Execution coverage $C(c)$ under the default settings. Each fraction gives the number of instances that completed 100 synchronized forward passes out of all instances tested.}
+\label{fig:coverage}
+\end{figure}
+
+Under the default settings, PyNative completed the timing runs for all 249 workload instances. Of the 1,494 workload--configuration pairs tested with JIT, 1,458 completed the runs (97.59\%). As Fig.~\ref{fig:coverage} shows, all three capture front ends executed all 168 operator instances. Across the six JIT configurations, execution coverage was 94.44\% for subgraphs and 92.27\% for models. For each front end, the same workloads failed to complete the timing runs at O0 and O1.
+
+\noindent\textbf{Bytecode accounted for most model execution failures.}
+At each optimization level, AST, Bytecode, and Trace completed timing runs for 68, 57, and 66 models, respectively. Of the 69 models, 56 ran under all six JIT configurations and 12 ran under only some of them. BioGPT failed to complete the timing run under any JIT configuration. Bytecode accounted for 75\% of the failed model runs (24/32). All 12 affected models reported an exception while loading Python local variables.
+
+\noindent\textbf{Trace failed during both graph construction and cached graph reuse.}
+AST and Bytecode completed timing runs for all 12 subgraphs, whereas Trace completed 10. For Embedding mixer, the weight failed a signature check at the end of graph construction. MoE branches completed the first forward pass, but subsequent attempts to reuse the cached graph failed because the runtime arguments did not match the graph parameters. Execution compatibility thus depends on how the runtime reuses compiled graphs as well as how the front end constructs them.
+
+\subsubsection{Graph Capture Capability}
+\label{sec:eval-graph-capture}
+
+\begin{figure}[pos=!htbp]
+\centering
+\includegraphics[width=\columnwidth]{figs/capture.pdf}
+\caption{Graph capture by front end. (a) Strict full-graph checks for AST and Bytecode. (b) MindIR audit of a single forward pass for Trace. At each optimization level, we test 12 operator instances at $n=1{,}024$, 12 subgraphs, and 69 models.}
+\label{fig:capture-checks}
+\end{figure}
+
+\noindent\textbf{Bytecode passed the strict full-graph check less often on subgraphs than on operators or models.}
+As Fig.~\ref{fig:capture-checks}(a) shows, at both O0 and O1, AST passed the strict check on 92 of 93 instances and Bytecode on 65 of 93. AST passed on all 12 operators, all 12 subgraphs, and 68 models. Bytecode passed on all 12 operators and 53 models but stopped capturing during the first forward pass of every subgraph.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{JIT entry points and strict full-graph pass counts for Bytecode. The counts are identical at O0 and O1.}
+\label{tab:bytecode-entries}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{.245\columnwidth}>{\raggedright\arraybackslash}p{.52\columnwidth}r@{}}
+\toprule
+Workload & Entry point passed to JIT & Passed\\
+\midrule
+Operators & The operator function itself & 12/12\\
+Subgraphs & A Python function, \texttt{workload}, that passes data and weights to the subgraph function & 0/12\\
+Standard models & The \texttt{Cell.construct} method bound to the model instance & 53/68\\
+Qwen3-0.6B & A Python function, \texttt{forward}, that calls the model instance & 0/1\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+To investigate this difference, we examined the entry points passed to JIT and the functions they call. As Table~\ref{tab:bytecode-entries} shows, standard models enter JIT through a bound \texttt{construct} method. Subgraphs use standalone Python functions that call helpers in a shared module. For example, in the ResNet block, \texttt{workload} calls the residual block function, which in turn calls the framework's convolution API through \texttt{conv2d} in a separate module, \texttt{graph\_ops}. Bytecode allows inlining within the top-level module that contains the entry function. This rule does not automatically extend to the separately imported \texttt{graph\_ops} module. Graph break logs show that capture stopped at the first call to a helper in this module for 10 of the 12 subgraphs.
+
+\noindent\textbf{Allowing Bytecode to inline the shared module enabled full-graph capture for nine subgraphs.}
+We isolated the effect of the module boundary in a controlled experiment with Bytecode-O1. We held the JIT entry point, computation source code, inputs, and strict full-graph requirement fixed. We changed only the front end's internal \texttt{allowed\_inline\_modules} setting to permit inlining of \texttt{graph\_ops}. As Table~\ref{tab:bytecode-inlining} shows, all nine subgraphs for which capture had stopped at a shared convolution or linear projection function then passed the strict check.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Effect of allowing Bytecode-O1 to inline \texttt{graph\_ops}. We group subgraphs by the first point at which capture stopped under the original settings. Both columns report strict full-graph pass counts.}
+\label{tab:bytecode-inlining}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{.51\columnwidth}rr@{}}
+\toprule
+Where capture stopped & Original & \shortstack[r]{Inlining\\allowed}\\
+\midrule
+Shared convolution (\texttt{conv2d}) & 0/5 & 5/5\\
+Shared projection (\texttt{linear}) & 0/4 & 4/4\\
+Shared normalization (\texttt{layer\_norm}) & 0/1 & 0/1\\
+Attention scaling in MQA and the group loop in GQA & 0/2 & 0/2\\
+\midrule
+Total & 0/12 & 9/12\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Other restrictions still prevented full capture of the remaining three subgraphs. In Falcon, capture progressed past the shared normalization function but then stopped at the \texttt{np.sqrt} call used to scale attention scores, as it did in MQA. In GQA, capture still stopped at the loop over groups. These results show that Bytecode's ability to capture a full graph depends on Python module boundaries and the front end's inlining policy as well as the computation itself.
+
+\noindent\textbf{Some Trace validation graphs lacked explicit value dependencies on inputs.}
+We applied the MindIR audit described in Section~\ref{sec:applicability}. As Fig.~\ref{fig:capture-checks}(b) shows, at each optimization level, 10 of 12 operators, 5 of 12 subgraphs, and 65 of 69 models passed the audit. In 10 of the 93 instances, following explicit value dependencies backward from the return value left at least one top-level input unreachable. Three other instances produced no validation graph. For example, the validation graph for T5ForConditionalGeneration declares both encoder and decoder inputs, but only the decoder inputs are reachable from the return value along explicit value dependencies. Similarly, in Qwen3-0.6B, the \texttt{Embedding} node that consumes token IDs connects to the return value only through an ordering dependency. It lies outside the explicit value-dependence path.
+
+Among models that passed the respective capture checks and completed the default timing runs, only 39 of 68 under AST, 27 of 53 under Bytecode, and 14 of 64 under Trace achieved a steady-state speedup at each optimization level. The next section uses end-to-end latency measurements and CPU/NPU timelines to explain why different JIT configurations accelerate some workloads and slow down others.
+
+\subsection{Performance}
+\label{sec:eval-performance}
+
+\subsubsection{Performance across Workload Granularities}
+\label{sec:granularities}
+
+\noindent\textbf{Only complete models achieved steady-state speedups.}
+The 1,458 successful JIT runs included 1,008 operator runs and 68 subgraph runs. All of these operator and subgraph runs were slower than PyNative in steady state. In contrast, 162 of the 382 successful model runs achieved a speedup. These gains spanned 39 of the 69 models. AST accelerated all 39 at both O0 and O1.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/cdf-common.pdf}
+\caption{Empirical cumulative distribution of steady-state speedup $S_{w,c}$. Each panel includes only instances that completed timing runs under all six JIT configurations. The horizontal axis is logarithmic. The height of each curve at $1\times$ gives the fraction of instances that did not speed up.}
+\label{fig:cdf-common}
+\end{figure*}
+
+In Fig.~\ref{fig:cdf-common}, the O0 and O1 curves for each front end largely overlap, whereas the curves for different front ends are clearly separated. Among the 56 models that completed all six configurations, AST, Bytecode, and Trace accelerated 33, 27, and 14 models, respectively, at each optimization level. Only 13 models ran faster than PyNative under all six configurations. Another 20 sped up under some configurations, and 23 were consistently slower.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Geometric mean speedup ($\times$) on instances that completed all six JIT configurations. Within each row, all front ends are compared on the same instances.}
+\label{tab:common-speedups}
+\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{AST} & \multicolumn{2}{c}{Bytecode} & \multicolumn{2}{c}{Trace}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Level & Instances & O0 & O1 & O0 & O1 & O0 & O1\\
+\midrule
+Operators & 168 & 0.106 & 0.106 & 0.158 & 0.157 & 0.018 & 0.018\\
+Subgraphs & 10 & 0.221 & 0.219 & 0.171 & 0.171 & 0.014 & 0.014\\
+Models & 56 & 1.246 & 1.246 & 1.017 & 1.006 & 0.365 & 0.368\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Model latency was more sensitive to the capture front end than to the optimization level.}
+For each of the 56 models in Table~\ref{tab:common-speedups}, we fixed the optimization level and divided the longest steady-state latency across the three front ends by the shortest. The median ratio was 2.72 at O0 and 2.75 at O1. We then fixed the front end and divided the longer of the two latencies at O0 and O1 by the shorter. Even when we took the largest of these three ratios for each model, the median was only 1.04. When we restricted the comparison to AST and Bytecode, 50 of the 56 models still showed a larger latency ratio between front ends at both levels than between optimization levels for either front end.
+
+\noindent\textbf{Changing the optimization level rarely changed the fastest execution mode.}
+The same JIT front end was fastest at O0 and O1 for 54 of the 56 models. For the other two, every JIT configuration was slower than PyNative. Once we included PyNative in the comparison at each level, the fastest execution mode remained unchanged for all 56 models. AST achieved the lowest steady-state latency on 32 models and PyNative on 23. Trace was fastest only on ResNet-152.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/operator-sizes.pdf}
+\caption{Steady-state speedup as a function of input size $n$ for 12 operator types. Each curve contains 14 measurements at successive powers of two. The vertical axis is logarithmic. Dashed and solid lines denote O0 and O1, respectively.}
+\label{fig:operator-sizes}
+\end{figure*}
+
+\noindent\textbf{Individual operators ran slower than PyNative at every input size.}
+Across sizes from 1 to 8,192, the highest speedup was $0.407\times$ (Fig.~\ref{fig:operator-sizes}). The Trace curves also exhibit a recurring dip. Using Table~\ref{tab:shapes} to convert $n$ to the number of elements in the first input tensor, we find that 10 of the 12 operator types reached their minimum speedup at 512 elements. The minima for Conv2D and NonZero occurred at 256 and 2,048 elements, respectively. For every operator, the minimum occurred at the same size at both levels. Even after combining operators into subgraphs, the highest speedup among the 68 successful runs was only $0.854\times$.
+
+\subsubsection{Paired Comparison of O0 and O1}
+\label{sec:paired-levels}
+
+\noindent\textbf{Moving from O0 to O1 did not consistently reduce steady-state latency.}
+We paired runs of the same workload and front end and measured the percentage change in steady-state latency relative to O0. The 729 pairs comprise 504 operator pairs, 34 subgraph pairs, and 191 model pairs. Latency changed by at most 5\% in 564 pairs (77.4\%), fell by more than 5\% in 76, and rose by more than 5\% in 89. Across all 729 pairs, switching optimization levels never turned a speedup over PyNative into a slowdown or vice versa.
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\columnwidth]{figs/optimization-pairs.pdf}
+\caption{Percentage change in steady-state latency from O0 to O1 for 191 model and front-end pairs. Each point represents one model measured at both levels with the same front end. Negative values indicate lower latency at O1. The three columns on the right count pairs below, within, and above the shaded $\pm5\%$ band for each front end. The band indicates the magnitude of the change only.}
+\label{fig:optimization-pairs}
+\end{figure}
+
+\noindent\textbf{The effect of O1 depended on the front end.}
+As Fig.~\ref{fig:optimization-pairs} shows, latency stayed within $\pm5\%$ of the O0 value for 156 of the 191 model pairs (81.7\%). It fell by more than 5\% for 12 pairs and rose by more than 5\% for 23. Of the 56 models that completed all six configurations, 25 exhibited a change greater than 5\% in magnitude on at least one front end. For DCGAN, ResNeSt, and Multimodal CLIP, latency fell by more than 5\% on one front end and rose by more than 5\% on another. For example, moving from O0 to O1 reduced ResNeSt latency by 8.3\% with AST but increased it by 8.6\% with Bytecode.
+
+The MindSpore 2.8.0 JIT documentation~\cite{mindspore} states that O1 enables common optimizations and automatic operator fusion on \texttt{ms\_backend}. To examine how fusion changes execution across models, we fixed the front end to AST and compared Qwen3-0.6B with ResNet-50. Both already outperformed PyNative at O0. At O1, steady-state latency fell by a further 32.3\% for Qwen3-0.6B and just 0.4\% for ResNet-50.
+
+\begin{table}[pos=!htbp]
+\centering
+\caption{Effect of optimization level on the backend graph and device tasks under AST. We count GraphKernel nodes at the \texttt{graph\_build} stage. For each configuration, the device task count was constant across steady-state steps.}
+\label{tab:ast-backend}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Model & Level & \shortstack[r]{Backend\\GraphKernel\\nodes} & \shortstack[r]{Device tasks\\per step} & \shortstack[r]{Steady-state\\latency (ms)}\\
+\midrule
+Qwen3-0.6B & O0 & 0 & 1,866 & 37.987\\
+Qwen3-0.6B & O1 & 372 & 931 & 25.712\\
+ResNet-50 & O0 & 0 & 333 & 11.272\\
+ResNet-50 & O1 & 0 & 333 & 11.226\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Qwen3's gated feed-forward layers illustrate how graph transformations affect device execution.}
+At both levels, the \texttt{validate} graph contains 28 instances in which a SiLU output feeds directly into an elementwise multiplication. The O0 backend graph retains these 28 pairs of separate nodes. O1 fuses them into 28 \texttt{GraphKernel\_SiLU\_Mul\_fusion} nodes. The device timeline records exactly 28 tasks with that name per step. On the normalization paths, the 113 standalone \texttt{Rsqrt} nodes at O0 give way to 113 \texttt{GraphKernel\_Div\_Add\_Rsqrt\_\allowbreak Mul\_Cast\_Mul\_split} nodes at O1. At both levels, each step still contains 197 matrix multiplication tasks and 28 \texttt{FlashAttentionScore} tasks. Thus, the total device task count nearly halved (Table~\ref{tab:ast-backend}) while the counts of the main matrix multiplication and attention tasks remained unchanged.
+
+For ResNet-50, both backend graphs retain 53 convolution, 53 \texttt{BNInfer}, and 49 ReLU nodes. Neither graph contains GraphKernel nodes, and the device task types and counts are identical. These two cases illustrate how the benefits of fusion at O1 depend on the operator patterns present in a model. Qwen3 exposes the same fusible patterns across many layers, whereas O1 combines no additional tasks in ResNet-50.
+
+\noindent\textbf{Optimization level can affect end-to-end latency even when the device task mix stays the same.}
+With Bytecode, Vision Transformer latency rose by 14.3\%, from 4.643~ms at O0 to 5.309~ms at O1. At both levels, each step contained 97 device tasks and one \texttt{PIJitRunGraph} call, with identical task types and counts. Median device-active time and median total time between tasks increased by only 0.7\% and 2.0\%, respectively. Device task types, counts, and execution times alone therefore do not fully explain the end-to-end latency difference.
+
+\subsubsection{Device Task Scheduling and End-to-End Latency}
+\label{sec:task-scheduling}
+
+For Qwen3, moving from O0 to O1 reduced both device task count and steady-state latency. When switching capture front ends, however, these quantities can move in opposite directions. Table~\ref{tab:subgraph-scheduling} compares AST and Bytecode on two subgraphs.
+
+\begin{table*}[pos=t]
+\centering
+\caption{Steady-state latency and scheduling characteristics of two subgraphs at O1. The last two columns give the fractions of the step spent before the first device task and in gaps between tasks. The graph call count refers to \texttt{PIJitRunGraph}, which applies only to Bytecode. A dash denotes an inapplicable entry.}
+\label{tab:subgraph-scheduling}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Subgraph & Front end & \shortstack[r]{Steady-state\\latency (ms)} & \shortstack[r]{Device tasks\\per step} & \shortstack[r]{Graph calls\\per step} & \shortstack[r]{Before the\\first task} & \shortstack[r]{Inter-task\\gaps}\\
+\midrule
+MQA & AST & 1.411 & 26 & --- & 51.1\% & 34.7\%\\
+MQA & Bytecode & 0.524 & 26 & 0 & 9.2\% & 72.0\%\\
+CBAM Block & AST & 1.499 & 30 & --- & 52.4\% & 30.4\%\\
+CBAM Block & Bytecode & 5.772 & 27 & 6 & 3.1\% & 89.9\%\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+Both MQA and the CBAM block failed the strict Bytecode full-graph check, yet they followed different execution paths under the default settings. For MQA, Bytecode recorded no \texttt{PIJitRunGraph} events in any of the ten steady-state steps. Each step contained 31 front-end tasks, matching PyNative. Switching from AST to Bytecode left the device task count at 26 and increased the total time between tasks by only 3.1\%. Preparation time before the first task fell by 91.1\%. Overall, MQA's steady-state latency fell by 62.8\% relative to AST.
+
+\noindent\textbf{Interleaving partial graph calls with individual operators can substantially widen the gaps between device tasks.}
+For the CBAM block, Bytecode interleaved six graph calls per step with individual operator calls. Relative to AST, the device task count fell from 30 to 27 and device-active time fell by 22.0\%. However, the total time between tasks grew to $10.7\times$ the AST value and accounted for 89.9\% of the step. Steady-state latency with Bytecode reached $3.85\times$ that with AST. Bytecode-O1 also executed three fewer device tasks than PyNative, yet its steady-state latency was $11.34\times$ that of PyNative.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/profile6-models.pdf}
+\caption{Breakdown of step time and steady-state speedup for three models at O1. Each bar shows the fraction of the timeline occupied by each phase. Values on the right give steady-state speedup relative to PyNative.}
+\label{fig:model-scheduling}
+\end{figure*}
+
+\noindent\textbf{Shorter gaps can yield steady-state speedups even when task counts do not fall.}
+As Fig.~\ref{fig:model-scheduling} shows, switching from PyNative to AST-O1 yielded speedups of $2.457\times$ on ResNet-50 and $1.899\times$ on ResNet-152. The two models eliminated 212 and 620 \texttt{TensorMove} tasks, respectively, that had immediately followed \texttt{BNInfer} tasks. In contrast, Speech Transformer executed 129 device tasks per step, up from 123. Device-active time changed by less than 0.1\%, but the total time between tasks fell by 64.7\%, and the model achieved a $2.120\times$ speedup. For each of the three models, the largest total gap time across the ten steady-state steps under AST-O1 was smaller than the smallest under PyNative.
+
+Reducing the number of device tasks is therefore neither necessary nor sufficient for a steady-state speedup. End-to-end performance also depends on how the host organizes and dispatches work and how closely successive tasks follow one another on the device.
+
+\subsubsection{Runtime Overheads Limiting JIT Speedup}
+\label{sec:runtime-overheads}
+
+\noindent\textbf{Preparation before the first device task can change which front end is fastest.}
+Of the 56 models in Section~\ref{sec:granularities}, only ResNet-152 achieved its lowest steady-state latency with Trace. Figure~\ref{fig:model-scheduling} shows that AST-O1 outperformed Trace-O1 on ResNet-50 but ran slower on ResNet-152. For each model, the two front ends produced identical device task types and counts. Relative to AST-O1, Trace-O1 spent 57.5\% more time before the first task on ResNet-50 but 70.7\% less on ResNet-152. On ResNet-152, device-active time and total gap time each differed by less than 3\% between the two front ends. Under AST, \texttt{PrepareStoreData} events occupied 83.2\% of the interval before the first task.
+
+Overheads before and after graph execution can also offset device-side savings. BERT and AlexNet passed the respective capture checks for all three front ends. For each model, all three front ends produced the same device task types and counts at O1. Figure~\ref{fig:model-overheads} shows that the largest overheads arose at different stages of execution for the two models.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/profile3-models.pdf}
+\caption{Breakdown of step time and steady-state speedup for BERT and AlexNet at O1. The legend is the same as in Fig.~\ref{fig:model-scheduling}.}
+\label{fig:model-overheads}
+\end{figure*}
+
+\noindent\textbf{Runtime preparation before the first task limited AlexNet's steady-state performance.}
+PyNative and all three JIT front ends executed 33 device tasks per step. Switching from PyNative to AST-O1 reduced both device-active time and total gap time. However, preparation before the first task took $6.4\times$ as long, more than offsetting both savings. Its share of step time rose from 8.0\% to 38.4\%, and steady-state latency increased from 1.254 to 1.963~ms. Bytecode-O1 and Trace-O1 spent 43.3\% and 51.9\% of the step before the first task, respectively. Both were also slower than PyNative.
+
+\noindent\textbf{For BERT under Trace, most of the overhead arose after the last device task.}
+All three JIT front ends reduced total gap time by more than 60\% relative to PyNative. AST-O1 and Bytecode-O1 achieved speedups of $2.513\times$ and $1.876\times$, respectively, whereas Trace-O1 achieved only $0.326\times$. Under Trace, processing after the last task accounted for 79.6\% of the step. Three \texttt{Asnumpy} events occupied 94.9\% of that interval. The slowdown with Trace was thus concentrated in result processing after device execution.
+
+MindSpore JIT can improve steady-state performance through both backend graph optimization and runtime scheduling. Graph transformations such as operator fusion reduce device work, while changes in task dispatch and coordination can shorten the gaps between device tasks. Runtime preparation and result processing can offset these gains. For configurations that achieve a steady-state speedup, the next section examines whether the savings per invocation can amortize the first-invocation cost within a finite invocation budget.
+
+\subsection{Profitability}
+\label{sec:eval-profitability}
+
+\subsubsection{First-invocation Cost}
+\label{sec:first-cost}
+
+Every JIT configuration that completed a timing run had higher first-invocation latency than PyNative on the same workload. Across the 69 models, first-invocation latency ranged from 0.135 to 13.248~s for PyNative and from 0.386 to 341.369~s for the 382 successful model--JIT configuration pairs. For ease of comparison, Figs.~\ref{fig:first-call}--\ref{fig:configuration-ranges} show the same 12 representative models. The aggregate statistics and budget analysis in this section cover all 69 models.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/first-call.pdf}
+\caption{First-invocation latency $F_{w,c}$ in seconds for PyNative and the six JIT configurations.}
+\label{fig:first-call}
+\end{figure*}
+
+\noindent\textbf{AST incurred the lowest additional first-invocation cost on most models that ran successfully with all three front ends.}
+To compare front ends on the same workloads, we paired results for the 56 models that completed timing runs under all six JIT configurations. At O0 and O1, respectively, the median additional first-invocation cost was 1.887 and 1.830~s for AST, 5.262 and 4.740~s for Bytecode, and 3.703 and 3.688~s for Trace. At each optimization level, AST incurred the lowest additional cost on 52 of the 56 models.
+
+\noindent\textbf{The optimization level had little effect on first-invocation latency for most models but substantially changed compilation costs for some workloads.}
+Of the 191 model and front-end pairs that completed timing runs at both O0 and O1, 170 (89.0\%) showed a change of at most 5\% in first-invocation latency. Some subgraphs were more sensitive to the optimization level. As Table~\ref{tab:ge-time} shows, switching from Bytecode-O0 to Bytecode-O1 reduced first-invocation latency by 55.0\% for ResNet Block and 77.7\% for CBAM Block. Steady-state latency changed by less than 4\% for either subgraph.
+
+\begin{table*}[pos=t]
+\centering
+\caption{First-invocation latency and Graph Engine (GE) compilation cost under Bytecode. The GE share is the fraction of the first forward pass covered by the union of \texttt{GeCompileGraph} event intervals. The reduction in GE compilation time compares O1 with O0 using profiler measurements.}
+\label{tab:ge-time}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Subgraph & O0 latency (s) & O1 latency (s) & O0 GE share & O1 GE share & GE time reduction \\
+\midrule
+ResNet Block & 19.675 & 8.863 & 96.5\% & 90.5\% & 68.2\% \\
+CBAM Block & 44.110 & 9.845 & 96.9\% & 84.9\% & 81.7\% \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+GE compilation within \texttt{PIJitCapture} dominated the first invocation of both subgraphs. At O1, GE compilation time fell by 68.2\% for ResNet Block and 81.7\% for CBAM Block. Together with the first-invocation and steady-state latencies, these results indicate that O1 reduced the time spent on initial compilation, with little effect on subsequent graph execution. Neither subgraph achieved a steady-state speedup under Bytecode at either optimization level.
+
+\noindent\textbf{Operator compilation also contributed to the first-invocation cost of PyNative.}
+For ResNet-50, the first invocation took 9.452~s under PyNative and 12.948~s under AST-O1. Events labeled \texttt{AscendCL@opCompile} covered 91.2\% and 59.9\% of the respective first-invocation intervals. Framework graph compilation also accounted for 37.8\% of the AST-O1 interval. AST-O1 therefore had to amortize only the additional 3.496~s relative to PyNative. The full 12.948~s includes costs that PyNative also incurs. The additional first-invocation cost in Eq.~\eqref{eq:cost} measures the net difference in startup cost between the two execution modes and cannot be interpreted as JIT compilation time alone.
+
+\subsubsection{Break-even Analysis}
+\label{sec:break-even-analysis}
+
+\noindent\textbf{Only a subset of model workloads had a finite break-even point.}
+Over the 100 measured synchronous invocations, all 1,458 successful JIT runs yielded cumulative speedups below $1\times$, with a maximum of $0.997\times$. Both first-invocation and steady-state latencies exceeded those of PyNative for all 1,076 operator and subgraph runs and for 220 model runs. These configurations have no finite break-even point under our latency model. The remaining 162 model--configuration pairs saved time on each steady-state invocation and required an estimated 113--27,781 subsequent invocations to recover the additional first-invocation cost. Of the 69 models, 39 had at least one JIT configuration with a finite break-even point.
+
+\begin{table*}[pos=t]
+\centering
+\caption{Additional first-invocation cost and estimated break-even counts across 69 models. The median $H_{w,c}$ includes all models that completed the run under configuration $c$. Statistics for $K_{w,c}$ include only finite values. Counts exclude the first invocation.}
+\label{tab:model-costs}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Configuration $c$ & Successful models & Median $H_{w,c}$ (s) & Finite $K_{w,c}$ (models) & Median $K_{w,c}$ & Range of $K_{w,c}$ \\
+\midrule
+AST-O0 & 68 & 2.398 & 39 & 328 & 126--27,781 \\
+AST-O1 & 68 & 2.468 & 39 & 306 & 113--13,885 \\
+Bytecode-O0 & 57 & 5.116 & 27 & 958 & 576--6,956 \\
+Bytecode-O1 & 57 & 4.774 & 27 & 956 & 534--17,818 \\
+Trace-O0 & 66 & 4.644 & 15 & 749 & 181--14,401 \\
+Trace-O1 & 66 & 4.785 & 15 & 810 & 181--4,695 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/break-even.pdf}
+\caption{Number of subsequent invocations $K_{w,c}$ needed to recover the additional first-invocation cost. The vertical axis is logarithmic. Crosses indicate successful runs with no finite break-even point.}
+\label{fig:break-even}
+\end{figure*}
+
+\noindent\textbf{AST had a finite break-even point on the largest number of models.}
+As Table~\ref{tab:model-costs} shows, both AST-O0 and AST-O1 had finite break-even points on all 39 models for which at least one configuration could break even. At each optimization level, Bytecode and Trace had finite break-even points on 27 and 15 models, respectively. Among models with a finite break-even point for each configuration, median estimated break-even counts ranged from 306 to 328 for AST, 956 to 958 for Bytecode, and 749 to 810 for Trace.
+
+Estimated break-even counts for the same model could differ severalfold across front ends. For ResNet-152 in Fig.~\ref{fig:break-even}, Bytecode-O0 and Trace-O0 incurred additional first-invocation costs of 24.016 and 8.737~s and saved 21.165 and 48.334~ms per steady-state invocation, respectively. With a lower initial cost and greater savings per invocation, Trace-O0 required an estimated 181 subsequent invocations to break even, about one-sixth of the 1,135 required by Bytecode-O0.
+
+\noindent\textbf{Similar steady-state speedups can yield different break-even counts.}
+Under AST-O1, both Simple GPT and the CycleGAN and Pix2Pix workload achieved a steady-state speedup of approximately $2.182\times$, saving 3.399 and 3.474~ms per invocation, respectively. Their additional first-invocation costs were 0.384 and 0.904~s, yielding estimated break-even counts of 113 and 261. Despite similar relative speedups and absolute savings per invocation, the higher initial cost made the break-even count for the latter model 2.31 times that of the former.
+
+\noindent\textbf{Break-even estimates were largely insensitive to transient overheads within the measurement window.}
+To assess the effects of warm-up after the first invocation and long-tail latencies, we used the measured cumulative time for the first 100 invocations and applied the steady-state approximation only to later invocations. For $N\geq 100$, this gives $\widehat{T}_{w,c}^{100}(N)=T_{w,c}(100)+(N-100)L_{w,c}$. For the 162 model--configuration pairs with finite break-even points, we compared the resulting total invocation counts at break-even with those from Eqs.~\eqref{eq:estimated} and~\eqref{eq:breakeven}. Relative to the latter estimates, the median absolute percentage difference was 0.49\%, the 90th percentile was 1.72\%, and the maximum was 3.46\%. Thus, transient overheads within the measurement window had little effect on the estimates. Both methods assume that subsequent invocations continue to reuse compiled artifacts and sustain the measured steady-state latency. Break-even thresholds beyond the measurement window are extrapolations, and we did not measure them directly over longer runs.
+
+\subsubsection{Budget-aware Configuration Selection}
+\label{sec:budget-selection}
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/total-time.pdf}
+\caption{Estimated cumulative time $\widehat{T}_{w,c}(N)$ in seconds for all seven configurations over $N$ invocations.}
+\label{fig:total-time}
+\end{figure*}
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/budget-speedups.pdf}
+\caption{Best estimated cumulative JIT speedup at budget $N$. For each model, we report the maximum $\widehat{R}_{w,c}(N)$ across JIT configurations that completed the timing run.}
+\label{fig:budget-speedups}
+\end{figure*}
+
+\noindent\textbf{Increasing the invocation budget yielded projected cumulative savings for only some models.}
+At budgets of 250, 500, 1,000, and 3,000 invocations, respectively, 15, 27, 33, and 36 of the 69 models had at least one JIT configuration with a lower estimated cumulative time than PyNative. Even at 3,000 invocations, only 52.2\% of the models were projected to benefit. Repeating the analysis with the method in Section~\ref{sec:break-even-analysis} that retains the measured cost of the first 100 invocations reduced the count at 500 invocations from 27 to 26. The counts at the other three budgets were unchanged.
+
+As Fig.~\ref{fig:budget-speedups} shows, the best estimated cumulative speedup for BERT reached $1.086\times$ at 250 invocations. Despite a steady-state speedup, DCGAN achieved an estimated cumulative speedup of only $0.994\times$ at 500 invocations, rising to $1.025\times$ at 1,000. For AlexNet, every JIT configuration had higher first-invocation and steady-state latencies than PyNative, precluding a finite break-even point under our cost model.
+
+\noindent\textbf{Selecting an execution mode solely by steady-state latency can substantially increase cumulative time under a finite budget.}
+For each model, we considered PyNative and all successful JIT configurations. We compared the choice that minimized steady-state latency with the one that minimized estimated cumulative time at each budget. At 250, 500, 1,000, and 3,000 invocations, the choices differed for 28, 19, 10, and 5 of the 69 models, respectively. Choosing the fastest steady-state mode increased estimated cumulative time by more than 5\% relative to the budget-specific optimum for 13, 8, 3, and 1 models, respectively. For example, AST-O1 achieved a steady-state speedup of approximately $3.95\times$ on Qwen3-0.6B. Yet at 250 invocations, its estimated cumulative time was 44.968~s, approximately 73.0\% higher than the 26.000~s for PyNative.
+
+\noindent\textbf{At the budgets studied, deciding whether to enable JIT mattered more than choosing among JIT configurations.}
+We evaluated a simple budget-aware rule. For each model with at least one successful JIT configuration, we selected the JIT configuration with the lowest steady-state latency and used it only if its estimated cumulative time was lower than that of PyNative. Otherwise, we used PyNative, including for models with no successful JIT configuration. We compared this rule with minimizing estimated cumulative time over PyNative and all successful JIT configurations. Across the 69 models, the largest increases in estimated cumulative time were 1.80\%, 1.35\%, 1.09\%, and 0.55\% at 250, 500, 1,000, and 3,000 invocations, respectively. For these workloads and budgets, checking whether JIT would pay off avoided most of the penalty of choosing solely by steady-state performance. Comparing the remaining JIT configurations offered limited additional savings.
+
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\columnwidth]{figs/configuration-ranges.pdf}
+\caption{Configuration $c_w^*(N)$ with the lowest estimated cumulative time in each budget interval. Candidates include PyNative and all successful JIT configurations. Models are ordered by the first budget at which JIT leads, with models for which PyNative always leads listed last. The horizontal axis shows the total invocation count $N$ on a logarithmic scale. First and Next give the invocation counts at which JIT first takes the lead and the leading JIT configuration changes, respectively. A dash indicates no such transition.}
+\label{fig:configuration-ranges}
+\end{figure}
+
+\noindent\textbf{The invocation budget can change the ranking of JIT configurations.}
+For 9 of the 39 models with a finite break-even point (23.1\%), the earliest configuration to break even differed from the fastest in steady state. All nine differences involved the two AST optimization levels. When configurations tied for the earliest break-even point, we counted the choices as matching if the fastest steady-state configuration was among them. On 30 models, the same configuration retained the lead once JIT overtook PyNative. On the other nine, a different configuration took the lead at a larger budget.
+
+For EfficientNet, AST-O1 had a first-invocation latency 264~ms lower and a steady-state latency 0.364~ms higher than AST-O0. The estimated break-even counts were 254 and 266 subsequent invocations, respectively. This trade-off causes the cumulative time curves in Fig.~\ref{fig:total-time} to cross, yielding the three intervals in Fig.~\ref{fig:configuration-ranges}. PyNative minimizes estimated cumulative time below 255 total invocations. AST-O1 leads from 255 through 726 invocations because of its lower initial cost. From 727 invocations onward, the lower steady-state latency of AST-O0 gives it the lead. ResNet-18 exhibits the reverse transition. AST-O0 takes the lead at 234 total invocations, and AST-O1 overtakes it at 12,105. Even with the front end fixed, the optimal compilation level can therefore depend on both the model and the invocation budget.
+
+The cumulative benefit of MindSpore JIT depends on the additional first-invocation cost, the savings per steady-state invocation, and the expected number of times the compiled artifacts will be reused. For a finite invocation budget, the first decision is whether the steady-state savings can recover the additional first-invocation cost. Comparing estimated cumulative times across JIT configurations then accounts for differences that steady-state speedup alone misses.
