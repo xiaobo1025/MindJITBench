@@ -1,4 +1,5 @@
 """Recompute 249 instances, the original 39-case archive and figures from saved step timings."""
+import argparse
 import csv
 import math
 import sys
@@ -11,7 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
-from paper_plots import INK, line_grid, line_style, mode_name, rates, switches
+from paper_plots import (INK, line_grid, line_style, mode_name, motivation,
+                         optimization_pairs, rates, save_column, switches)
 
 matplotlib.rcParams["svg.hashsalt"] = "MindJITBench"
 matplotlib.rcParams["savefig.dpi"] = 120
@@ -230,12 +232,14 @@ def budget_figures(rows):
     write_records("configuration-ranges.csv", ranges)
     write_records("budget-speedups.csv", results)
     regions = switches(cases, ranges)
+    save_column(regions, "configuration-ranges")
+    plt.close(regions)
     ax.set_xticks(range(len(cases)), [name for _,name in cases], fontsize=8)
     ax.axhline(1, color="#343b40", linestyle="--", lw=1)
     ax.set_ylabel("Best JIT $\\widehat{R}_{w,c}(N)$ (×)")
     ax.legend(loc="lower center", bbox_to_anchor=(.5,1), ncol=4, frameon=False)
     ax.spines[["right","top"]].set_visible(False)
-    for fig, stem in [(curve,"total-time"), (bars,"budget-speedups"), (regions,"configuration-ranges")]:
+    for fig, stem in [(curve,"total-time"), (bars,"budget-speedups")]:
         save_figure(fig, f"{stem}.svg")
         plt.close(fig)
 
@@ -351,7 +355,29 @@ def population(rows):
     return groups
 
 
+def single_column_figures():
+    """Rebuild only Figs. 2, 9 and 16, without changing the source tables."""
+    def read(name):
+        with (HERE / name).open(encoding="utf-8-sig") as stream:
+            return list(csv.DictReader(stream))
+
+    metrics = {(r["workload"], r["config"]): r for r in read("all-metrics.csv")}
+    for stem, fig in (
+        ("motivation", motivation(metrics)),
+        ("optimization-pairs", optimization_pairs(read("optimization-pairs.csv"))),
+        ("configuration-ranges", switches(CASES["Models"], read("configuration-ranges.csv"))),
+    ):
+        save_column(fig, stem)
+        plt.close(fig)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--single-column", action="store_true",
+                        help="only regenerate figures 2, 9 and 16 from CSVs (SVG and PDF)")
+    if parser.parse_args().single_column:
+        single_column_figures()
+        sys.exit(0)
     rows = {(r["workload"], r["config"]): r for r in collect(BATCH)}
     assert [len(cases) for cases in CASES.values()] == [12, 12, 12]
     common_models(rows)
@@ -359,6 +385,9 @@ if __name__ == "__main__":
     groups = population(rows)
     export_metrics(rows, groups, "all-metrics.csv")
     check_estimates(rows, groups)
+    examples = motivation(rows)
+    save_column(examples, "motivation")
+    plt.close(examples)
     coverage_bars(rows, groups)
     steady_bars(rows)
     model_bars(rows, first=True)

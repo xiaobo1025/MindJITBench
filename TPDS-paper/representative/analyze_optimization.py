@@ -1,4 +1,4 @@
-"""Rebuild Fig. 8 and the O0/O1 pairs with Python and matplotlib.
+"""Rebuild Fig. 9 and the O0/O1 pairs with Python and matplotlib.
 
 Pass --extract QWEN_BATCH RESNET_IR_BATCH to refresh the AST evidence.
 ResNet-50 uses the archived profile6 steady traces and the paired IR dumps
@@ -210,55 +210,10 @@ def summarize_regression():
 def plot(rows):
     import matplotlib
     matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from paper_plots import DOUBLE, INK, GRID, MODES as COLORS
+    from paper_plots import optimization_pairs, save_column
 
-    matplotlib.rcParams["svg.hashsalt"] = "MindJITBench"
-    fig = plt.figure(figsize=(DOUBLE, 2.7))
-    ax = fig.add_axes([.115, .21, .594, .71])
-    ax.set(xlim=(-36, 20), ylim=(-.5, 2.5))
-    ax.axvspan(-5, 5, color="#eaf0f6", zorder=0)
-    ax.axvline(0, color="#8293a4", lw=.7, ls="--")
-    ax.spines[:].set_visible(False)
-    ax.set_yticks([])
-    ax.set_xticks([-30,-20,-10,-5,0,5,10,20])
-    ax.tick_params(length=0, colors=INK, labelsize=8)
-    ax.set_xlabel("Change in steady-state latency from O0 to O1 (%)", fontsize=8, color=INK)
-    columns = [.765, .86, .95]
-    for x, label in zip(columns, ["< −5%", "±5%", "> +5%"]):
-        fig.text(x, .925, label, ha="center", color=INK, fontsize=8, weight="bold")
-    for x, label in [(-35, "Faster at O1"), (19, "Slower at O1")]:
-        ax.text(x, 2.53, label, color=INK, fontsize=8, ha="left" if x<0 else "right")
-    labels = {("AST", QWEN): "Qwen3", ("Bytecode", VIT): "ViT"}
-    for i, mode in enumerate(MODES):
-        selected = [r for r in rows if r["group"]=="Models" and r["frontend"]==mode]
-        y = 2-i
-        color = COLORS[mode]
-        ax.text(-37, y+.12, mode, ha="right", va="center", color=color, weight="bold", fontsize=8)
-        ax.text(-37, y-.18, f"n = {len(selected)}", ha="right", va="center", color=INK, fontsize=7)
-        # Keep each x exact. Separate overlapping points vertically in display units.
-        dots = []
-        for row in sorted(selected, key=lambda r: r["delta_pct"]):
-            x = row["delta_pct"]
-            for j in range(60):
-                dy = ((j+1)//2)*(-1 if j%2 else 1)*.053
-                if all(((x-u)/.43)**2+((dy-v)/.053)**2 >= .999 for u,v in dots):
-                    break
-            assert abs(dy)<.48
-            dots.append((x,dy))
-            label = labels.get((mode, row["workload"]))
-            if label:
-                ax.text(x, y+.18, label, ha="center", fontsize=7, color=INK)
-        ax.scatter([x for x,_ in dots], [y+v for _,v in dots], s=5, color=color, linewidths=0)
-        counts = Counter(-1 if x < -5 else 1 if x > 5 else 0 for x,_ in dots)
-        for col, band in zip(columns, (-1,0,1)):
-            fig.text(col, .21+.71*(y+.5)/3, str(counts[band]), ha="center", va="center",
-                     color=color if band==0 else INK, fontsize=9, weight="bold" if band==0 else "normal")
-    for y in [-.5,.5,1.5,2.5]:
-        ax.plot([-46,46],[y,y], color=GRID, lw=.55, clip_on=False)
-    path = HERE / "figs/optimization-pairs.svg"
-    fig.savefig(path, metadata={"Date":None})
-    path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines())+"\n")
+    fig = optimization_pairs(rows)
+    save_column(fig, "optimization-pairs")
     return fig
 
 
