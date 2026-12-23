@@ -51,7 +51,7 @@ Split & Split $[2,n]$ along axis 0 into two tensors of shape $[1,n]$.\\
 
 The subgraphs preserve dependencies across operators. They comprise a ResNet block, GQA, MQA, Falcon, CBAM, DARTS, Embedding mixer, Fan-out, MoE branches, a NASNet cell, a SENet block, and SwiGLU. GQA, MQA, and Falcon use inputs of shape $4\times128\times256$. CBAM and DARTS use feature maps of shape $4\times32\times28\times28$. In MoE branches, the four experts receive fixed assignments of 48, 24, 16, and 8 tokens, respectively.
 
-The 69 models include workloads from TorchBench~\cite{torchbench}, Hugging Face, and TIMM, as well as Qwen3-0.6B. They cover image classification, speech recognition, language modeling, multimodal learning, and image generation. We use the default batch size and input specification provided by each benchmark adapter.
+The 69 models include workloads from TorchBench, Hugging Face, and TIMM, as well as Qwen3-0.6B. They cover image classification, speech recognition, language modeling, multimodal learning, and image generation. We use the default batch size and input specification provided by each benchmark adapter.
 
 \subsubsection{Platforms}
 \label{sec:platforms}
@@ -213,7 +213,7 @@ We paired runs of the same workload and front end and measured the percentage ch
 \noindent\textbf{The effect of O1 depended on the front end.}
 As Fig.~\ref{fig:optimization-pairs} shows, latency stayed within $\pm5\%$ of the O0 value for 156 of the 191 model pairs (81.7\%). It fell by more than 5\% for 12 pairs and rose by more than 5\% for 23. Of the 56 models that completed all six configurations, 25 exhibited a change greater than 5\% in magnitude on at least one front end. For DCGAN, ResNeSt, and Multimodal CLIP, latency fell by more than 5\% on one front end and rose by more than 5\% on another. For example, moving from O0 to O1 reduced ResNeSt latency by 8.3\% with AST but increased it by 8.6\% with Bytecode.
 
-The MindSpore 2.8.0 JIT documentation~\cite{mindspore} states that O1 enables common optimizations and automatic operator fusion on \texttt{ms\_backend}. To examine how fusion changes execution across models, we fixed the front end to AST and compared Qwen3-0.6B with ResNet-50. Both already outperformed PyNative at O0. At O1, steady-state latency fell by a further 32.3\% for Qwen3-0.6B and just 0.4\% for ResNet-50.
+The MindSpore 2.8.0 JIT documentation states that O1 enables common optimizations and automatic operator fusion on \texttt{ms\_backend}. To examine how fusion changes execution across models, we fixed the front end to AST and compared Qwen3-0.6B with ResNet-50. Both already outperformed PyNative at O0. At O1, steady-state latency fell by a further 32.3\% for Qwen3-0.6B and just 0.4\% for ResNet-50.
 
 \begin{table}[pos=!htbp]
 \centering

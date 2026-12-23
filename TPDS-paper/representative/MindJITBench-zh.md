@@ -10,11 +10,11 @@
 
 ## 1 Introduction
 
-深度学习框架通常提供动态图（eager execution）接口，使开发者能够以 Python 表达控制流、构造网络并逐算子执行。动态图的灵活性降低了模型开发与调试成本，但也意味着运行时需要反复处理算子参数、推导输出属性、准备内存并提交设备任务。在细粒度算子密集的程序中，主机端工作可能限制加速器接收计算任务的速度，而逐算子执行也限制了编译器观察跨算子依赖的范围。即时编译（Just-in-Time Compilation，JIT）通过在运行时捕获计算区域、形成中间表示并生成可复用的执行计划，使编译器能够分析跨算子依赖、融合计算或消除中间数据移动，并使运行时能够优化原本分散的算子下发过程，从而为提升程序执行效率提供了机会 [1, 3, 9, 10]。
+深度学习框架通常提供动态图（eager execution）接口，使开发者能够以 Python 表达控制流、构造网络并逐算子执行。动态图的灵活性降低了模型开发与调试成本，但也意味着运行时需要反复处理算子参数、推导输出属性、准备内存并提交设备任务。在细粒度算子密集的程序中，主机端工作可能限制加速器接收计算任务的速度，而逐算子执行也限制了编译器观察跨算子依赖的范围。即时编译（Just-in-Time Compilation，JIT）通过在运行时捕获计算区域、形成中间表示并生成可复用的执行计划，使编译器能够分析跨算子依赖、融合计算或消除中间数据移动，并使运行时能够优化原本分散的算子下发过程，从而为提升程序执行效率提供了机会。
 
 然而，将动态图转换为 JIT 编译执行并不必然带来性能改善。首先，前端需要从程序中捕获可编译的计算区域，Python 控制流、函数调用链、容器对象和数据依赖行为等都可能影响捕获边界。在允许部分捕获或回退的情况下，未捕获的部分仍以逐算子形式下发。其次，即使编译产物能够被成功复用，图级优化与运行时调度所减少的开销也必须足以抵消图调用引入的数据准备、执行调度及结果处理等额外开销，才能获得稳态加速。最后，首次调用通常包含图捕获、编译和运行时资源准备等额外开销。即使 JIT 能够提供稳态加速，其收益也可能不足以在有限的执行次数内抵消首次成本。因此，同一工作负载在不同执行预算下可能适合不同的执行配置。
 
-昇腾 NPU 及其 CANN 软件栈为研究上述问题提供了具体的系统环境。MindSpore 支持 PyNative 动态执行模式，并允许开发者通过 JIT 接口选择 AST、Bytecode 和 Trace 三种图捕获策略，以及 O0 和 O1 两种编译优化等级 [1]。已有针对 Ascend NPU 的研究通过微基准测量昇腾处理器的矩阵运算、向量运算与数据传输能力 [6]，或从算子、模型及优化策略等层次评估 MindSpore 的执行性能，以及比较同一平台上 MindSpore 与 PyTorch 的性能表现 [7, 8]。这些研究为理解 Ascend NPU 的硬件能力和软件栈性能提供了重要基础。然而，现有研究尚缺乏针对 MindSpore 不同 JIT 捕获策略与优化等级的系统性表征，尤其缺乏对图捕获能力、稳态执行性能以及首次成本摊销之间关系的深入分析。因此，有必要针对不同工作负载和编译策略开展系统性研究，以明确图捕获在何种情况下能够转化为执行加速，以及稳态加速在何种条件下能够产生累积性能收益。
+昇腾 NPU 及其 CANN 软件栈为研究上述问题提供了具体的系统环境。MindSpore 支持 PyNative 动态执行模式，并允许开发者通过 JIT 接口选择 AST、Bytecode 和 Trace 三种图捕获策略，以及 O0 和 O1 两种编译优化等级。已有针对 Ascend NPU 的研究通过微基准测量昇腾处理器的矩阵运算、向量运算与数据传输能力，或从算子、模型及优化策略等层次评估 MindSpore 的执行性能，以及比较同一平台上 MindSpore 与 PyTorch 的性能表现。这些研究为理解 Ascend NPU 的硬件能力和软件栈性能提供了重要基础。然而，现有研究尚缺乏针对 MindSpore 不同 JIT 捕获策略与优化等级的系统性表征，尤其缺乏对图捕获能力、稳态执行性能以及首次成本摊销之间关系的深入分析。因此，有必要针对不同工作负载和编译策略开展系统性研究，以明确图捕获在何种情况下能够转化为执行加速，以及稳态加速在何种条件下能够产生累积性能收益。
 
 为此，本文构建 MindJITBench，一个面向 Ascend NPU 上 MindSpore JIT 的多粒度表征基准，包含 249 个输入实例，涵盖 12 类算子、12 个子图和 69 个模型。以 MindSpore 的 PyNative 执行模式为基线，MindJITBench 对 AST、Bytecode 和 Trace 三种图捕获策略在 O0 和 O1 两种优化等级下的执行表现进行系统性评估。具体而言，本文围绕以下三个相互关联的维度开展研究。
 
@@ -234,7 +234,7 @@ MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个�
 
 子图包括 ResNet block、GQA、MQA、Falcon、CBAM、DARTS、Embedding mixer、Fan-out、MoE branches、NASNet cell、SENet block 和 SwiGLU，保留多算子之间的实际数据依赖。GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。
 
-69 个模型包括 TorchBench [2]、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
+69 个模型包括 TorchBench、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
 
 #### 4.1.2 Platforms
 
@@ -333,7 +333,7 @@ Bytecode 在子图上的严格整图通过率低于算子和模型。 如图 6(a
 
 优化等级对稳态性能的影响具有前端依赖性。 如图 9 所示，191 对模型结果中有 156 对（81.7%）的延迟变化在 ±5% 以内，12 对降低超过 5%，23 对增加超过 5%。在 56 个共同成功模型中，25 个模型至少有一个前端的稳态延迟变化幅度超过 5%。其中，DCGAN、ResNeSt 和 Multimodal CLIP 在不同前端下呈现方向相反且幅度均超过 5% 的性能变化。例如，从 O0 切换至 O1 后，ResNeSt 在 AST 下的稳态延迟降低了 8.3%，而在 Bytecode 下增加了 8.6%。
 
-根据 MindSpore 2.8.0 的 JIT 接口说明 [1]，O1 在 `ms_backend` 上启用常用优化和自动算子融合。为考察融合在不同模型上如何改变执行路径，我们固定 AST 前端，比较 Qwen3-0.6B 和 ResNet-50。两者在 O0 下均已快于 PyNative，但切换至 O1 后，前者的稳态延迟进一步降低了 32.3%，后者仅降低了 0.4%。
+根据 MindSpore 2.8.0 的 JIT 接口说明，O1 在 `ms_backend` 上启用常用优化和自动算子融合。为考察融合在不同模型上如何改变执行路径，我们固定 AST 前端，比较 Qwen3-0.6B 和 ResNet-50。两者在 O0 下均已快于 PyNative，但切换至 O1 后，前者的稳态延迟进一步降低了 32.3%，后者仅降低了 0.4%。
 
 **表 6　AST 下优化等级对后端图和设备任务的影响。** GraphKernel 节点数取自 `graph_build` 阶段，设备任务数在各自的稳态步中保持不变。[稳态延迟](all-metrics.csv) · [IR 节点与设备任务统计](optimization-ops.csv)
 
@@ -479,31 +479,18 @@ AST 具有最广的有限回本模型覆盖范围。 如表 9 所示，在 39 �
 
 ### 6.1 深度学习编译与图捕获
 
-TVM 在图和算子层实施优化以适配不同硬件后端，Ansor 进一步通过搜索生成高性能张量程序 [9, 10]。这类工作研究给定计算表示以后，如何将其映射为高效的执行计划。从 Python 程序到这一表示，还需要确定哪些计算可以进入图。PyTorch 2 通过 TorchDynamo 分析 Python 字节码并捕获 FX 图，再由 TorchInductor 等后端继续编译 [3]。MindSpore 提供多种捕获前端和可独立设置的优化级别 [1]。本文固定后端与设备，在同一前向上比较前端选择和优化级别，因而可以分别观察这两个配置维度与执行覆盖、稳态加速之间的关系。
+TVM 在图和算子层实施优化以适配不同硬件后端，Ansor 进一步通过搜索生成高性能张量程序。这类工作研究给定计算表示以后，如何将其映射为高效的执行计划。从 Python 程序到这一表示，还需要确定哪些计算可以进入图。PyTorch 2 通过 TorchDynamo 分析 Python 字节码并捕获 FX 图，再由 TorchInductor 等后端继续编译。MindSpore 提供多种捕获前端和可独立设置的优化级别。本文固定后端与设备，在同一前向上比较前端选择和优化级别，因而可以分别观察这两个配置维度与执行覆盖、稳态加速之间的关系。
 
 ### 6.2 昇腾架构与框架性能
 
-AIbench 通过微基准表征昇腾处理器的矩阵计算、向量计算和数据传输能力 [6]。Wang 等从算子、模型和优化技术等层次评估 MindSpore 在 Ascend 上的表现，Zhu 等比较同一平台上 MindSpore 与 PyTorch 的算子和模型性能 [7, 8]。这些工作表明，设备能力与框架组织共同决定应用性能。Hermes 进一步将运行时剖析和分层瓶颈分析用于昇腾训练作业 [4]。本文关注固定输入的推理前向，将框架和硬件保持一致，以每个用例自身的 PyNative 执行为基线。这样可以在相同的模型、输入和计时边界下，直接计算切换 JIT 配置多支付的首次时间，以及后续每一次调用可以节省的时间。
+AIbench 通过微基准表征昇腾处理器的矩阵计算、向量计算和数据传输能力。Wang 等从算子、模型和优化技术等层次评估 MindSpore 在 Ascend 上的表现，Zhu 等比较同一平台上 MindSpore 与 PyTorch 的算子和模型性能。这些工作表明，设备能力与框架组织共同决定应用性能。Hermes 进一步将运行时剖析和分层瓶颈分析用于昇腾训练作业。本文关注固定输入的推理前向，将框架和硬件保持一致，以每个用例自身的 PyNative 执行为基线。这样可以在相同的模型、输入和计时边界下，直接计算切换 JIT 配置多支付的首次时间，以及后续每一次调用可以节省的时间。
 
 ### 6.3 分层基准与有限任务成本
 
-Deep500 将深度学习评测分为算子、网络处理、训练和分布式训练等层次，提供模块化、可复现的基准基础设施 [5]。TorchBench 通过代表性模型扩大框架 API 覆盖，支持在真实的调用组合中发现性能回归 [2]。MindJITBench 将其中与推理相关的测量组织为算子、子图和模型三个粒度，并让每个入口使用同一套配对计时协议。单算子与子图提供局部程序的执行尺度，完整模型保留应用入口和实际组合关系。本文进一步用首次额外成本与稳态单次节省估计回本阈值，并在同一调用预算下比较多个前端和优化级别。
+Deep500 将深度学习评测分为算子、网络处理、训练和分布式训练等层次，提供模块化、可复现的基准基础设施。TorchBench 通过代表性模型扩大框架 API 覆盖，支持在真实的调用组合中发现性能回归。MindJITBench 将其中与推理相关的测量组织为算子、子图和模型三个粒度，并让每个入口使用同一套配对计时协议。单算子与子图提供局部程序的执行尺度，完整模型保留应用入口和实际组合关系。本文进一步用首次额外成本与稳态单次节省估计回本阈值，并在同一调用预算下比较多个前端和优化级别。
 
 ## 7 结论
 
 // todo
 
 [逐实例附表](Performance-appendix.md) · [全部配对数据](all-metrics.csv) · [模型预算分析](model-budgets.csv) · [图表复算脚本](build_figures.py)
-
-## 参考文献
-
-1. MindSpore. *mindspore.jit*. MindSpore 2.8.0 API Documentation. [原文](https://www.mindspore.cn/docs/en/r2.8.0/api_python/mindspore/mindspore.jit.html)
-2. Y. Hao et al. *TorchBench: Benchmarking PyTorch with High API Surface Coverage*. arXiv:2304.14226, 2023. [原文](https://arxiv.org/abs/2304.14226)
-3. J. Ansel et al. *PyTorch 2: Faster Machine Learning Through Dynamic Python Bytecode Transformation and Graph Compilation*. ASPLOS, 2024. [原文](https://docs.pytorch.org/assets/pytorch2-2.pdf)
-4. Y. Zhou et al. *Accelerating Model Training on Ascend Chips: An Industrial System for Profiling, Analysis and Optimization*. USENIX ATC, 2025. [原文](https://www.usenix.org/conference/atc25/presentation/zhou)
-5. T. Ben-Nun et al. *A Modular Benchmarking Infrastructure for High-Performance and Reproducible Deep Learning*. IPDPS, 2019. [原文](https://arxiv.org/abs/1901.10183)
-6. Y. Xiao and Z. Wang. *AIbench: A Tool for Benchmarking Huawei Ascend AI Processors*. CCF Transactions on High Performance Computing, 6, 115–129, 2024. [原文](https://link.springer.com/article/10.1007/s42514-024-00187-x)
-7. B. Wang et al. *Analysis of Performance and Optimization in MindSpore on Ascend NPUs*. ICPADS, 2023, pp. 1701–1708.
-8. Z. Zhu et al. *Performance Evaluation of MindSpore and PyTorch Based on Ascend NPU*. ICPADS, 2023, pp. 1826–1832.
-9. T. Chen et al. *TVM: An Automated End-to-End Optimizing Compiler for Deep Learning*. OSDI, 2018, pp. 578–594.
-10. L. Zheng et al. *Ansor: Generating High-Performance Tensor Programs for Deep Learning*. OSDI, 2020, pp. 863–879.
