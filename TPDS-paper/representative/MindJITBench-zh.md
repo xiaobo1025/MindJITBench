@@ -99,7 +99,7 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 
 ![MindJITBench 评估协议](figs/MindJITBench-overview-refined.svg)
 
-**图 2　MindJITBench 概述。统一的评估协议能够系统地表征 JIT 在不同工作负载粒度和执行配置下的适用性、性能和累计收益。**
+**图 2　MindJITBench 评测框架。 在统一的输入、模型状态及执行协议下，以 PyNative 为基线评估不同 JIT 配置。通过执行状态与图捕获检查表征适用性，通过端到端计时与性能剖析表征稳态性能，并结合首次调用成本与稳态收益评估不同执行预算下的累积性能收益。**
 
 ### 3.2 Applicability Evaluation
 
