@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88mm" height="40.894118mm" viewBox="0 0 340 158" role="img" aria-labelledby="title desc">
+<title id="title">Overview of MindJITBench</title>
+<desc id="desc">Operator, subgraph and model workloads are evaluated under PyNative and JIT configurations through a unified protocol. Execution and capture evaluate applicability; timing and profiling evaluate performance; cost analysis evaluates profitability. The detailed evaluation methods and metrics are described in the caption.</desc>
+<defs>
+<marker id="arrow" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L5 2.5 L0 5 Z" fill="#606a76"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="158" fill="white"/>
+<rect x="4" y="4" width="162" height="37" rx="2.2" fill="#f3f5f7" stroke="#8b96a3" stroke-width="0.85"/>
+<rect x="174" y="4" width="162" height="37" rx="2.2" fill="#f3f5f7" stroke="#8b96a3" stroke-width="0.85"/>
+<text x="85" y="14.3" font-family="Arial, Helvetica, sans-serif" font-size="12.7" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#263342">Workloads</text>
+<text x="255" y="14.3" font-family="Arial, Helvetica, sans-serif" font-size="12.7" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#263342">Configurations</text>
+<text x="85" y="29.4" font-family="Arial, Helvetica, sans-serif" font-size="10.9" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#263342">Operator · Subgraph · Model</text>
+<text x="255" y="29.4" font-family="Arial, Helvetica, sans-serif" font-size="11.7" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#263342">PyNative · JIT</text>
+<path d="M85 41 V52" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<path d="M255 41 V52" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="4" y="52" width="332" height="23" rx="2.2" fill="#e9edf2" stroke="#8593a3" stroke-width="0.85"/>
+<text x="170" y="63.5" font-family="Arial, Helvetica, sans-serif" font-size="12.8" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#263342">Unified evaluation protocol</text>
+<path d="M57 75 V88" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="4" y="88" width="106" height="23" rx="2.2" fill="#ffffff" stroke="#7495b9" stroke-width="0.85"/>
+<text x="57" y="99.5" font-family="Arial, Helvetica, sans-serif" font-size="11.0" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#263342">Execution &amp; capture</text>
+<path d="M57 111 V125" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="4" y="125" width="106" height="27" rx="2.2" fill="#e0ebf8" stroke="#7495b9" stroke-width="1"/>
+<text x="57" y="138.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#355e94">Applicability</text>
+<path d="M170 75 V88" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="117" y="88" width="106" height="23" rx="2.2" fill="#ffffff" stroke="#75a288" stroke-width="0.85"/>
+<text x="170" y="99.5" font-family="Arial, Helvetica, sans-serif" font-size="11.0" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#263342">Timing &amp; profiling</text>
+<path d="M170 111 V125" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="117" y="125" width="106" height="27" rx="2.2" fill="#e0efe7" stroke="#75a288" stroke-width="1"/>
+<text x="170" y="138.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#37704d">Performance</text>
+<path d="M283 75 V88" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="230" y="88" width="106" height="23" rx="2.2" fill="#ffffff" stroke="#b78f78" stroke-width="0.85"/>
+<text x="283" y="99.5" font-family="Arial, Helvetica, sans-serif" font-size="11.0" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#263342">Cost analysis</text>
+<path d="M283 111 V125" stroke="#606a76" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+<rect x="230" y="125" width="106" height="27" rx="2.2" fill="#f7e7dc" stroke="#b78f78" stroke-width="1"/>
+<text x="283" y="138.5" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#986629">Profitability</text>
+</svg>
