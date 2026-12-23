@@ -49,7 +49,7 @@ For Trace, we audit MindIR for a single forward pass. We set \texttt{save\_graph
 \label{sec:performance}
 
 \noindent\textbf{First-invocation and steady-state latency.}
-Let $t_{w,c,i}$ denote the end-to-end latency of the $i$th synchronized forward pass of instance $w$ under configuration $c$. The first-invocation latency $F_{w,c}$ is the first measurement. It includes computation and any initialization, graph capture, and compilation triggered by that call. To limit the effects of warm-up and occasional long delays, we sort the 80 latencies from invocations 21 through 100, discard the 20 smallest and 20 largest values, and take the arithmetic mean of the remaining 40 as the steady-state latency $L_{w,c}$.
+Let $t_{w,c,i}$ denote the end-to-end latency of the $i$th synchronized forward pass of instance $w$ under configuration $c$. The first-invocation latency $F_{w,c}$ is the measured latency of the first call and includes the forward computation and any initialization, graph capture, and compilation triggered by that call. The steady-state latency $L_{w,c}$ is the arithmetic mean of the latencies of the synchronized forward passes included in the steady-state analysis.
 
 \noindent\textbf{Steady-state speedup.}
 For the same instance, we divide the PyNative latency $L_{w,p}$ by the JIT latency $L_{w,c}$ to obtain $S_{w,c}$. A ratio above one indicates a speedup, a ratio of one indicates parity, and a ratio below one indicates a slowdown. We denote the equally weighted geometric mean of these ratios over an instance set $A$ by $G_c(A)$.
