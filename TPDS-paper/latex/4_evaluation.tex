@@ -56,9 +56,8 @@ The 69 models include workloads from TorchBench, Hugging Face, and TIMM, as well
 \subsubsection{Platforms}
 \label{sec:platforms}
 
-We conduct the experiments on Ascend 910B NPUs with MindSpore 2.8.0, CANN 8.3.RC1, Python 3.11.14, and NumPy 1.26.4. We compare AST, Bytecode, and Trace at O0 and O1 with the PyNative baseline. For each workload, we run each configuration in a separate process with the same input specification and random seed. For each configuration, we set \texttt{fullgraph=False}, synchronize the device after each forward pass, and record end-to-end latency for 100 consecutive invocations.
+We ran the experiments on an Ascend 910 NPU. The host has four 48-core HiSilicon Kunpeng 920 processors, for a total of 192 cores. It runs EulerOS 2.0 (SP10) with Linux kernel \nolinkurl{5.10.0-182.0.0.95.r3450_281.hce2.aarch64}. The software stack includes MindSpore 2.8.0, CANN 8.3.RC1, Python 3.11.14, and NumPy 1.26.4.
 
-We test graph capture separately as described in Section~\ref{sec:applicability}. We collect CPU/NPU timelines with MindSpore Profiler and decompose each profiled step using Eq.~\eqref{eq:breakdown}. We examine device task counts and host event durations alongside this decomposition to locate execution overheads. For Figs.~\ref{fig:model-scheduling} and~\ref{fig:model-overheads} and Table~\ref{tab:subgraph-scheduling}, we sort ten steady-state steps by duration for each configuration and report the phase breakdown of the fifth shortest step.
 
 \subsection{Applicability}
 \label{sec:eval-applicability}

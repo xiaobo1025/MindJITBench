@@ -11,7 +11,7 @@ MindJITBench evaluates the applicability, performance, and profitability of Mind
 \item \textbf{Models.} We evaluate JIT applicability and performance on forward passes through 69 complete neural networks.
 \end{itemize}
 
-Let $w$ denote a workload instance defined by its computation, input specification, and model state. Let $p$ denote PyNative. The six JIT configurations form the set $\mathcal{J}$. Adding the baseline gives the full configuration set $\mathcal{C}$.
+Let $w$ denote a workload instance and $p$ denote PyNative. The six JIT configurations form the set $\mathcal{J}$. Adding the baseline gives the full configuration set $\mathcal{C}$.
 \begin{equation}
 \label{eq:configs}
 \begin{aligned}
@@ -24,11 +24,11 @@ Let $w$ denote a workload instance defined by its computation, input specificati
 \begin{figure}[pos=t]
 \centering
 \includegraphics[width=\columnwidth]{figs/MindJITBench-overview-refined.pdf}
-\caption{MindJITBench evaluation framework. We compare JIT configurations against PyNative using the same inputs, model state, and execution protocol. Execution status and graph capture checks establish applicability. End-to-end timing and profiling characterize steady-state performance. We combine first-invocation costs and steady-state savings to estimate cumulative gains at different invocation budgets.}
+\caption{MindJITBench evaluation framework. We compare JIT configurations against PyNative using the same inputs, model state, and execution protocol.}
 \label{fig:overview}
 \end{figure}
 
-We run each instance under PyNative and all six JIT configurations. Figure~\ref{fig:overview} shows how the same protocol supports three analyses. Execution outcomes and capture checks establish applicability. End-to-end timing and CPU/NPU profiling quantify and explain performance. First-invocation cost and steady-state savings determine profitability for a given invocation budget.
+We evaluate each workload under PyNative and all six JIT configurations. As Figure~\ref{fig:overview} shows, MindJITBench uses the same workloads and execution protocol to assess three related dimensions. We assess applicability through execution status and graph capture checks, performance through end-to-end timing and CPU/NPU profiling, and profitability by combining first-invocation costs with steady-state performance.
 
 \subsection{Applicability Evaluation}
 \label{sec:applicability}
@@ -130,5 +130,3 @@ For a positive integer budget $N$, let $\mathcal{C}_w=\{c\in\mathcal{C}\mid w\in
 c_w^{*}(N)\in\operatorname*{arg\,min}_{c\in\mathcal{C}_w}\,
 \widehat{T}_{w,c}(N).
 \end{equation}
-
-We use Eq.~\eqref{eq:measured} for comparisons within the measurement window. Equations~\eqref{eq:estimated}--\eqref{eq:choice} estimate the savings at each budget and the invocation counts at which the preferred configuration changes. Estimates beyond 100 invocations are extrapolations.

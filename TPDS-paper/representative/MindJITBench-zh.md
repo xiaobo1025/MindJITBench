@@ -232,7 +232,7 @@ MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个�
 
 #### 4.1.2 Platforms
 
-实验硬件平台为 Ascend 910B NPU，主机配备 * 核 HiSilicon Kunpeng-920 CPU，软件环境为 MindSpore 2.8.0、CANN 8.3.RC1、EulerOS v2r10、Linux 内核版本为 *、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟](all-metrics.csv)。
+实验采用 Ascend 910 NPU，主机配备 4 颗 HiSilicon Kunpeng 920 处理器，每颗 48 核，共 192 核。操作系统为 EulerOS 2.0（SP10），Linux 内核版本为 5.10.0-182.0.0.95.r3450_281.hce2.aarch64。软件环境包括 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟数据](all-metrics.csv)
 
 ### 4.2 Applicability
 
