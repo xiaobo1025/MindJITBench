@@ -84,7 +84,7 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 - **Subgraph-level** 涵盖 12 个神经网络子图，包括残差连接、注意力机制、门控结构以及多分支计算等，用于评估跨算子优化和图级调度带来的性能影响。
 - **Model-level** 包含 69 个模型，用于考察 JIT 在完整神经网络前向执行中的适用性和性能。
 
-用 $w$ 表示由计算结构、输入规格和模型状态确定的实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
+用 $w$ 表示具体工作负载实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
 
 ```math
 \begin{aligned}
@@ -95,11 +95,11 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 \qquad (1)
 ```
 
-对于每个工作负载，MindJITBench 在 PyNative 和六种 JIT 配置下分别进行评测。如图 3 所示，MindJITBench 通过统一的工作负载与执行协议，从三个相互关联的维度开展评估：通过执行状态与图捕获检查评估 Applicability，通过端到端计时及 CPU/NPU 性能剖析评估 Performance，并结合首次调用成本和稳态性能评估 Profitability。
+对于每个工作负载，MindJITBench 在 PyNative 和六种 JIT 配置下分别进行评测。如图 3 所示，MindJITBench 通过统一的工作负载与执行协议，从三个相互关联的维度开展评估，即通过执行状态与图捕获检查评估 Applicability，通过端到端计时及 CPU/NPU 性能剖析评估 Performance，并结合首次调用成本和稳态性能评估 Profitability。
 
 ![MindJITBench 评估协议](figs/MindJITBench-overview-refined.svg)
 
-**图 3　MindJITBench 评测框架。 在统一的输入、模型状态及执行协议下，以 PyNative 为基线评估不同 JIT 配置。通过执行状态与图捕获检查表征适用性，通过端到端计时与性能剖析表征稳态性能，并结合首次调用成本与稳态收益评估不同执行预算下的累积性能收益。**
+**图 3　MindJITBench 评测框架。 在统一的输入、模型状态及执行协议下，以 PyNative 为基线评估不同 JIT 配置。**
 
 ### 3.2 Applicability Evaluation
 
@@ -150,7 +150,7 @@ T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\math
 
 ![设备活动区间与步时分解](figs/E2E-Latency-Breakdown-single-column.svg)
 
-**图 4　端到端执行延迟的时间线分解。**  \(a\) 和 \(b\) 分别表示调用的起止时刻，\(s\) 和 \(e\) 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。设备活动时间按任务区间并集计算，重叠任务仅计一次。
+**图 4　端到端执行延迟的时间线分解。**  a 和 b 分别表示调用的起止时刻，s 和 e 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。设备活动时间按任务区间并集计算，重叠任务仅计一次。
 
 ### 3.5 Profitability Evaluation
 
@@ -196,8 +196,6 @@ c_w^{*}(N)\in
 \widehat{T}_{w,c}(N).
 \qquad (8)
 ```
-
-式（3）用于实测窗口内的比较。式（6）至（8）用于估计不同预算下的收益与配置切换点，超过 100 次的部分属于外推。
 
 ## 4 Evaluation
 
