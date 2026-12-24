@@ -40,10 +40,8 @@ For a set of instances $\mathcal{W}$, let $\mathcal{W}_c$ contain the instances 
 C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
 \end{equation}
 
-\noindent\textbf{Graph capture.}
-We test capture independently of the default timing runs. For AST and Bytecode, we set \texttt{fullgraph=True} and invoke the same JIT instance three times, first with the original inputs and then with two sets of inputs whose values differ. The instance passes the strict full-graph check if all three forward passes and their device synchronizations succeed. This check covers both compilation and execution. For failed runs, we inspect the logs to distinguish front-end rejection from runtime errors.
-
-For Trace, we audit MindIR for a single forward pass. We set \texttt{save\_graphs=2} and inspect the graph emitted at the \texttt{validate} stage of the first pass. Starting at \texttt{Return}, we follow value dependencies backward, excluding the ordering operand of \texttt{Depend} and the control dependencies of \texttt{UpdateState}. A graph passes if it contains exactly one subgraph, has no \texttt{PyExecute} or \texttt{PyInterpret} fallback nodes, and has a value-dependence path from every top-level input to the return value. We report instances that produce no validation graph separately.
+\noindent\textbf{Graph capture capability.}
+For AST and Bytecode, we set \texttt{fullgraph=True} to require full-graph capture. A workload passes the strict full-graph check if the forward pass and subsequent device synchronization both succeed. For workloads that fail the check, we examine the runtime logs to identify the cause. Trace does not support the same strict constraint. To assess whether Trace can capture the full computation graph, we examine the structure of the MindIR graph generated during the forward pass and the data dependencies between its inputs and outputs.
 
 \subsection{Performance Evaluation}
 \label{sec:performance}

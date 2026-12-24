@@ -91,7 +91,7 @@ AST and Bytecode completed timing runs for all 12 subgraphs, whereas Trace compl
 \end{figure}
 
 \noindent\textbf{Bytecode passed the strict full-graph check less often on subgraphs than on operators or models.}
-As Fig.~\ref{fig:capture-checks}(a) shows, at both O0 and O1, AST passed the strict check on 92 of 93 instances and Bytecode on 65 of 93. AST passed on all 12 operators, all 12 subgraphs, and 68 models. Bytecode passed on all 12 operators and 53 models but stopped capturing during the first forward pass of every subgraph.
+As Fig.~\ref{fig:capture-checks}(a) shows, at both O0 and O1, AST passed the strict check on 92 of 93 instances and Bytecode on 65 of 93. AST passed on all 12 operators, all 12 subgraphs, and 68 models. Bytecode passed on all 12 operators and 53 models but stopped capturing during the first forward pass of every subgraph. For Trace, 10 of 12 operators, 5 of 12 subgraphs, and 65 of 69 models passed the MindIR audit at each optimization level, as shown in Fig.~\ref{fig:capture-checks}(b).
 
 \begin{table}[pos=!htbp]
 \centering
@@ -137,9 +137,6 @@ Total & 0/12 & 9/12\\
 \end{table}
 
 Other restrictions still prevented full capture of the remaining three subgraphs. In Falcon, capture progressed past the shared normalization function but then stopped at the \texttt{np.sqrt} call used to scale attention scores, as it did in MQA. In GQA, capture still stopped at the loop over groups. These results show that Bytecode's ability to capture a full graph depends on Python module boundaries and the front end's inlining policy as well as the computation itself.
-
-\noindent\textbf{Some Trace validation graphs lacked explicit value dependencies on inputs.}
-We applied the MindIR audit described in Section~\ref{sec:applicability}. As Fig.~\ref{fig:capture-checks}(b) shows, at each optimization level, 10 of 12 operators, 5 of 12 subgraphs, and 65 of 69 models passed the audit. In 10 of the 93 instances, following explicit value dependencies backward from the return value left at least one top-level input unreachable. Three other instances produced no validation graph. For example, the validation graph for T5ForConditionalGeneration declares both encoder and decoder inputs, but only the decoder inputs are reachable from the return value along explicit value dependencies. Similarly, in Qwen3-0.6B, the \texttt{Embedding} node that consumes token IDs connects to the return value only through an ordering dependency. It lies outside the explicit value-dependence path.
 
 Among models that passed the respective capture checks and completed the default timing runs, only 39 of 68 under AST, 27 of 53 under Bytecode, and 14 of 64 under Trace achieved a steady-state speedup at each optimization level. The next section uses end-to-end latency measurements and CPU/NPU timelines to explain why different JIT configurations accelerate some workloads and slow down others.
 
