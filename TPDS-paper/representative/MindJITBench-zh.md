@@ -232,9 +232,7 @@ MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个�
 
 #### 4.1.2 Platforms
 
-实验在 Ascend 910B NPU 上进行，软件环境为 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。以 PyNative 为基线，分别测试 AST、Bytecode 和 Trace 在 O0、O1 下的六种 JIT 配置。各配置在独立进程中使用相同输入规格和随机种子。性能测试设置 `fullgraph=False`，每次前向后同步设备，记录连续 100 次调用的[端到端延迟](all-metrics.csv)。
-
-图捕获按第 3.2 节独立检查。使用 MindSpore Profiler 采集 CPU/NPU 时间线，按式（4）计算各阶段的时间占比，并结合设备任务序列和主机事件定位开销。图 10、图 11 和表 7 采用 10 个稳态步中按时长升序排列的第 5 步展示各阶段组成。
+实验硬件平台为 Ascend 910B NPU，主机配备 * 核 HiSilicon Kunpeng-920 CPU，软件环境为 MindSpore 2.8.0、CANN 8.3.RC1、EulerOS v2r10、Linux 内核版本为 *、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟](all-metrics.csv)。
 
 ### 4.2 Applicability
 
