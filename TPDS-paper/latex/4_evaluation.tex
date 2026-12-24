@@ -111,10 +111,19 @@ Qwen3-0.6B & A Python function, \texttt{forward}, that calls the model instance 
 \end{tabular*}
 \end{table}
 
-To investigate this difference, we examined the entry points passed to JIT and the functions they call. As Table~\ref{tab:bytecode-entries} shows, standard models enter JIT through a bound \texttt{construct} method. Subgraphs use standalone Python functions that call helpers in a shared module. For example, in the ResNet block, \texttt{workload} calls the residual block function, which in turn calls the framework's convolution API through \texttt{conv2d} in a separate module, \texttt{graph\_ops}. Bytecode allows inlining within the top-level module that contains the entry function. This rule does not automatically extend to the separately imported \texttt{graph\_ops} module. Graph break logs show that capture stopped at the first call to a helper in this module for 10 of the 12 subgraphs.
+As Table~\ref{tab:bytecode-entries} shows, Bytecode passed the strict full-graph check for 53 standard models but failed for all 12 subgraphs. To investigate this difference, we followed the call chain from each JIT entry point to the first graph break. Standard models enter JIT through a bound \texttt{Cell.construct} method, whereas subgraphs use a standalone Python function, \texttt{workload}. For 10 of the 12 subgraphs, the logs locate the first graph break at the first call to a helper in the shared \texttt{graph\_ops} module.
 
-\noindent\textbf{Allowing Bytecode to inline the shared module enabled full-graph capture for nine subgraphs.}
-We isolated the effect of the module boundary in a controlled experiment with Bytecode-O1. We held the JIT entry point, computation source code, inputs, and strict full-graph requirement fixed. We changed only the front end's internal \texttt{allowed\_inline\_modules} setting to permit inlining of \texttt{graph\_ops}. As Table~\ref{tab:bytecode-inlining} shows, all nine subgraphs for which capture had stopped at a shared convolution or linear projection function then passed the strict check.
+\begin{figure}[pos=t]
+\centering
+\includegraphics[width=\columnwidth]{figs/bytecode-boundary.pdf}
+\caption{Impact of module-level inlining policies on Bytecode graph capture. (a) Under the default policy, Bytecode-O1 stops capturing the ResNet block at the call to \texttt{conv2d}, a helper function imported from \texttt{graph\_ops}. (b) Explicitly allowing Bytecode-O1 to inline functions from \texttt{graph\_ops} enables full-graph capture without changing the block's computation.}
+\label{fig:bytecode-boundary}
+\end{figure}
+
+\noindent\textbf{The scope of inlining changes the capture boundary.}
+In Fig.~\ref{fig:bytecode-boundary}(a), \texttt{workload} calls \texttt{resnet\_block} in the same module. At line 52, the block calls \texttt{conv2d} to compute the output of the shortcut branch. The call site lies inside the block, but the helper is defined in a separate module, \texttt{graph\_ops}. By default, Bytecode permits inlining within the top-level module containing the entry point. This permission does not automatically extend to \texttt{graph\_ops}. Capture therefore stops before Bytecode enters the helper and reaches the framework convolution API, \texttt{mint\_nn.conv2d}, at line 33.
+
+To isolate the effect of the module boundary, we held the JIT entry point, computation source code, inputs, and strict full-graph constraint fixed under Bytecode-O1. We added only \texttt{graph\_ops} to the front end's internal \texttt{allowed\_inline\_modules} list. As Fig.~\ref{fig:bytecode-boundary}(b) shows, Bytecode could then follow the same call chain to the convolution, and the ResNet block passed the strict check. Across all 12 subgraphs, this change raised the pass count from 0 to 9. All nine had previously stopped at either \texttt{conv2d} or \texttt{linear} (Table~\ref{tab:bytecode-inlining}).
 
 \begin{table}[pos=!htbp]
 \centering
