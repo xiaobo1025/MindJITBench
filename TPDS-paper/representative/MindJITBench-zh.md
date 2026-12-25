@@ -346,8 +346,6 @@ ResNet-50 在两档的后端图中均保留了 53 个卷积、53 个 `BNInfer` �
 
 #### 4.3.3 Device Task Scheduling and End-to-End Latency
 
-表 7 对比了两个子图从 AST 切换至 Bytecode 后的变化。
-
 **表 7　O1 下子图的稳态延迟与任务调度特征。** 首任务前与任务间隙两列分别给出对应阶段在时间线中的占比。`PIJitRunGraph` 仅适用于 Bytecode，表中用“—”表示不适用。[稳态延迟](all-metrics.csv) · [调度事件](profile6-selected.csv)
 
 | 子图 | 前端 | 稳态延迟（ms） | 设备任务数 | 每步图调用数（`PIJitRunGraph`） | 首任务前 | 任务间隙 |
