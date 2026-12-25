@@ -346,21 +346,25 @@ ResNet-50 在两档的后端图中均保留了 53 个卷积、53 个 `BNInfer` �
 
 #### 4.3.3 Device Execution and Task Scheduling
 
-为分析 JIT 的稳态加速来自哪些执行阶段，我们选取在六种 JIT 配置下均获得加速的 ResNet-50 和 Speech Transformer，比较它们从 PyNative 切换到图执行后，设备端的计算、数据移动和任务衔接发生了哪些变化。
+为分析 JIT 的稳态加速来自哪些执行阶段，我们从六种 JIT 配置均获得加速的 13 个模型中选取 ResNet-50、MobileNetV2、Speech Transformer 和 Multimodal CLIP，考察从 PyNative 切换到图执行后，设备端的工作量和任务衔接发生了哪些变化。
 
-下文按式（4）将 CPU/NPU 时间线分为首任务前（Pre）、设备活动（Dev）、任务间隙（Gap）和末任务后（Post）四个阶段。对每个配置，将剖析得到的 10 个稳态步按步时升序排列，选取排序后的第 5 步展示各阶段的时间占比。由于各配置的步时不同，我们结合相应阶段的实际耗时分析时间节省的来源。稳态延迟和加速比取自独立的无插桩计时。
+下文按式（4）将 CPU/NPU 时间线分为首任务前（Pre）、设备活动（Dev）、任务间隙（Gap）和末任务后（Post）四个部分。对每个配置，将剖析得到的 10 个稳态步按步时升序排列，选取排序后的第 5 步展示各部分的时间占比。由于各配置的步时不同，我们结合各部分的实际耗时分析时间节省的来源。稳态延迟和加速比取自独立的无插桩计时。
 
-![ResNet-50 和 Speech Transformer 在七种执行配置下的时间开销分解](figs/device-scheduling.svg)
+![四个模型在 PyNative 和六种 JIT 配置下的稳态时间开销分解与加速比](figs/device-scheduling.svg)
 
-**图 11　ResNet-50 和 Speech Transformer 的稳态时间开销分解与加速比。** 每个条形表示一个完整的剖析步，右侧数值为相对 PyNative 的稳态加速比。[逐步时间线](profile6-steps.csv) · [稳态计时](all-metrics.csv)
+**图 11　四个模型的稳态时间开销分解与加速比。** 每个条形表示一个完整的剖析步，右侧数值为相对 PyNative 的稳态加速比。[逐步时间线与设备任务统计](device-scheduling-steps.csv) · [稳态计时](all-metrics.csv)
 
-如图 11 所示，PyNative 下 ResNet-50 和 Speech Transformer 分别有 84.7% 和 90.9% 的步时处于设备任务间隙。切换到 JIT 后，六种配置下这一占比分别降至 34.9%–46.2% 和 44.1%–63.0%。两个模型的设备任务间隙均大幅缩短，但设备端执行的工作发生了不同的变化。
+如图 11 所示，PyNative 下四个模型的设备任务间隙占步时的 83.9%–90.9%。切换到 AST-O1 后，ResNet-50 和 MobileNetV2 的任务间隙占比分别降至 43.4% 和 39.3%，Speech Transformer 和 Multimodal CLIP 则分别降至 63.0% 和 59.9%。四个模型均获得了超过 2 倍的稳态加速，但两组模型的设备任务构成发生了不同的变化。
 
-**设备端数据移动。** ResNet-50 在 PyNative 下每步执行 545 个设备任务，其中每个 `BNInfer` 后紧跟 4 个 `TensorMove`。六种 JIT 配置均保留了全部 53 个 `BNInfer`，省去了这 212 个数据移动任务。以 AST-O1 为例，设备活动时间从 5.994 ms 降至 4.931 ms，任务间隙总时长从 34.239 ms 降至 7.292 ms，稳态加速比达到 2.457×。第 4.3.2 节中，ResNet-50 在 AST-O0 下每步也只执行 333 个任务，因此这部分任务减少在启用 O1 之前就已出现。
+**设备端数据移动。** ResNet-50 和 MobileNetV2 在 PyNative 下每步分别执行 53 个和 52 个 `BNInfer` 任务，每个任务后均紧跟 4 个 `TensorMove`。在六种 JIT 配置下，ResNet-50 均省去了 212 个 `TensorMove`，MobileNetV2 均省去了 208 个，其他设备任务的类型和数量保持不变。两个模型的每步设备任务数分别从 545 降至 333、从 549 降至 341。这一变化在 O0 下就已出现，与第 4.3.2 节中 ResNet-50 从 O0 切换到 O1 时任务数保持不变的结果一致。
 
-**设备任务衔接。** Speech Transformer 在六种 JIT 配置下每步均多执行 6 个 `TransposeV2` 任务，设备任务数由 123 增至 129。以 AST-O1 为例，设备活动时间变化不足 0.1%，而主机侧从每步记录 364 个 `PyNativeFrontendTask` 事件转为一次 `RunGraph` 调用。设备任务间隙总时长从 12.729 ms 降至 4.495 ms，缩短 64.7%，稳态加速比达到 2.120×。Bytecode-O1 和 Trace-O1 下的任务间隙也分别缩短至 4.967 和 4.555 ms，分别获得 1.688× 和 1.316× 加速。可见，Speech Transformer 的主要时间节省来自设备任务之间等待时间的缩短。
+以 AST-O1 为例，ResNet-50 和 MobileNetV2 的设备活动时间分别缩短了 1.064 ms 和 0.942 ms。两个模型在任务间隙上节省的时间更长，分别达到 26.947 ms 和 26.750 ms，稳态加速比分别为 2.457× 和 2.205×。
 
-类似的变化也出现在仅部分配置获得加速的模型上（图 12）。DCGAN 在 AST-O1 下省去了 16 个紧随 `BNInfer` 的 `TensorMove` 任务，任务间隙占比从 65.7% 降至 3.8%。BERT 在 AST-O1 下的设备活动时间增加了 0.466 ms，但任务间隙缩短了 16.097 ms。两者分别获得 1.404× 和 2.513× 加速。
+**设备任务衔接。** Speech Transformer 和 Multimodal CLIP 在六种 JIT 配置下每步分别多执行 6 个和 2 个 `TransposeV2` 任务，设备任务数分别从 123 增至 129、从 68 增至 70。主机侧的执行方式也随之改变。PyNative 下两个模型每步分别记录 364 个和 147 个 `PyNativeFrontendTask` 事件，切换到图执行后，每步均只记录一次 `RunGraph` 调用，未再出现逐算子前端任务。
+
+从 PyNative 切换到 AST-O1 后，Speech Transformer 的设备活动时间变化不足 0.1%，Multimodal CLIP 的设备活动时间略增 0.6%。与此同时，前者的任务间隙总时长从 12.729 ms 降至 4.495 ms，缩短 64.7%，后者从 7.542 ms 降至 2.593 ms，缩短 65.6%。两个模型分别获得 2.120× 和 2.065× 的稳态加速，时间节省主要来自设备任务之间等待时间的缩短。
+
+这一变化在不同前端和优化等级下均可观察到。对每个模型，我们比较了六种 JIT 配置的 60 个稳态剖析步和 PyNative 的 10 个稳态剖析步。即使取 JIT 各步中最大的任务间隙总时长，也低于 PyNative 各步中的最小值。可见，四个模型都受益于更紧密的设备任务衔接，其中 ResNet-50 和 MobileNetV2 还减少了设备端的数据移动。
 
 #### 4.3.4 Performance Impact of Graph Breaks
 

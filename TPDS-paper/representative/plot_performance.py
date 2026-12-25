@@ -16,9 +16,19 @@ MODES = ["eager", "ast_O0", "ast_O1", "bytecode_O0", "bytecode_O1", "trace_O0", 
 PARTS = [PRE, DEV, GAP, POST]
 
 
+DEVICE_MODELS = [
+    ("resnet50", "ResNet-50"), ("mobilenet_v2", "MobileNetV2"),
+    ("speech_transformer", "Speech Transformer"), ("torch_multimodal_clip", "Multimodal CLIP"),
+]
+
+
 def plot(name, models):
-    profiles = {(r["case"], r["config"]): r for prefix in ("profile3", "profile6")
-                for r in read(HERE / f"{prefix}-selected.csv") if r["stage"] == "steady"}
+    scheduling = name == "device-scheduling"
+    if scheduling:
+        rows = [r for r in read(HERE / "device-scheduling-steps.csv") if r["selected"] == "1"]
+    else:
+        rows = [r for r in read(HERE / "profile3-selected.csv") if r["stage"] == "steady"]
+    profiles = {(r["case"], r["config"]): r for r in rows}
     speeds = {(r["workload"], r["config"]): float(r["steady_speedup"])
               for r in read(HERE / "all-metrics.csv") if r["status"] == "ok"}
     fig, axes = plt.subplots(1, len(models), figsize=(DOUBLE, 2.45), sharey=True)
@@ -37,8 +47,8 @@ def plot(name, models):
                 start += width
             assert abs(start - 100) < .001
             ax.text(103, y, f"{speeds[key]:.2f}×", va="center", fontsize=7.4, color=INK)
-        ax.set_title(title, color=INK, weight="bold", fontsize=8.5, pad=4)
-        ax.set(xlim=(0, 132 if len(models)==3 else 121), ylim=(7.05, -.51))
+        ax.set_title(title, color=INK, weight="bold", fontsize=7.6 if scheduling else 8.5, pad=4)
+        ax.set(xlim=(0, 142 if scheduling else 132), ylim=(7.05, -.51))
         ax.set_xticks([0, 25, 50, 75, 100])
         ax.set_axisbelow(True)
         ax.grid(axis="x", color=GRID, lw=.55)
@@ -56,5 +66,5 @@ def plot(name, models):
 
 if __name__ == "__main__":
     with mpl.rc_context({"svg.hashsalt": "jit-performance"}):
-        plot("device-scheduling", [("resnet50", "ResNet-50"), ("speech_transformer", "Speech Transformer")])
+        plot("device-scheduling", DEVICE_MODELS)
         plot("runtime-overheads", [("alexnet", "AlexNet"), ("dcgan", "DCGAN"), ("hf_Bert", "BERT")])
