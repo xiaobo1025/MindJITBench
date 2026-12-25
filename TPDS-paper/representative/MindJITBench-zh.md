@@ -346,9 +346,9 @@ ResNet-50 在两档的后端图中均保留了 53 个卷积、53 个 `BNInfer` �
 
 #### 4.3.3 Device Execution and Task Scheduling
 
-为分析 JIT 的稳态加速来自哪些执行阶段，我们从六种 JIT 配置均获得加速的 13 个模型中选取 ResNet-50、MobileNetV2、Speech Transformer 和 Multimodal CLIP，考察从 PyNative 切换到图执行后，设备端的工作量和任务衔接发生了哪些变化。
+从逐算子执行切换到图执行后，JIT 可以通过消除冗余数据移动缩短设备活动时间，也可以通过改变主机侧的任务组织与下发方式缩短设备任务间隙。为考察这两种机制对稳态加速的贡献，我们从六种 JIT 配置均获得加速的 13 个模型中选取 ResNet-50、MobileNetV2、Speech Transformer 和 Multimodal CLIP 作为代表。
 
-下文按式（4）将 CPU/NPU 时间线分为首任务前（$`T_{\mathrm{pre}}`$）、设备活动（$`T_{\mathrm{dev}}`$）、任务间隙（$`T_{\mathrm{gap}}`$）和末任务后（$`T_{\mathrm{post}}`$）四个部分。对每个配置，将剖析得到的 10 个稳态步按步时升序排列，选取排序后的第 5 步展示各部分的时间占比。图中的占比以各配置自身的步时为分母，正文中的耗时变化率以 PyNative 对应阶段的耗时为基准。稳态延迟和加速比取自独立的无插桩计时。
+下文采用第 3.4 节的时间分解方法，分析性能剖析所得的 CPU/NPU 时间线。
 
 ![四个模型在 PyNative 和六种 JIT 配置下的稳态时间开销分解与加速比](figs/device-scheduling.svg)
 
@@ -368,7 +368,9 @@ ResNet-50 在两档的后端图中均保留了 53 个卷积、53 个 `BNInfer` �
 
 #### 4.3.4 Performance Impact of Graph Breaks
 
-第 4.2.2 节通过严格整图检查定位了 Bytecode 首次停止捕获的位置。为考察默认模式下图中断后的执行路径及其对设备任务衔接的影响，我们选取 ResNet Block、CBAM Block、bart-base 和 Qwen3-0.6B，沿主机时间线追踪局部图调用（`PIJitRunGraph`）与动态图前端任务（`PyNativeFrontendTask`），并对照同期的设备任务时间线。
+在默认模式下，Bytecode 遇到图中断时可回退到动态图执行未捕获的代码。当局部图调用与逐算子执行交替出现时，主机需要在两种执行方式之间切换，由此引入的调度开销可能延长设备任务间隙，抵消局部图执行带来的收益。
+
+我们以 ResNet Block、CBAM Block、bart-base 和 Qwen3-0.6B 为例，将主机侧的局部图调用（`PIJitRunGraph`）和动态图前端任务（`PyNativeFrontendTask`）与设备时间线对齐，考察不同混合执行路径下设备等待发生的位置及其对稳态延迟的影响。
 
 **表 7　四个混合执行案例的稳态延迟、设备任务间隙与主机事件。** 前七行给出稳态延迟（ms），括号内为任务间隙占剖析步时的比例（$`T_{\mathrm{gap}}/T_{\mathrm{e2e}}`$）。后三行统计 Bytecode 每步的主机事件。若一次图调用结束后、下一次调用开始前有至少一个完整的动态图前端任务，则将这对相邻调用计入末行。各案例的三项计数在 O0 和 O1 下各 10 个稳态步中均保持不变。[稳态计时](all-metrics.csv) · [逐步事件与时间分解](graph-break-steps.csv) · [统计脚本](graph_break_steps.py)
 
@@ -399,7 +401,9 @@ Qwen3-0.6B 在 Bytecode 下每步记录 340 次图调用和 1,113 个动态图�
 
 #### 4.3.5 Runtime Overheads of Graph Execution
 
-第 4.3.4 节考察了局部图与动态图交替执行时的设备等待。当一次前向只需调用一次计算图时，首个设备任务启动前的准备和末个设备任务结束后的处理仍可能抵消图执行带来的收益。为考察这两部分开销，我们选取 AlexNet、DCGAN、BERT 和 StarGAN。四个模型均通过三个前端各自的捕获检查。四个模型在六种 JIT 配置下共采集了 240 个稳态剖析步，每步只记录到一次 `RunGraph` 调用，均未记录到图编译事件。
+即使计算图已成功捕获并在稳态阶段复用，每次调用仍需完成执行前的准备和执行后的结果处理。如果这两部分新增的开销超过首末设备任务之间节省的时间，端到端稳态延迟就会增加。
+
+我们以 AlexNet、DCGAN、BERT 和 StarGAN 为例，考察首个设备任务启动前和末个设备任务结束后的运行时开销。四个模型均通过三个前端各自的捕获检查。在六种 JIT 配置下采集的 240 个稳态剖析步中，每步均只记录到一次 `RunGraph` 调用，未观察到图编译事件。
 
 ![AlexNet、DCGAN、BERT 和 StarGAN 在七种执行配置下的稳态时间开销分解与加速比](figs/runtime-overheads.svg)
 
