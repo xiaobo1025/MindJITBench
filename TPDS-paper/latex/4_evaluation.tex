@@ -246,68 +246,86 @@ For ResNet-50, both backend graphs retain 53 convolution, 53 \texttt{BNInfer}, a
 \noindent\textbf{Optimization level can affect end-to-end latency even when the device task mix stays the same.}
 With Bytecode, Vision Transformer latency rose by 14.3\%, from 4.643~ms at O0 to 5.309~ms at O1. At both levels, each step contained 97 device tasks and one \texttt{PIJitRunGraph} call, with identical task types and counts. Median device-active time and median total time between tasks increased by only 0.7\% and 2.0\%, respectively. Device task types, counts, and execution times alone therefore do not fully explain the end-to-end latency difference.
 
-\subsubsection{Device Task Scheduling and End-to-End Latency}
+\subsubsection{Device Execution and Task Scheduling}
 \label{sec:task-scheduling}
 
-For Qwen3, moving from O0 to O1 reduced both device task count and steady-state latency. When switching capture front ends, however, these quantities can move in opposite directions. Table~\ref{tab:subgraph-scheduling} compares AST and Bytecode on two subgraphs.
+\noindent\textbf{Steady-state speedup does not require fewer device tasks.}
+For Qwen3 in Section~\ref{sec:paired-levels}, fusion reduced both task count and latency. To distinguish changes in device work from changes in the spacing of tasks, we compare PyNative and AST-O1 on four models. In Fig.~\ref{fig:model-scheduling}, task counts rise for two models and fall for two, yet all four spend substantially less time in gaps between tasks.
+
+For the following comparisons, we decompose CPU/NPU timelines using Eq.~\eqref{eq:breakdown}. For each configuration, we order ten profiled steady-state steps by duration and report all components from the fifth shortest step. Steady-state latencies and speedups come from separate, uninstrumented runs.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/device-scheduling.pdf}
+\caption{Device execution and task scheduling under PyNative and AST-O1. Each bar spans the interval from the start of the first device task to the end of the last (Dev + Gap). Panels use independent time scales. The columns report tasks per step and steady-state speedup over PyNative.}
+\label{fig:model-scheduling}
+\end{figure*}
+
+\noindent\textbf{Shorter gaps can outweigh an increase in task count.}
+On Speech Transformer, AST-O1 added six \texttt{TransposeV2} tasks per step, raising the count from 123 to 129. Device-active time changed by less than 0.1\%. On the host, PyNative recorded 364 \texttt{PyNativeFrontendTask} events per step. AST-O1 recorded none and issued one \texttt{RunGraph} call per step. Total gap time fell by 64.7\%, from 12.729 to 4.495~ms, and steady-state speedup reached $2.120\times$. On BERT, device-active time rose by 0.466~ms, yet gaps shrank by 16.097~ms and the model achieved a $2.513\times$ speedup.
+
+\noindent\textbf{Even when task counts fall, shorter gaps can account for most of the time saved.}
+Under PyNative, four \texttt{TensorMove} tasks immediately followed each \texttt{BNInfer} task on ResNet-50. AST-O1 retained all 53 \texttt{BNInfer} tasks and eliminated the 212 moves. The same pattern accounted for 16 fewer moves across four \texttt{BNInfer} tasks on DCGAN. Device-active time fell by 1.064 and 0.036~ms on the two models, respectively, while total gap time fell by 26.947 and 2.303~ms. ResNet-50 and DCGAN achieved speedups of $2.457\times$ and $1.404\times$, respectively. For each model in Fig.~\ref{fig:model-scheduling}, the largest total gap time across ten AST-O1 steps was below the smallest under PyNative.
+
+\subsubsection{Performance Impact of Graph Breaks}
+\label{sec:graph-breaks}
+
+\noindent\textbf{A failed full-graph check alone cannot predict the default execution path or its performance.}
+All 12 subgraphs failed the strict Bytecode check in Section~\ref{sec:eval-graph-capture}. With partial capture enabled by default, Bytecode-O1 had lower steady-state latency than AST-O1 on four subgraphs and higher latency on the other eight. Table~\ref{tab:subgraph-scheduling} examines how graph calls and individual operator executions interleave on three subgraphs, with AlexNet as a reference that passed the strict check.
 
 \begin{table*}[pos=t]
 \centering
-\caption{Steady-state latency and scheduling characteristics of two subgraphs at O1. The last two columns give the fractions of the step spent before the first device task and in gaps between tasks. The graph call count refers to \texttt{PIJitRunGraph}, which applies only to Bytecode. A dash denotes an inapplicable entry.}
+\caption{Host events, device tasks, and steady-state latency at O1. G and F count \texttt{PIJitRunGraph} and \texttt{PyNativeFrontendTask} events per step, respectively. G applies only to Bytecode. Pre, Dev, Gap, and Post partition a profiled step. We measure steady-state latency $L$ independently. All times are in milliseconds.}
 \label{tab:subgraph-scheduling}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
 \toprule
-Subgraph & Front end & \shortstack[r]{Steady-state\\latency (ms)} & \shortstack[r]{Device tasks\\per step} & \shortstack[r]{Graph calls\\per step} & \shortstack[r]{Before the\\first task} & \shortstack[r]{Inter-task\\gaps}\\
+Workload & Front end & G & F & Device tasks & Pre & Dev & Gap & Post & $L$\\
 \midrule
-MQA & AST & 1.411 & 26 & --- & 51.1\% & 34.7\%\\
-MQA & Bytecode & 0.524 & 26 & 0 & 9.2\% & 72.0\%\\
-CBAM Block & AST & 1.499 & 30 & --- & 52.4\% & 30.4\%\\
-CBAM Block & Bytecode & 5.772 & 27 & 6 & 3.1\% & 89.9\%\\
+AlexNet & AST & --- & 0 & 33 & 0.838 & 0.702 & 0.575 & 0.069 & 1.963\\
+AlexNet & Bytecode & 1 & 0 & 33 & 0.987 & 0.717 & 0.518 & 0.058 & 2.027\\
+\midrule
+MQA & AST & --- & 0 & 26 & 1.034 & 0.108 & 0.702 & 0.177 & 1.411\\
+MQA & Bytecode & 0 & 31 & 26 & 0.092 & 0.112 & 0.724 & 0.077 & 0.524\\
+\midrule
+ResNet Block & AST & --- & 0 & 18 & 1.099 & 0.087 & 0.194 & 0.186 & 1.161\\
+ResNet Block & Bytecode & 2 & 3 & 17 & 0.222 & 0.094 & 1.130 & 0.379 & 1.220\\
+\midrule
+CBAM Block & AST & --- & 0 & 30 & 1.119 & 0.192 & 0.649 & 0.174 & 1.499\\
+CBAM Block & Bytecode & 6 & 14 & 27 & 0.237 & 0.150 & 6.949 & 0.393 & 5.772\\
 \bottomrule
 \end{tabular*}
 \end{table*}
 
-Both MQA and the CBAM block failed the strict Bytecode full-graph check, yet they followed different execution paths under the default settings. For MQA, Bytecode recorded no \texttt{PIJitRunGraph} events in any of the ten steady-state steps. Each step contained 31 front-end tasks, matching PyNative. Switching from AST to Bytecode left the device task count at 26 and increased the total time between tasks by only 3.1\%. Preparation time before the first task fell by 91.1\%. Overall, MQA's steady-state latency fell by 62.8\% relative to AST.
+\noindent\textbf{Eager fallback can reduce preparation time before the first task.}
+In each of ten Bytecode steps, AlexNet recorded one graph call and no per-operator front-end tasks. MQA recorded no graph calls. Its 31 front-end tasks and 26 device tasks per step matched PyNative. Relative to AST, MQA spent just 0.022~ms more in gaps and 0.942~ms less before the first task. Its steady-state latency was 62.8\% lower than under AST but still exceeded PyNative's 0.447~ms.
 
-\noindent\textbf{Interleaving partial graph calls with individual operators can substantially widen the gaps between device tasks.}
-For the CBAM block, Bytecode interleaved six graph calls per step with individual operator calls. Relative to AST, the device task count fell from 30 to 27 and device-active time fell by 22.0\%. However, the total time between tasks grew to $10.7\times$ the AST value and accounted for 89.9\% of the step. Steady-state latency with Bytecode reached $3.85\times$ that with AST. Bytecode-O1 also executed three fewer device tasks than PyNative, yet its steady-state latency was $11.34\times$ that of PyNative.
+\noindent\textbf{Gaps during mixed execution can outweigh savings in device-active time.}
+Strict capture first stopped at \texttt{graph\_ops.conv2d} for both ResNet Block and CBAM Block. Under default settings, ResNet Block recorded two graph calls per step with a convolution front-end task between them. Relative to AST, the 0.936~ms increase in gap time nearly matched the 0.876~ms saved before the first task. Steady-state latency rose by 5.1\%.
 
-\begin{figure*}[pos=t]
-\centering
-\includegraphics[width=\textwidth]{figs/profile6-models.pdf}
-\caption{Breakdown of step time and steady-state speedup for three models at O1. Each bar shows the fraction of the timeline occupied by each phase. Values on the right give steady-state speedup relative to PyNative.}
-\label{fig:model-scheduling}
-\end{figure*}
+On CBAM Block, six graph calls interleaved with 14 per-operator front-end tasks each step. The device task count fell from 30 to 27 and device-active time fell by 22.0\%, yet total gap time rose from 0.649 to 6.949~ms. Every Bytecode step contained four individual gaps of at least 0.914~ms each, exceeding even the largest total gap time across the ten AST steps (0.877~ms). Bytecode's steady-state latency reached $3.85\times$ that of AST. Together, CBAM Block and Speech Transformer show how changes in gap time can drive latency and task count in opposite directions. Graph call counts describe the execution path. They do not measure the number or individual cost of graph breaks.
 
-\noindent\textbf{Shorter gaps can yield steady-state speedups even when task counts do not fall.}
-As Fig.~\ref{fig:model-scheduling} shows, switching from PyNative to AST-O1 yielded speedups of $2.457\times$ on ResNet-50 and $1.899\times$ on ResNet-152. The two models eliminated 212 and 620 \texttt{TensorMove} tasks, respectively, that had immediately followed \texttt{BNInfer} tasks. In contrast, Speech Transformer executed 129 device tasks per step, up from 123. Device-active time changed by less than 0.1\%, but the total time between tasks fell by 64.7\%, and the model achieved a $2.120\times$ speedup. For each of the three models, the largest total gap time across the ten steady-state steps under AST-O1 was smaller than the smallest under PyNative.
-
-Reducing the number of device tasks is therefore neither necessary nor sufficient for a steady-state speedup. End-to-end performance also depends on how the host organizes and dispatches work and how closely successive tasks follow one another on the device.
-
-\subsubsection{Runtime Overheads Limiting JIT Speedup}
+\subsubsection{Runtime Overheads of Graph Execution}
 \label{sec:runtime-overheads}
 
-\noindent\textbf{Preparation before the first device task can change which front end is fastest.}
-Of the 56 models in Section~\ref{sec:granularities}, only ResNet-152 achieved its lowest steady-state latency with Trace. Figure~\ref{fig:model-scheduling} shows that AST-O1 outperformed Trace-O1 on ResNet-50 but ran slower on ResNet-152. For each model, the two front ends produced identical device task types and counts. Relative to AST-O1, Trace-O1 spent 57.5\% more time before the first task on ResNet-50 but 70.7\% less on ResNet-152. On ResNet-152, device-active time and total gap time each differed by less than 3\% between the two front ends. Under AST, \texttt{PrepareStoreData} events occupied 83.2\% of the interval before the first task.
-
-Overheads before and after graph execution can also offset device-side savings. BERT and AlexNet passed the respective capture checks for all three front ends. For each model, all three front ends produced the same device task types and counts at O1. Figure~\ref{fig:model-overheads} shows that the largest overheads arose at different stages of execution for the two models.
+\noindent\textbf{Graph reuse still incurs per-invocation overheads.}
+All four models in Fig.~\ref{fig:model-overheads} passed the respective capture checks for all three front ends. For each model at O1, all three produced identical device task types and counts. Each of ten steady-state steps recorded one \texttt{RunGraph} call and no graph compilation events. We examine how preparation before the first task and result processing after the last affect steady-state speedup.
 
 \begin{figure*}[pos=t]
 \centering
-\includegraphics[width=\textwidth]{figs/profile3-models.pdf}
-\caption{Breakdown of step time and steady-state speedup for BERT and AlexNet at O1. The legend is the same as in Fig.~\ref{fig:model-scheduling}.}
+\includegraphics[width=\textwidth]{figs/runtime-overheads.pdf}
+\caption{Runtime overheads before and after device execution. Each bar decomposes a complete profiled step according to Eq.~\eqref{eq:breakdown}. Panels use independent time scales. The columns report profiled step duration (ms) and steady-state speedup over PyNative.}
 \label{fig:model-overheads}
 \end{figure*}
 
-\noindent\textbf{Runtime preparation before the first task limited AlexNet's steady-state performance.}
-PyNative and all three JIT front ends executed 33 device tasks per step. Switching from PyNative to AST-O1 reduced both device-active time and total gap time. However, preparation before the first task took $6.4\times$ as long, more than offsetting both savings. Its share of step time rose from 8.0\% to 38.4\%, and steady-state latency increased from 1.254 to 1.963~ms. Bytecode-O1 and Trace-O1 spent 43.3\% and 51.9\% of the step before the first task, respectively. Both were also slower than PyNative.
+\noindent\textbf{Preparation time can exceed the savings between the first and last device tasks.}
+Switching AlexNet from PyNative to AST-O1 shortened the interval spanning device tasks (Dev + Gap) by 0.169~ms but added 0.707~ms before the first task. Steady-state latency rose from 1.254 to 1.963~ms. DCGAN illustrates the cost of guard checks. AST-O1 and Bytecode-O1 each executed 29 device tasks per step, and Dev + Gap differed by only 0.009~ms. Time before the first task rose from 0.797 to 1.908~ms, with two \texttt{PIJitGuard} checks occupying 1.108~ms of this interval under Bytecode. The two front ends achieved speedups of $1.404\times$ and $0.773\times$ over PyNative, respectively.
 
-\noindent\textbf{For BERT under Trace, most of the overhead arose after the last device task.}
-All three JIT front ends reduced total gap time by more than 60\% relative to PyNative. AST-O1 and Bytecode-O1 achieved speedups of $2.513\times$ and $1.876\times$, respectively, whereas Trace-O1 achieved only $0.326\times$. Under Trace, processing after the last task accounted for 79.6\% of the step. Three \texttt{Asnumpy} events occupied 94.9\% of that interval. The slowdown with Trace was thus concentrated in result processing after device execution.
+\noindent\textbf{Result processing can offset part or all of the scheduling gains.}
+On BERT, Trace-O1 reduced total gap time by 14.892~ms relative to PyNative but spent 68.112~ms after the last task. Three \texttt{Asnumpy} events covered 94.9\% of this interval. Steady-state speedup fell to $0.326\times$. Speech Transformer retained some of its gains. Moving from AST-O1 to Trace-O1 changed Dev + Gap by only 0.055~ms, while time after the last task rose from 0.169 to 2.801~ms. Speedup declined from $2.120\times$ to $1.316\times$.
 
-MindSpore JIT can improve steady-state performance through both backend graph optimization and runtime scheduling. Graph transformations such as operator fusion reduce device work, while changes in task dispatch and coordination can shorten the gaps between device tasks. Runtime preparation and result processing can offset these gains. For configurations that achieve a steady-state speedup, the next section examines whether the savings per invocation can amortize the first-invocation cost within a finite invocation budget.
+Steady-state speedup therefore depends on whether savings in device activity and inter-task gaps cover the added preparation and result processing on each invocation. For configurations with net savings, the next section examines how many invocations are needed to amortize the first-invocation cost.
 
 \subsection{Profitability}
 \label{sec:eval-profitability}
