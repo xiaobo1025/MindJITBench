@@ -12,68 +12,49 @@ GAP = ("gap_ms", "Inter-task gaps", "#e69b48")
 PRE = ("pre_ms", "Before first task", "#94bde0")
 POST = ("post_ms", "After last task", "#487065")
 
-# Each pair shares a time axis. Other panels have independent scales.
-SCHEDULING = [
-    ("speech_transformer", "Speech Transformer", "eager", "ast_O1", 15),
-    ("hf_Bert", "BERT", "eager", "ast_O1", 30),
-    ("resnet50", "ResNet-50", "eager", "ast_O1", 45),
-    ("dcgan", "DCGAN", "eager", "ast_O1", 3.6),
-]
-OVERHEADS = [
-    ("alexnet", "AlexNet", "eager", "ast_O1", 2.4),
-    ("dcgan", "DCGAN", "ast_O1", "bytecode_O1", 3.6),
-    ("hf_Bert", "BERT", "ast_O1", "trace_O1", 90),
-    ("speech_transformer", "Speech Transformer", "ast_O1", "trace_O1", 12),
-]
+MODES = ["eager", "ast_O0", "ast_O1", "bytecode_O0", "bytecode_O1", "trace_O0", "trace_O1"]
+PARTS = [PRE, DEV, GAP, POST]
 
 
-def plot(name, panels, parts):
+def plot(name, models):
     profiles = {(r["case"], r["config"]): r for prefix in ("profile3", "profile6")
                 for r in read(HERE / f"{prefix}-selected.csv") if r["stage"] == "steady"}
     speeds = {(r["workload"], r["config"]): float(r["steady_speedup"])
               for r in read(HERE / "all-metrics.csv") if r["status"] == "ok"}
-    fig = plt.figure(figsize=(DOUBLE, 2.12))
-    for j, (case, title, ref, cfg, limit) in enumerate(panels):
-        x, y = .5 * (j % 2), .59 - .425 * (j // 2)
-        ax = fig.add_axes([x + .103, y, .239, .181])
-        ax.set(xlim=(0, limit), ylim=(1.47, -.47))
-        ax.set_xticks([i * limit / 3 for i in range(4)], [f"{i * limit / 3:g}" for i in range(4)])
-        ax.set_yticks([0, 1], [mode_name(c) + ("" if c == "eager" else "-O1") for c in (ref, cfg)])
-        ax.spines[:].set_visible(False)
+    fig, axes = plt.subplots(1, len(models), figsize=(DOUBLE, 2.45), sharey=True)
+    fig.subplots_adjust(left=.119, right=.988, top=.775, bottom=.185, wspace=.105)
+    levels = [0, 1.18, 2.18, 3.36, 4.36, 5.54, 6.54]
+    labels = [mode_name(c) + ("-" + c.split("_")[1] if "_" in c else "") for c in MODES]
+    axes[0].set_yticks(levels, labels)
+    for ax, (model, title) in zip(axes, models):
+        for y, cfg in zip(levels, MODES):
+            key = ("torchbench/" + model, cfg)
+            row = profiles[key]
+            start = 0
+            for field, _, color in PARTS:
+                width = 100 * float(row[field]) / float(row["wall_ms"])
+                ax.barh(y, width, left=start, height=.72, color=color)
+                start += width
+            assert abs(start - 100) < .001
+            ax.text(103, y, f"{speeds[key]:.2f}×", va="center", fontsize=7.4, color=INK)
+        ax.set_title(title, color=INK, weight="bold", fontsize=8.5, pad=4)
+        ax.set(xlim=(0, 132 if len(models)==3 else 121), ylim=(7.05, -.51))
+        ax.set_xticks([0, 25, 50, 75, 100])
         ax.set_axisbelow(True)
         ax.grid(axis="x", color=GRID, lw=.55)
-        ax.tick_params(length=0, pad=2, labelsize=7.5, colors=INK)
-        ax.text(0, 1.13, f"({chr(97+j)}) {title}", transform=ax.transAxes, color=INK,
-                fontsize=8.1, weight="bold", va="bottom")
-        heading = "Tasks" if parts[0] == DEV else "Step"
-        for pos, label in [(1.15, heading), (1.44, "Speedup")]:
-            ax.text(pos, 1.13, label, transform=ax.transAxes, color=INK, ha="center",
-                    va="bottom", fontsize=7.5)
-        for i, c in enumerate((ref, cfg)):
-            key = ("torchbench/" + case, c)
-            row = profiles[key]
-            total = 0
-            for field, _, color in parts:
-                width = float(row[field])
-                ax.barh(i, width, left=total, color=color, height=.64)
-                total += width
-            assert total < limit
-            value = row["tasks"] if parts[0] == DEV else f"{total:.2f}"
-            for pos, label in [(1.15, value), (1.44, f"{speeds[key]:.3f}×")]:
-                ax.text(pos, i, label, transform=ax.get_yaxis_transform(), color=INK,
-                        ha="center", va="center", fontsize=7.5)
-    fig.legend(handles=[Patch(color=c, label=s) for _, s, c in parts],
-               loc="upper center", ncol=len(parts), frameon=False, fontsize=8,
-               handlelength=1.3, labelcolor=INK, handletextpad=.4, borderaxespad=.05)
-    fig.supxlabel("Time (ms)", fontsize=8, color=INK, y=.002)
+        ax.spines[:].set_visible(False)
+        ax.tick_params(length=0, pad=3, labelsize=7.5, colors=INK)
+    fig.legend(handles=[Patch(color=c, label=s) for _, s, c in PARTS],
+               loc="upper center", ncol=4, frameon=False, fontsize=8,
+               handlelength=1.2, labelcolor=INK, handletextpad=.4, columnspacing=1.4)
+    fig.supxlabel("Share of step time (%)", fontsize=8.5, color=INK, y=.007)
     svg = HERE / "figs" / f"{name}.svg"
     fig.savefig(svg, metadata={"Date": None})
     svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
-    fig.savefig(HERE.parent / "latex" / "figs" / f"{name}.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    with mpl.rc_context({"svg.hashsalt": "jit-performance", "pdf.fonttype": 42}):
-        plot("device-scheduling", SCHEDULING, [DEV, GAP])
-        plot("runtime-overheads", OVERHEADS, [PRE, DEV, GAP, POST])
+    with mpl.rc_context({"svg.hashsalt": "jit-performance"}):
+        plot("device-scheduling", [("resnet50", "ResNet-50"), ("speech_transformer", "Speech Transformer")])
+        plot("runtime-overheads", [("alexnet", "AlexNet"), ("dcgan", "DCGAN"), ("hf_Bert", "BERT")])

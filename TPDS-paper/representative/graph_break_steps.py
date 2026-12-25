@@ -18,10 +18,11 @@ def steps(batch, row):
             start = ns(event["ts"])
             windows[int(match[1])] = start, start + ns(event["dur"])
         elif name == EVENTS["pi_run"] or name.startswith(EVENTS["frontend"]):
-            events.append((ns(event["ts"]), "G" if name == EVENTS["pi_run"] else "F"))
+            events.append((ns(event["ts"]), "G" if name == EVENTS["pi_run"] else "F:" + name.split("::")[-1]))
     kernels = read(path.parent / "kernel_details.csv")
     for i, (start, end) in sorted(windows.items()):
-        sequence = "".join(tag for t, tag in sorted(events) if start <= t < end)
+        ordered = [tag for t, tag in sorted(events) if start <= t < end]
+        sequence = "".join(tag[0] for tag in ordered)
         tasks = []
         for k in kernels:
             if int(k["Step ID"]) == i:
@@ -37,7 +38,7 @@ def steps(batch, row):
                 gaps.append(a - last)
             last = b if last is None else max(last, b)
         yield dict(case=row["case"], config=row["config"], step=i,
-                   host_order_G_graph_F_frontend=sequence, tasks=len(tasks),
+                   host_order_G_graph_F_frontend=sequence, host_events=" | ".join(ordered), tasks=len(tasks),
                    gap_ms=sum(gaps) / 1e6, gaps_ms_in_time_order=json.dumps([v / 1e6 for v in gaps]))
 
 
@@ -47,7 +48,7 @@ def main():
         expected = {(x["case"], x["config"], int(x["step"])): x
                     for x in read(HERE / f"{prefix}-steps.csv") if x["stage"] == "steady"}
         for r in read(HERE / f"{prefix}-selected.csv"):
-            if r["case"] not in CASES or r["config"] not in ("ast_O1", "bytecode_O1") or r["stage"] != "steady":
+            if r["case"] not in CASES or r["stage"] != "steady":
                 continue
             for d in steps(batch, r):
                 ref = expected[d["case"], d["config"], d["step"]]
@@ -55,7 +56,7 @@ def main():
                 for tag, field in [("G", "pi_run_count"), ("F", "frontend_count")]:
                     assert d["host_order_G_graph_F_frontend"].count(tag) == int(ref[field])
                 rows.append(d)
-    assert len(rows) == len(CASES) * 2 * 10
+    assert len(rows) == len(CASES) * 7 * 10
     write("graph-break-steps.csv", rows)
 
 
