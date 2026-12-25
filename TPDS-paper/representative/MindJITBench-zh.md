@@ -346,7 +346,7 @@ ResNet-50 在两档的后端图中均保留了 53 个卷积、53 个 `BNInfer` �
 
 #### 4.3.3 Device Task Scheduling and End-to-End Latency
 
-Qwen3 的设备任务数和稳态延迟随优化等级同时下降。切换捕获前端时，两者却可能向相反方向变化。表 7 对比了两个子图从 AST 切换至 Bytecode 后的变化。
+表 7 对比了两个子图从 AST 切换至 Bytecode 后的变化。
 
 **表 7　O1 下子图的稳态延迟与任务调度特征。** 首任务前与任务间隙两列分别给出对应阶段在时间线中的占比。`PIJitRunGraph` 仅适用于 Bytecode，表中用“—”表示不适用。[稳态延迟](all-metrics.csv) · [调度事件](profile6-selected.csv)
 
@@ -365,9 +365,7 @@ MQA 和 CBAM Block 均未通过 Bytecode 严格整图检查，但在默认模式
 
 **图 11　O1 下三个模型的时间线组成与稳态加速比。** 条形按各阶段在时间线中的占比绘制，右侧数值为相对 PyNative 的稳态加速比。[分阶段事件](profile6-selected.csv) · [稳态加速比](all-metrics.csv)
 
-设备任务间隙的缩短可以在任务数量未减少的情况下带来稳态加速。 如图 11 所示，从 PyNative 切换到 AST-O1 后，ResNet-50 和 ResNet-152 分别省去了 212 和 620 个紧随 BNInfer 的 TensorMove 任务，获得 2.457× 和 1.899× 加速。相比之下，Speech Transformer 的设备任务数从 123 个增加至 129 个，设备活动时间变化不足 0.1%，任务间隙总时长却缩短了 64.7%，稳态加速比达到 2.120×。对三个模型逐一检查，AST-O1 在 10 个稳态步中的最大任务间隙总时长均低于 PyNative 的最小值。[逐步调度记录](profile6-steps.csv)
-
-上述结果表明，设备任务数量的减少既非获得稳态加速的必要条件，也非充分条件。任务之间的衔接效率以及主机端的任务组织方式同样影响端到端性能。
+设备任务间隙的缩短可以在任务数量未减少的情况下带来稳态加速。 如图 11 所示，从 PyNative 切换到 AST-O1 后，ResNet-50 和 ResNet-152 分别省去了 212 和 620 个紧随 BNInfer 的 TensorMove 任务，获得 2.457× 和 1.899× 加速。相比之下，Speech Transformer 的设备任务数从 123 个增加至 129 个，设备活动时间变化不足 0.1%，任务间隙总时长却缩短了 64.7%，稳态加速比达到 2.120×。[逐步调度记录](profile6-steps.csv)
 
 #### 4.3.4 Runtime Overheads Limiting JIT Speedup
 
