@@ -31,14 +31,19 @@ def color(c):
 
 def save(fig, name):
     path = OUT / (name + ".svg")
-    fig.savefig(path, metadata={"Date": None}, bbox_inches="tight", pad_inches=.045)
+    fig.savefig(path, metadata={"Date": None}, bbox_inches=None)
     path.write_text("\n".join(line.rstrip() for line in path.read_text().splitlines()) + "\n")
     plt.close(fig)
 
 
+# 210 mm page, 18.1 mm side margins, 18 pt column gap.
+DOUBLE = (210 - 2*18.1)/25.4
+SINGLE = (DOUBLE - 18/72.27)/2
+
+
 def first(rows):
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.25), gridspec_kw={"width_ratios": [7, 6]})
-    fig.subplots_adjust(wspace=.23)
+    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.48))
+    fig.subplots_adjust(left=.19, right=.99, bottom=.065, top=.93, hspace=.44)
     rng = np.random.default_rng(44)
     for i, (ax, key, title) in enumerate(zip(axes, ["first_ms", "extra_first_ms"],
             ["(a) First-invocation latency", "(b) Additional first-invocation cost"])):
@@ -50,12 +55,12 @@ def first(rows):
         cfgs = CONFIGS[i:]
         for j, c in enumerate(cfgs):
             y = [float(r[key])/1000 for r in rows if r["config"] == c]
-            ax.scatter(j+rng.uniform(-.23, .23, len(y)), y, color=color(c), s=5,
+            ax.scatter(j+rng.uniform(-.23, .23, len(y)), y, color=color(c), s=4,
                        alpha=.48, linewidths=0, zorder=2)
             ax.boxplot(y, positions=[j], widths=.58, showfliers=False, manage_ticks=False,
                        zorder=3, medianprops=dict(color=INK, linewidth=1.3),
                        **{k+"props": dict(color=INK, linewidth=.75) for k in ("box","whisker","cap")})
-        ax.set_xticks(range(len(cfgs)), [label(c) for c in cfgs], rotation=30, ha="right")
+        ax.set_xticks(range(len(cfgs)), ["PN" if c=="eager" else c[0].upper()+c[-1] for c in cfgs])
         ax.set_xlim(-.55, len(cfgs)-.45)
         ax.set_ylim(.085 if not i else .01, 600)
     save(fig, "first-call")
@@ -64,47 +69,49 @@ def first(rows):
 def scale(ax, xlabel):
     ax.set_xscale("log")
     ax.set_xlim(95, 35000)
-    ax.set_xticks([100, 300, 1000, 3000, 10000, 30000], ["100","300","1,000","3,000","10,000","30,000"])
+    ax.set_xticks([100, 300, 1000, 3000, 10000, 30000], ["100","300","1k","3k","10k","30k"])
     ax.set_xlabel(xlabel)
     ax.minorticks_off()
     ax.grid()
 
 
 def coverage(finite, n):
-    fig, ax = plt.subplots(figsize=(5.55, 2.28))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.27))
+    fig.subplots_adjust(left=.16,right=.85,bottom=.22,top=.78)
     scale(ax, "Calls after the first invocation, k")
     for c in CONFIGS[1:]:
         k = sorted(int(r["estimated_extra_calls"]) for r in finite if r["config"] == c)
         ax.step([95, *k, 35000], np.r_[0, np.arange(1,len(k)+1),len(k)]*100/n,
                 where="post", color=color(c), label=label(c),
-                ls="--" if c.endswith("0") else "-", lw=1.25, alpha=.9)
+                ls="--" if c.endswith("0") else "-", lw=1.05, alpha=.9)
         if c.endswith("1"):
             ax.text(38000, len(k)*100/n, f"{len(k)/n:.1%}", va="center", color=color(c))
-    ax.set(ylim=(0,61), ylabel="Models reaching break-even (%)")
-    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1), frameon=False)
+    ax.set(ylim=(0,61), ylabel="Break-even coverage (%)")
+    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(.50,1), frameon=False, columnspacing=.85, handlelength=1.6, handletextpad=.35, fontsize=7.5)
     save(fig, "break-even")
 
 
 def tradeoff(finite):
-    fig, ax = plt.subplots(figsize=(4.95, 2.55))
+    fig, ax = plt.subplots(figsize=(SINGLE, 2.48))
+    fig.subplots_adjust(left=.16,right=.95,bottom=.20,top=.80)
     ax.set(xscale="log", yscale="log", xlim=(.09,110), ylim=(.22,80),
-           xlabel="Time saved per steady-state call, D (ms)", ylabel="Additional first-call cost, H (s)")
+           xlabel="Steady-state saving, D (ms)", ylabel="Additional cost, H (s)")
     ax.set_xticks([.1,1,10,100], ["0.1","1","10","100"])
     ax.minorticks_off()
     ax.grid()
     for k in (100, 1000, 10000):
         x = np.array([.09,110])
         ax.plot(x,x*k/1000,ls=":",lw=1,color="#76879a")
-        t = 45 if k==100 else 4 if k==1000 else .23
-        ax.text(t,t*k/1000,f"{k:,} calls",rotation=30,va="bottom",ha="center",color="#52647b",
+        t = 17 if k==100 else .42 if k==1000 else 3.6
+        ax.text(t,t*k/1000,f"{k:,}",fontsize=7,rotation=34,va="center",ha="center",color="#52647b",
                 bbox=dict(facecolor="white",edgecolor="none",pad=.25))
     for c in CONFIGS[1:]:
         group = [r for r in finite if r["config"] == c]
         ax.scatter([float(r["saving_per_call_ms"]) for r in group],
                    [float(r["extra_first_ms"])/1000 for r in group],
-                   marker="o" if c.endswith("0") else "^", s=17, lw=.8, edgecolor=color(c),
+                   marker="o" if c.endswith("0") else "^", s=11, lw=.65, edgecolor=color(c),
                    facecolor="none" if c.endswith("0") else color(c), alpha=.8, label=label(c))
-    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1), frameon=False, handletextpad=.1)
+    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(.5,1), frameon=False, handletextpad=.1, columnspacing=.9, handlelength=1, fontsize=7.5)
     save(fig, "cost-saving")
 
 
@@ -146,7 +153,8 @@ def check_budgets(rows, models):
 
 
 def budget(models):
-    fig, ax = plt.subplots(figsize=(5.4,2.2))
+    fig, ax = plt.subplots(figsize=(SINGLE,2.03))
+    fig.subplots_adjust(left=.16,right=.95,bottom=.24,top=.94)
     scale(ax, "Total calls, N")
     thresholds = sorted(s[1][0] for s in models.values() if len(s)>1)
     ax.step([95,*thresholds,35000], [0,*range(1,len(thresholds)+1),len(thresholds)],
@@ -157,35 +165,38 @@ def budget(models):
         count = sum(t<=n for t in thresholds)
         ax.vlines(n,0,count,colors="#8193a7",lw=.8,linestyles="--")
         ax.scatter(n,count, color=MODES["AST"], s=17, zorder=4)
-        ax.annotate(f"{count} / 69", (n,count), xytext=(-5,4), textcoords="offset points",
-                    ha="right", weight="bold")
+        ax.annotate(f"{count}/69", (n,count), xytext=(-5,4), textcoords="offset points",
+                    ha="right", weight="bold", fontsize=7.2)
     save(fig,"budget")
 
 
 def ranges(models):
     names = dict(zip(
         "BERT_pytorch LearningToPaint dcgan densenet121 hf_Bert hf_DistilBert hf_GPT2 hf_Roberta_base mnasnet1_0 mobilenet_v2 mobilenet_v3_large modded_nanogpt nanogpt phlippe_densenet phlippe_resnet pytorch_CycleGAN_and_pix2pix pytorch_stargan pytorch_unet resnet152 resnet18 resnet50 resnext50_32x4d shufflenet_v2_x1_0 simple_gpt speech_transformer squeezenet1_1 timm_efficientnet timm_regnet timm_resnest timm_vision_transformer timm_vovnet torch_multimodal_clip qwen3 repvgg_a2 T5ForConditionalGeneration".split(),
-        "BERT (PyTorch)|LearningToPaint|DCGAN|DenseNet-121|BERT|DistilBERT|GPT-2|RoBERTa-base|MNASNet|MobileNetV2|MobileNetV3-Large|Modded nanoGPT|nanoGPT|DenseNet|ResNet|CycleGAN and Pix2Pix|StarGAN|U-Net|ResNet-152|ResNet-18|ResNet-50|ResNeXt-50|ShuffleNetV2|Simple GPT|Speech Transformer|SqueezeNet|EfficientNet|RegNet|ResNeSt|Vision Transformer|VoVNet|Multimodal CLIP|Qwen3-0.6B|RepVGG-A2|T5 (HF)".split("|"),strict=True))
+        "BERT (PT)|L2Paint|DCGAN|DenseNet-121|BERT|DistilBERT|GPT-2|RoBERTa-base|MNASNet|MobileNetV2|MobileNetV3-L|Mod. nanoGPT|nanoGPT|DenseNet|ResNet|Cycle+P2P|StarGAN|U-Net|ResNet-152|ResNet-18|ResNet-50|ResNeXt-50|ShuffleNetV2|Simple GPT|Speech TF|SqueezeNet|EfficientNet|RegNet|ResNeSt|ViT|VoVNet|CLIP|Qwen3-0.6B|RepVGG-A2|T5 (HF)".split("|"),strict=True))
+    names["Phi-4-mini-instruct"] = "Phi-4-mini"
     palette = {"eager":"#d5dfe9","ast_O0":"#69addd","ast_O1":"#174e83","trace_O1":MODES["Trace"]}
     cases = sorted(((s[1][0],w,s) for w,s in models.items() if len(s)>1))
-    cases.append((None, f"Other {len(models)-len(cases)} models", [(1,"eager")]))
-    fig, axes = plt.subplots(1,2,figsize=(7.16,3.95))
-    fig.subplots_adjust(left=.18,right=.90,wspace=1.38)
-    for ax, group in zip(axes,[cases[:20],cases[20:]]):
-        ax.set(xscale="log", xlim=(100,30000),ylim=(19.6,-.6))
-        ax.set_xticks([100,1000,10000,30000],["100","1k","10k","30k"])
-        ax.set_yticks(range(20),[names.get(w.split("/")[-1],w.split("/")[-1]) for _,w,_ in group])
-        ax.tick_params(labelsize=6.7)
+    assert len(cases) == 39
+    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.72))
+    fig.subplots_adjust(left=.111, right=.885, bottom=.17, top=.81, wspace=1.98)
+    for ax, start_idx in zip(axes, (0,13,26)):
+        group = cases[start_idx:start_idx+13]
+        ax.set(xscale="log", xlim=(100,30000),ylim=(12.6,-.6))
+        ax.set_xticks([100,1000,30000],["100","1k","30k"])
+        ax.set_yticks(range(13),[names.get(w.split("/")[-1],w.split("/")[-1]) for _,w,_ in group])
+        ax.tick_params(labelsize=6.6)
         ax.minorticks_off()
         ax.grid(axis="x")
-        for x,t in [(1.31,"First"),(1.68,"Next")]:
-            ax.text(x,-.93,t,transform=ax.get_yaxis_transform(),ha="right",weight="bold",fontsize=6.7)
+        columns = (1.49, 1.90) if start_idx == 26 else (1.39, 1.85)
+        for x,t in zip(columns, ("First","Next")):
+            ax.text(x,-.93,t,transform=ax.get_yaxis_transform(),ha="right",weight="bold",fontsize=6.6)
         for i,(_,w,s) in enumerate(group):
             for (start,c),(end,_) in zip(s,s[1:]+[(30000,None)]):
                 ax.barh(i,end-start,left=start,color=palette[c],height=.74)
-            for j,x in enumerate((1.31,1.68),1):
+            for j,x in enumerate(columns,1):
                 ax.text(x,i,f"{s[j][0]:,}" if len(s)>j else "–",ha="right",va="center",
-                        transform=ax.get_yaxis_transform(),fontsize=6.7)
+                        transform=ax.get_yaxis_transform(),fontsize=6.6)
     fig.legend(handles=[Patch(color=v,label=label(c)) for c,v in palette.items()],
                loc="upper center",ncol=4,frameon=False)
     fig.supxlabel("Total calls, N",fontsize=8,y=.005)
