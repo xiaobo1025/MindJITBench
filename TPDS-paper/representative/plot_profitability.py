@@ -42,27 +42,28 @@ SINGLE = (DOUBLE - 18/72.27)/2
 
 
 def first(rows):
-    fig, axes = plt.subplots(2, 1, figsize=(SINGLE, 3.48))
-    fig.subplots_adjust(left=.19, right=.99, bottom=.065, top=.93, hspace=.44)
+    fig, axes = plt.subplots(1, 2, figsize=(SINGLE, 1.68), sharey=True,
+                             gridspec_kw={"width_ratios": [7, 6]})
+    fig.subplots_adjust(left=.114, right=.994, bottom=.122, top=.836, wspace=.11)
     rng = np.random.default_rng(44)
     for i, (ax, key, title) in enumerate(zip(axes, ["first_ms", "extra_first_ms"],
-            ["(a) First-invocation latency", "(b) Additional first-invocation cost"])):
+            ["(a) First call, $F$ (s)", "(b) Extra cost, $H$ (s)"])):
         ax.set_yscale("log")
-        ax.set_title(title, weight="bold")
+        ax.set_title(title, weight="bold", fontsize=7.3, pad=5)
         ax.minorticks_off()
         ax.grid(axis="y")
-        ax.set_ylabel("Seconds")
+        ax.tick_params(labelsize=7, pad=2)
         cfgs = CONFIGS[i:]
         for j, c in enumerate(cfgs):
             y = [float(r[key])/1000 for r in rows if r["config"] == c]
-            ax.scatter(j+rng.uniform(-.23, .23, len(y)), y, color=color(c), s=4,
-                       alpha=.48, linewidths=0, zorder=2)
-            ax.boxplot(y, positions=[j], widths=.58, showfliers=False, manage_ticks=False,
-                       zorder=3, medianprops=dict(color=INK, linewidth=1.3),
-                       **{k+"props": dict(color=INK, linewidth=.75) for k in ("box","whisker","cap")})
+            ax.scatter(j+rng.uniform(-.26, .26, len(y)), y, color=color(c), s=2.8,
+                       alpha=.47, linewidths=0, zorder=2)
+            ax.boxplot(y, positions=[j], widths=.41, showfliers=False, manage_ticks=False,
+                       zorder=3, medianprops=dict(color=INK, linewidth=.95),
+                       **{k+"props": dict(color=INK, linewidth=.58) for k in ("box","whisker","cap")})
         ax.set_xticks(range(len(cfgs)), ["PN" if c=="eager" else c[0].upper()+c[-1] for c in cfgs])
         ax.set_xlim(-.55, len(cfgs)-.45)
-        ax.set_ylim(.085 if not i else .01, 600)
+        ax.set_ylim(.01, 600)
     save(fig, "first-call")
 
 
@@ -175,31 +176,46 @@ def ranges(models):
         "BERT_pytorch LearningToPaint dcgan densenet121 hf_Bert hf_DistilBert hf_GPT2 hf_Roberta_base mnasnet1_0 mobilenet_v2 mobilenet_v3_large modded_nanogpt nanogpt phlippe_densenet phlippe_resnet pytorch_CycleGAN_and_pix2pix pytorch_stargan pytorch_unet resnet152 resnet18 resnet50 resnext50_32x4d shufflenet_v2_x1_0 simple_gpt speech_transformer squeezenet1_1 timm_efficientnet timm_regnet timm_resnest timm_vision_transformer timm_vovnet torch_multimodal_clip qwen3 repvgg_a2 T5ForConditionalGeneration".split(),
         "BERT (PT)|L2Paint|DCGAN|DenseNet-121|BERT|DistilBERT|GPT-2|RoBERTa-base|MNASNet|MobileNetV2|MobileNetV3-L|Mod. nanoGPT|nanoGPT|DenseNet|ResNet|Cycle+P2P|StarGAN|U-Net|ResNet-152|ResNet-18|ResNet-50|ResNeXt-50|ShuffleNetV2|Simple GPT|Speech TF|SqueezeNet|EfficientNet|RegNet|ResNeSt|ViT|VoVNet|CLIP|Qwen3-0.6B|RepVGG-A2|T5 (HF)".split("|"),strict=True))
     names["Phi-4-mini-instruct"] = "Phi-4-mini"
-    palette = {"eager":"#d5dfe9","ast_O0":"#69addd","ast_O1":"#174e83","trace_O1":MODES["Trace"]}
+    palette = {"eager":"#828895","ast_O0":"#69addd","ast_O1":"#174e83","trace_O1":MODES["Trace"]}
     cases = sorted(((s[1][0],w,s) for w,s in models.items() if len(s)>1))
     assert len(cases) == 39
-    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.72))
-    fig.subplots_adjust(left=.111, right=.885, bottom=.17, top=.81, wspace=1.98)
-    for ax, start_idx in zip(axes, (0,13,26)):
-        group = cases[start_idx:start_idx+13]
-        ax.set(xscale="log", xlim=(100,30000),ylim=(12.6,-.6))
-        ax.set_xticks([100,1000,30000],["100","1k","30k"])
-        ax.set_yticks(range(13),[names.get(w.split("/")[-1],w.split("/")[-1]) for _,w,_ in group])
-        ax.tick_params(labelsize=6.6)
+    # Align the three panels in physical points at the manuscript text width.
+    width = DOUBLE * 72
+    fig = plt.figure(figsize=(DOUBLE, 3.12))
+    panel = width / 3
+    for col in range(3):
+        group = cases[13*col:13*(col+1)]
+        bar_width = 58
+        offset = 55 if col == 2 else 59
+        ax = fig.add_axes([(panel*col+offset)/width, .066, bar_width/width, .754])
+        ax.set(xscale="log", xlim=(100,30000), ylim=(12.5,-.5))
+        ax.set_xticks([100,1000,30000], ["100","1k","30k"])
+        ax.set_yticks([])
+        ax.tick_params(labelsize=7, pad=3)
         ax.minorticks_off()
-        ax.grid(axis="x")
-        columns = (1.49, 1.90) if start_idx == 26 else (1.39, 1.85)
-        for x,t in zip(columns, ("First","Next")):
-            ax.text(x,-.93,t,transform=ax.get_yaxis_transform(),ha="right",weight="bold",fontsize=6.6)
+        ax.grid(axis="x", linewidth=.5)
+        trans = ax.get_yaxis_transform()
+        left = (3-offset)/bar_width
+        first_x = ((140 if col == 2 else 135)-offset)/bar_width
+        right = (162-offset)/bar_width
+        for x, title, align in [(left,"Model","left"),(.5,"Calls, $N$","center"),
+                                (first_x,"First","right"),(right,"Next","right")]:
+            ax.text(x,-1.13,title,transform=trans,ha=align,va="center",weight="bold",fontsize=7)
+        for y in (-.5,12.5):
+            ax.plot([left,right],[y,y],transform=trans,clip_on=False,color="#8494a6",lw=.55)
         for i,(_,w,s) in enumerate(group):
+            if i % 2:
+                ax.axhspan(i-.5,i+.5,xmin=left,xmax=right,clip_on=False,color="#f2f5f8",
+                           linewidth=0,zorder=-1)
+            key = w.split("/")[-1]
+            ax.text(left,i,names.get(key,key),transform=trans,ha="left",va="center",fontsize=7)
             for (start,c),(end,_) in zip(s,s[1:]+[(30000,None)]):
-                ax.barh(i,end-start,left=start,color=palette[c],height=.74)
-            for j,x in enumerate(columns,1):
-                ax.text(x,i,f"{s[j][0]:,}" if len(s)>j else "–",ha="right",va="center",
-                        transform=ax.get_yaxis_transform(),fontsize=6.6)
+                ax.barh(i,end-start,left=start,color=palette[c],height=.62)
+            for j,x in enumerate((first_x,right),1):
+                ax.text(x,i,str(s[j][0]) if len(s)>j else "–",ha="right",va="center",
+                        color=INK if len(s)>j else "#97a5b4",transform=trans,fontsize=7)
     fig.legend(handles=[Patch(color=v,label=label(c)) for c,v in palette.items()],
-               loc="upper center",ncol=4,frameon=False)
-    fig.supxlabel("Total calls, N",fontsize=8,y=.005)
+               loc="upper center",ncol=4,frameon=False,fontsize=8.5,handlelength=1.6)
     save(fig,"ranges")
 
 
