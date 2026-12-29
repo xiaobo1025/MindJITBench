@@ -530,19 +530,19 @@ K_{w,c}=\left\lceil\frac{H_{w,c}}{L_{w,p}(1-1/S_{w,c})}\right\rceil .
 
 **判断是否启用 JIT 的收益。** 简化策略保留了稳态最快的 JIT 配置，只在该配置与 PyNative 之间比较预计累计耗时。在 250 次预算下，这一判断将 69 个模型中的最大预计耗时增量从 72.95% 降至 1.80%。在其余三个预算下，简化策略的最大增量均不超过 1.35%。这说明，在所测模型和四个预算下，判断是否启用 JIT 比进一步区分 JIT 配置对降低最大累计耗时损失的作用更大。
 
-## Case Study
+## 5 Case Study
 
 // todo
 
-## 5 Discusiion
+## 6 Discusiion
 
 // todo
 
-## 6 Related Work
+## 7 Related Work
 
 // TODO
 
-## 7 Conclusion
+## 8 Conclusion
 
 // todo
 
