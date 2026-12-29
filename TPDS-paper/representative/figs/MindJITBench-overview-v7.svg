@@ -1,0 +1,548 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504pt" height="288.79200000000003pt" viewBox="0 0 1000 573" stroke-linejoin="round" stroke-linecap="round"><title>MindJITBench — benchmark overview</title><desc>Paired PyNative and JIT runs on Ascend. The two execution paths share inputs. Graph capture and execution status inform applicability. Host timing and profiling characterize performance. SiLU and Mul illustrate optional fusion, and a schematic timeline relates host dispatch to NPU activity. Offline analysis uses first-call and steady-state latencies to estimate break-even and select a configuration.</desc>
+<rect x="0" y="0" width="1000" height="573" rx="0" fill="#fff" stroke="none" stroke-width="0"/>
+<g id="workloads">
+<text x="290" y="23" font-family="Arial, Liberation Sans, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#20262D">Multi-granularity workloads</text>
+<text x="793" y="23" font-family="Arial, Liberation Sans, sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#20262D">Execution configurations</text>
+<path d="M10 32H569 M592 32H990" fill="none" stroke="#20262D" stroke-width="1.8" />
+<path d="M181 43V118 M361 43V118 M580 10V129" fill="none" stroke="#9DA7B0" stroke-width="1.05" />
+<text x="94" y="54" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#20262D">Operators</text>
+<text x="270" y="54" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#20262D">Subgraphs</text>
+<text x="462" y="54" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#20262D">Models</text>
+<rect x="30" y="65" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="30" y="75" width="8.7" height="8.7" rx="0" fill="#6487AB" stroke="none" stroke-width="0"/>
+<rect x="30" y="85" width="8.7" height="8.7" rx="0" fill="#9EB6CE" stroke="none" stroke-width="0"/>
+<rect x="40" y="65" width="8.7" height="8.7" rx="0" fill="#9EB6CE" stroke="none" stroke-width="0"/>
+<rect x="40" y="75" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="40" y="85" width="8.7" height="8.7" rx="0" fill="#6487AB" stroke="none" stroke-width="0"/>
+<rect x="50" y="65" width="8.7" height="8.7" rx="0" fill="#6487AB" stroke="none" stroke-width="0"/>
+<rect x="50" y="75" width="8.7" height="8.7" rx="0" fill="#9EB6CE" stroke="none" stroke-width="0"/>
+<rect x="50" y="85" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="80" y="65" width="8.7" height="8.7" rx="0" fill="#C7D6E5" stroke="none" stroke-width="0"/>
+<rect x="80" y="75" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="80" y="85" width="8.7" height="8.7" rx="0" fill="#7796B5" stroke="none" stroke-width="0"/>
+<rect x="90" y="65" width="8.7" height="8.7" rx="0" fill="#7796B5" stroke="none" stroke-width="0"/>
+<rect x="90" y="75" width="8.7" height="8.7" rx="0" fill="#C7D6E5" stroke="none" stroke-width="0"/>
+<rect x="90" y="85" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="100" y="65" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="100" y="75" width="8.7" height="8.7" rx="0" fill="#7796B5" stroke="none" stroke-width="0"/>
+<rect x="100" y="85" width="8.7" height="8.7" rx="0" fill="#C7D6E5" stroke="none" stroke-width="0"/>
+<rect x="130" y="65" width="8.7" height="8.7" rx="0" fill="#87A4C1" stroke="none" stroke-width="0"/>
+<rect x="130" y="75" width="8.7" height="8.7" rx="0" fill="#BBCDE0" stroke="none" stroke-width="0"/>
+<rect x="130" y="85" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="140" y="65" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="140" y="75" width="8.7" height="8.7" rx="0" fill="#87A4C1" stroke="none" stroke-width="0"/>
+<rect x="140" y="85" width="8.7" height="8.7" rx="0" fill="#BBCDE0" stroke="none" stroke-width="0"/>
+<rect x="150" y="65" width="8.7" height="8.7" rx="0" fill="#BBCDE0" stroke="none" stroke-width="0"/>
+<rect x="150" y="75" width="8.7" height="8.7" rx="0" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="150" y="85" width="8.7" height="8.7" rx="0" fill="#87A4C1" stroke="none" stroke-width="0"/>
+<text x="69" y="86" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#20262D">×</text>
+<text x="119" y="85" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#20262D">=</text>
+<text x="94" y="118" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#4E5864">Types × input sizes</text>
+<path d="M206 80H218L241 66H285L312 80H329 M218 80L241 94H285L312 80" fill="none" stroke="#355982" stroke-width="1.8" />
+<rect x="231" y="60" width="21" height="12" rx="2" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<rect x="231" y="88" width="21" height="12" rx="2" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<rect x="276" y="60" width="21" height="12" rx="2" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<rect x="276" y="88" width="21" height="12" rx="2" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<circle cx="218" cy="80" r="4" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="312" cy="80" r="7" fill="#fff" stroke="#355982" stroke-width="1.6"/>
+<path d="M308 80H316 M312 76V84" fill="none" stroke="#355982" stroke-width="1.4" />
+<text x="270" y="118" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#4E5864">Residual, attention</text>
+<path d="M381 70l9 -8v27l-9 8Z" fill="#dce7f3" stroke="#355982" stroke-width="1.3" />
+<path d="M391 72l9 -8v27l-9 8Z" fill="#a8bfd7" stroke="#355982" stroke-width="1.3" />
+<path d="M401 74l9 -8v27l-9 8Z" fill="#7695b6" stroke="#355982" stroke-width="1.3" />
+<path d="M430 70L453 63" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M430 70L433 90" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M430 70L449 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M453 63L470 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M453 63L449 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M470 78L458 94" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M470 78L449 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M458 94L433 90" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M458 94L449 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<path d="M433 90L449 78" fill="none" stroke="#355982" stroke-width="1.35" />
+<circle cx="430" cy="70" r="4.7" fill="#E6EEF7" stroke="#355982" stroke-width="1.4"/>
+<circle cx="453" cy="63" r="4.7" fill="#355982" stroke="#355982" stroke-width="1.4"/>
+<circle cx="470" cy="78" r="4.7" fill="#E6EEF7" stroke="#355982" stroke-width="1.4"/>
+<circle cx="458" cy="94" r="4.7" fill="#355982" stroke="#355982" stroke-width="1.4"/>
+<circle cx="433" cy="90" r="4.7" fill="#E6EEF7" stroke="#355982" stroke-width="1.4"/>
+<circle cx="449" cy="78" r="4.7" fill="#355982" stroke="#355982" stroke-width="1.4"/>
+<path d="M536 66H551V94H536 M496 66V94 M513 66V94 M530 66V94" fill="none" stroke="#355982" stroke-width="1.3" />
+<rect x="488" y="62" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="488" y="90" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="501" y="62" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="501" y="90" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="514" y="62" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="514" y="90" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="527" y="62" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="527" y="90" width="13" height="8" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.2"/>
+<rect x="491" y="75" width="10" height="10" rx="1" fill="#fff" stroke="#355982" stroke-width="1.25"/>
+<rect x="508" y="75" width="10" height="10" rx="1" fill="#fff" stroke="#355982" stroke-width="1.25"/>
+<rect x="525" y="75" width="10" height="10" rx="1" fill="#fff" stroke="#355982" stroke-width="1.25"/>
+<text x="463" y="118" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#4E5864">CNN · GNN · Transformer</text>
+</g>
+<g id="configurations">
+<text x="737" y="51" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#20262D">O0</text>
+<text x="793" y="51" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#20262D">O1</text>
+<text x="608" y="70" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" text-anchor="start" fill="#20262D">AST</text>
+<rect x="714" y="56" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M731 65l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<rect x="770" y="56" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M787 65l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<text x="608" y="92" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" text-anchor="start" fill="#20262D">Bytecode</text>
+<rect x="714" y="78" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M731 87l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<rect x="770" y="78" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M787 87l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<text x="608" y="114" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="600" text-anchor="start" fill="#20262D">Trace</text>
+<rect x="714" y="100" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M731 109l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<rect x="770" y="100" width="46" height="18" rx="1" fill="#E6EEF7" stroke="#355982" stroke-width="1.05"/>
+<path d="M787 109l4 4l8 -9" fill="none" stroke="#355982" stroke-width="2.1" />
+<text x="837" y="92" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#20262D">+</text>
+<rect x="857" y="55" width="128" height="61" rx="2" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.1"/>
+<text x="921" y="81" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#20262D">PyNative</text>
+<text x="921" y="103" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#4E5864">Eager baseline</text>
+</g>
+<g id="paired-input">
+<path d="M10 130H569 M592 130H990" fill="none" stroke="#20262D" stroke-width="1.5" />
+<path d="M290 130L290 150L336 150" fill="none" stroke="#20262D" stroke-width="1.8" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(336 150) rotate(0)"/>
+<path d="M791 130L791 150L664 150" fill="none" stroke="#20262D" stroke-width="1.8" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(664 150) rotate(180)"/>
+<text x="500" y="156" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#20262D">Paired runs · Same inputs and state</text>
+<path d="M500 165L500 175L37 175L37 302" fill="none" stroke="#20262D" stroke-width="1.6" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(37 302) rotate(90)"/>
+</g>
+
+<g id="capture-and-eager" transform="translate(0 0)">
+<g xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.inkscape.org/namespaces/inkscape" xmlns:xlink="http://www.w3.org/1999/xlink" id="python-logo" transform="translate(12 310) scale(.46)"><defs><linearGradient id="linearGradient4689">
+      <stop style="stop-color:#5a9fd4;stop-opacity:1;" offset="0" id="stop4691" />
+      <stop style="stop-color:#306998;stop-opacity:1;" offset="1" id="stop4693" />
+    </linearGradient>
+    <linearGradient xlink:href="#linearGradient4689" id="linearGradient1478" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.562541,0,0,0.567972,-14.99112,-11.702371)" x1="26.648937" y1="20.603781" x2="135.66525" y2="114.39767" />
+    <linearGradient id="linearGradient4671">
+      <stop style="stop-color:#ffd43b;stop-opacity:1;" offset="0" id="stop4673" />
+      <stop style="stop-color:#ffe873;stop-opacity:1" offset="1" id="stop4675" />
+    </linearGradient>
+    <linearGradient xlink:href="#linearGradient4671" id="linearGradient1475" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.562541,0,0,0.567972,-14.99112,-11.702371)" x1="150.96111" y1="192.35176" x2="112.03144" y2="137.27299" />
+    </defs><path style="fill:url(#linearGradient1478);fill-opacity:1" d="M 54.918785,9.1927421e-4 C 50.335132,0.02221727 45.957846,0.41313697 42.106285,1.0946693 30.760069,3.0991731 28.700036,7.2947714 28.700035,15.032169 v 10.21875 h 26.8125 v 3.40625 h -26.8125 -10.0625 c -7.792459,0 -14.6157588,4.683717 -16.7499998,13.59375 -2.46181998,10.212966 -2.57101508,16.586023 0,27.25 1.9059283,7.937852 6.4575432,13.593748 14.2499998,13.59375 h 9.21875 v -12.25 c 0,-8.849902 7.657144,-16.656248 16.75,-16.65625 h 26.78125 c 7.454951,0 13.406253,-6.138164 13.40625,-13.625 v -25.53125 c 0,-7.2663386 -6.12998,-12.7247771 -13.40625,-13.9374997 C 64.281548,0.32794397 59.502438,-0.02037903 54.918785,9.1927421e-4 Z m -14.5,8.21875012579 c 2.769547,0 5.03125,2.2986456 5.03125,5.1249996 -2e-6,2.816336 -2.261703,5.09375 -5.03125,5.09375 -2.779476,-1e-6 -5.03125,-2.277415 -5.03125,-5.09375 -10e-7,-2.826353 2.251774,-5.1249996 5.03125,-5.1249996 z" id="path1948" />
+  <path style="fill:url(#linearGradient1475);fill-opacity:1" d="m 85.637535,28.657169 v 11.90625 c 0,9.230755 -7.825895,16.999999 -16.75,17 h -26.78125 c -7.335833,0 -13.406249,6.278483 -13.40625,13.625 v 25.531247 c 0,7.266344 6.318588,11.540324 13.40625,13.625004 8.487331,2.49561 16.626237,2.94663 26.78125,0 6.750155,-1.95439 13.406253,-5.88761 13.40625,-13.625004 V 86.500919 h -26.78125 v -3.40625 h 26.78125 13.406254 c 7.792461,0 10.696251,-5.435408 13.406241,-13.59375 2.79933,-8.398886 2.68022,-16.475776 0,-27.25 -1.92578,-7.757441 -5.60387,-13.59375 -13.406241,-13.59375 z m -15.0625,64.65625 c 2.779478,3e-6 5.03125,2.277417 5.03125,5.093747 -2e-6,2.826354 -2.251775,5.125004 -5.03125,5.125004 -2.76955,0 -5.03125,-2.29865 -5.03125,-5.125004 2e-6,-2.81633 2.261697,-5.093747 5.03125,-5.093747 z" id="path1950" />
+  </g>
+
+<text x="37.5" y="385" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#20262D">Python</text>
+
+<text x="176" y="203" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#20262D" text-anchor="middle">Graph capture</text>
+<path d="M65 336H78 M78 252V463" stroke="#20262D" stroke-width="1.7" fill="none" />
+<circle cx="78" cy="336" r="3" fill="#20262D" stroke="#20262D" stroke-width="1.4"/>
+<path d="M78 252L103 252" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(103 252) rotate(0) scale(1)"/>
+<path d="M78 357L103 357" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(103 357) rotate(0) scale(1)"/>
+<path d="M78 463L103 463" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(103 463) rotate(0) scale(1)"/>
+<g id="full-graph" transform="translate(0 7)">
+<g transform="translate(115 245) scale(0.965)">
+<rect x="-11" y="-29" width="148" height="58" rx="4" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<path d="M0 0L31 -17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M0 0L31 17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M31 -17L64 0" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M31 17L64 0" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M31 -17L95 -17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M31 17L95 17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M64 0L95 -17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M64 0L95 17" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M95 -17L126 0" fill="none" stroke="#355982" stroke-width="1.65" />
+<path d="M95 17L126 0" fill="none" stroke="#355982" stroke-width="1.65" />
+<circle cx="0" cy="0" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+<circle cx="31" cy="-17" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+<circle cx="31" cy="17" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+<circle cx="64" cy="0" r="5.1" fill="#fff" stroke="#355982" stroke-width="1.8"/>
+<circle cx="95" cy="-17" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+<circle cx="95" cy="17" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+<circle cx="126" cy="0" r="5.1" fill="#355982" stroke="#355982" stroke-width="1.8"/>
+</g>
+<text x="176" y="292" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#355982">Full graph</text>
+
+</g>
+<g id="segmented-graph" transform="translate(0 33)">
+<rect x="106" y="303" width="43" height="42" rx="4" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<path d="M112 324l15 -12l15 12l-15 12Z" fill="none" stroke="#355982" stroke-width="1.5" />
+<circle cx="112" cy="324" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="127" cy="312" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="142" cy="324" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="127" cy="336" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<rect x="204" y="303" width="43" height="42" rx="4" fill="#E6EEF7" stroke="#355982" stroke-width="1.5"/>
+<path d="M210 324l15 -12l15 12l-15 12Z" fill="none" stroke="#355982" stroke-width="1.5" />
+<circle cx="210" cy="324" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="225" cy="312" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="240" cy="324" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<circle cx="225" cy="336" r="3.25" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<path d="M149 324L160 324" fill="none" stroke="#355982" stroke-width="1.3" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#355982" transform="translate(160 324) rotate(0)"/>
+<rect x="160" y="312" width="33" height="24" rx="2" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.3"/>
+<text x="176.5" y="329" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#20262D">op</text>
+<path d="M193 324L204 324" fill="none" stroke="#355982" stroke-width="1.3" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#355982" transform="translate(204 324) rotate(0)"/>
+<text x="176" y="366" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#355982">Segmented graph</text>
+
+</g>
+<g id="eager-route" transform="translate(0 60)">
+<rect x="104" y="388" width="40" height="30" rx="2" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.25"/>
+<text x="124" y="409" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">op₁</text>
+<path d="M144 403L156 403" fill="none" stroke="#20262D" stroke-width="1.2" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(156 403) rotate(0)"/>
+<rect x="156" y="388" width="40" height="30" rx="2" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.25"/>
+<text x="176" y="409" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">op₂</text>
+<path d="M196 403L208 403" fill="none" stroke="#20262D" stroke-width="1.2" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(208 403) rotate(0)"/>
+<rect x="208" y="388" width="40" height="30" rx="2" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.25"/>
+<text x="228" y="409" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="600" text-anchor="middle" fill="#20262D">op₃</text>
+<text x="176" y="441" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" text-anchor="middle" fill="#20262D">PyNative (eager)</text>
+
+</g>
+<path d="M247 252H264V357H247" stroke="#355982" stroke-width="1.65" fill="none" />
+<circle cx="264" cy="266" r="3" fill="#355982" stroke="#355982" stroke-width="1.4"/>
+<path d="M264 266L291 266" stroke="#355982" stroke-width="1.8" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#355982" transform="translate(291 266) rotate(0) scale(1)"/>
+<path d="M248 463L278 463L278 366L291 366" stroke="#20262D" stroke-width="1.8" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(291 366) rotate(0) scale(1)"/>
+</g>
+<g id="execution" transform="translate(0 0)">
+<text x="385" y="203" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#20262D" text-anchor="middle">Execution</text>
+<g id="jit-graph-call" transform="translate(0 0)">
+<rect x="291" y="215" width="188" height="101" rx="3" fill="#F5F8FC" stroke="#355982" stroke-width="1.45"/>
+<text x="385" y="237" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="700" fill="#355982" text-anchor="middle">JIT graph call</text>
+<text x="315" y="266" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#355982" text-anchor="middle">O0</text>
+<text x="315" y="299" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="700" fill="#355982" text-anchor="middle">O1</text>
+<rect x="338" y="247" width="53" height="24" rx="3" fill="#fff" stroke="#355982" stroke-width="1.35"/>
+<text x="364.5" y="264" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#355982" text-anchor="middle">SiLU</text>
+<rect x="415" y="247" width="53" height="24" rx="3" fill="#fff" stroke="#355982" stroke-width="1.35"/>
+<text x="441.5" y="264" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#355982" text-anchor="middle">Mul</text>
+<path d="M391 259L415 259" stroke="#355982" stroke-width="1.6" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#355982" transform="translate(415 259) rotate(0) scale(1)"/>
+<rect x="338" y="280" width="130" height="25" rx="3" fill="#355982" stroke="#355982" stroke-width="1.3"/>
+<text x="403" y="298" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="700" fill="#fff" text-anchor="middle">Fused SiLU–Mul</text>
+</g>
+<g id="per-operator-dispatch" transform="translate(0 0)">
+<text x="385" y="344" font-family="Arial, Liberation Sans, sans-serif" font-size="17.5" font-weight="700" fill="#20262D" text-anchor="middle">Eager dispatch</text>
+<rect x="305" y="353" width="63" height="26" rx="3" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.3"/>
+<text x="336.5" y="371" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#20262D" text-anchor="middle">SiLU</text>
+<path d="M336.5 379L336.5 397" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(336.5 397) rotate(90) scale(1)"/>
+<rect x="402" y="353" width="63" height="26" rx="3" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.3"/>
+<text x="433.5" y="371" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="600" fill="#20262D" text-anchor="middle">Mul</text>
+<path d="M433.5 379L433.5 397" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(433.5 397) rotate(90) scale(1)"/>
+<path d="M368 366L402 366" stroke="#20262D" stroke-width="1.5" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(402 366) rotate(0) scale(1)"/>
+</g>
+<path d="M479 302L490 302L490 404L479 404" stroke="#355982" stroke-width="1.85" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#355982" transform="translate(479 404) rotate(180) scale(1)"/>
+<rect x="291" y="397" width="188" height="26" rx="3" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.25"/>
+<text x="385" y="415" font-family="Arial, Liberation Sans, sans-serif" font-size="16.3" font-weight="700" fill="#20262D" text-anchor="middle">MindSpore runtime</text>
+</g>
+<g id="measurement" transform="translate(0 0)">
+<text x="630" y="203" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="700" fill="#20262D" text-anchor="middle">Measurement</text>
+<rect x="535" y="215" width="190" height="79" rx="3" fill="#fff" stroke="#4E5864" stroke-width="1.3"/>
+<text x="630" y="237" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#20262D" text-anchor="middle">End-to-end latency</text>
+<g id="host-timing" transform="translate(0 0)">
+<circle cx="562" cy="265" r="16" fill="#fff" stroke="#355982" stroke-width="1.9"/>
+<path d="M562 249V244 M557 244H567 M574 253L577 250 M562 254V265L571 269" stroke="#355982" stroke-width="1.9" fill="none" />
+<circle cx="562" cy="265" r="1.9" fill="#355982" stroke="#355982" stroke-width="1.4"/>
+<text x="588" y="261" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="500" fill="#355982" text-anchor="start">First call (F)</text>
+<text x="588" y="282" font-family="Arial, Liberation Sans, sans-serif" font-size="16" font-weight="500" fill="#355982" text-anchor="start">Steady state (L)</text>
+</g>
+<g id="trace-analysis" transform="translate(0 0)">
+<rect x="535" y="305" width="190" height="118" rx="3" fill="#fff" stroke="#4E5864" stroke-width="1.3"/>
+<text x="630" y="327" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="700" fill="#20262D" text-anchor="middle">CPU/NPU profiling</text>
+<text x="543" y="355" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="700" fill="#4E5864" text-anchor="start">CPU</text>
+<text x="543" y="390" font-family="Arial, Liberation Sans, sans-serif" font-size="14.5" font-weight="700" fill="#4E5864" text-anchor="start">NPU</text>
+<rect x="582" y="342" width="132" height="16" rx="0" fill="#F1F3F5" stroke="none" stroke-width="0"/>
+<rect x="582" y="377" width="132" height="16" rx="0" fill="#F1F3F5" stroke="none" stroke-width="0"/>
+<rect x="583" y="342" width="24" height="16" rx="1" fill="#687682" stroke="none" stroke-width="0"/>
+<rect x="614" y="342" width="17" height="16" rx="1" fill="#687682" stroke="none" stroke-width="0"/>
+<rect x="651" y="342" width="23" height="16" rx="1" fill="#687682" stroke="none" stroke-width="0"/>
+<rect x="595" y="377" width="22" height="16" rx="1" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="622" y="377" width="18" height="16" rx="1" fill="#355982" stroke="none" stroke-width="0"/>
+<rect x="674" y="377" width="28" height="16" rx="1" fill="#355982" stroke="none" stroke-width="0"/>
+<path d="M593 358L604 376" stroke="#4E5864" stroke-width="1.25" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#4E5864" transform="translate(604 376) rotate(58.57043438516149) scale(0.78)"/>
+<path d="M621 358L630 376" stroke="#4E5864" stroke-width="1.25" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#4E5864" transform="translate(630 376) rotate(63.43494882292201) scale(0.78)"/>
+<path d="M662 358L684 376" stroke="#4E5864" stroke-width="1.25" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#4E5864" transform="translate(684 376) rotate(39.28940686250036) scale(0.78)"/>
+<rect x="640" y="377" width="34" height="16" rx="0" fill="#F4E7CC" stroke="none" stroke-width="0"/>
+<path d="M642 391l6 -12" stroke="#906021" stroke-width="0.95" fill="none" />
+<path d="M648 391l6 -12" stroke="#906021" stroke-width="0.95" fill="none" />
+<path d="M654 391l6 -12" stroke="#906021" stroke-width="0.95" fill="none" />
+<path d="M660 391l6 -12" stroke="#906021" stroke-width="0.95" fill="none" />
+<path d="M666 391l6 -12" stroke="#906021" stroke-width="0.95" fill="none" />
+<path d="M640 395V400H674V395" stroke="#906021" stroke-width="1.2" fill="none" />
+<text x="657" y="416" font-family="Arial, Liberation Sans, sans-serif" font-size="14.6" font-weight="600" fill="#906021" text-anchor="middle">Gap</text>
+</g>
+<path d="M479 416L512 416L512 282L535 282" stroke="#20262D" stroke-width="1.55" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(535 282) rotate(0) scale(1)"/>
+<path d="M479 265H502V321H506" stroke="#906021" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+<path d="M506 321C506 313 518 313 518 321" stroke="#fff" stroke-width="4.7" fill="none" />
+<path d="M506 321C506 313 518 313 518 321" stroke="#906021" stroke-width="1.6" fill="none" />
+<path d="M518 321L535 321" stroke="#906021" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#906021" transform="translate(535 321) rotate(0) scale(1)"/>
+<text x="507" y="257" font-family="Arial, Liberation Sans, sans-serif" font-size="14.8" font-weight="600" fill="#906021" text-anchor="middle">MindIR</text>
+</g>
+<g id="ascend-platform" transform="translate(0 77)">
+<rect x="291" y="390" width="434" height="51" rx="3" fill="#F2F3F4" stroke="#4E5864" stroke-width="1.3"/>
+<g transform="translate(0 -3.5)"><g id="ascend-logo" transform="translate(397 401) scale(1.52) translate(-182.65 -215.6)">
+   <g id="patch_165">
+    <path d="M 245.050911 226.168354
+L 244.189269 226.168354
+C 242.675332 226.172205 241.44644 227.393687 241.433439 228.907573
+L 241.400207 234.129646
+L 242.762694 234.129646
+L 242.762694 229.009641
+C 242.762064 228.624583 242.914586 228.25508 243.18664 227.982581
+C 243.458695 227.710081 243.827948 227.556955 244.213006 227.556955
+L 244.925107 227.568823
+C 245.743256 227.584308 246.399094 228.250691 246.401529 229.068983
+L 246.401529 234.124899
+L 247.766389 234.124899
+L 247.766389 228.876715
+C 247.76576 228.157373 247.479237 227.467778 246.969917 226.959794
+C 246.460598 226.45181 245.770253 226.167098 245.050911 226.168354
+z
+M 254.887398 223.486112
+L 254.887398 226.771271
+C 254.239804 226.179473 253.390911 225.856893 252.513728 225.869276
+C 250.282479 225.869276 248.535458 227.680386 248.535458 229.99234
+C 248.535458 232.304294 250.282479 234.13202 252.513728 234.13202
+C 253.38838 234.149825 254.237031 233.834127 254.887398 233.249015
+L 254.887398 234.065557
+L 256.264126 234.065557
+L 256.264126 223.486112
+L 254.887398 223.486112
+z
+M 252.513728 227.248378
+C 254.111208 227.248378 254.837551 228.67258 254.837551 229.99234
+C 254.837551 231.3121 254.111208 232.736302 252.513728 232.736302
+C 251.056295 232.736302 249.902692 231.530478 249.902692 229.99234
+C 249.902692 228.454202 251.0468 227.241257 252.513728 227.241257
+L 252.513728 227.248378
+z
+M 221.22639 229.28736
+L 220.751656 229.185292
+C 219.802188 228.983531 219.465127 228.710559 219.465127 228.314156
+C 219.465127 227.856038 220.098897 227.523724 220.761151 227.523724
+C 221.423405 227.523724 221.993085 227.846543 221.993085 228.406729
+L 221.993085 228.67258
+L 223.611928 228.67258
+L 223.611928 228.406729
+C 223.611928 227.011011 222.451204 226.177853 220.763524 226.177853
+C 219.163671 226.177853 217.848658 227.077474 217.848658 228.314156
+C 217.848658 229.444022 218.772016 230.165618 220.360001 230.516921
+L 220.810998 230.609494
+C 222.218584 230.906203 222.337267 231.321595 222.337267 231.703756
+C 222.337267 232.342273 221.694003 232.788523 220.775393 232.788523
+C 219.856783 232.788523 219.230134 232.254447 219.230134 231.51861
+L 219.230134 231.252759
+L 217.620786 231.252759
+L 217.620786 231.51861
+C 217.620786 233.052 218.923931 234.129646 220.787261 234.129646
+C 222.650592 234.129646 223.991715 233.111342 223.991715 231.708503
+C 223.98222 230.115771 222.657713 229.603058 221.22639 229.28736
+z
+M 234.179505 230.497932
+L 234.200868 230.609494
+C 234.445356 231.891276 235.425681 232.745797 236.641 232.745797
+C 237.545368 232.745797 238.224238 232.558277 238.656245 232.190358
+L 238.656245 232.190358
+L 238.971944 231.915012
+L 239.968885 232.911954
+L 239.581977 233.225278
+C 238.855634 233.816322 237.868187 234.115404 236.641 234.115404
+C 235.638741 234.124053 234.670633 233.751573 233.932643 233.073363
+C 233.270319 232.431027 232.864471 231.569552 232.790908 230.649847
+L 232.790908 230.649847
+L 232.776666 230.497932
+L 234.179505 230.497932
+z
+M 236.633879 226.056796
+C 237.684341 226.091623 238.687106 226.503683 239.458546 227.21752
+C 240.259725 227.969971 240.693083 229.034299 240.645381 230.132387
+L 240.645381 230.132387
+L 240.616896 230.782772
+L 237.796977 230.782772
+L 237.796977 229.420286
+L 239.166584 229.420286
+C 238.867713 228.26496 237.827229 227.456562 236.633879 227.452514
+C 235.430429 227.452514 234.450103 228.29754 234.19612 229.557959
+L 234.19612 229.557959
+L 234.174757 229.669521
+L 232.776666 229.669521
+L 232.798029 229.512859
+C 233.073375 227.480998 234.64237 226.056796 236.633879 226.056796
+z
+M 236.75731 229.465385
+L 236.75731 230.685452
+L 235.190688 230.685452
+L 235.190688 229.465385
+L 236.75731 229.465385
+z
+M 212.53876 223.379297
+L 208.062019 234.124899
+L 209.787677 234.124899
+L 211.095568 230.60712
+L 214.5635 230.60712
+L 215.880886 234.13202
+L 217.594676 234.13202
+L 213.300707 223.388791
+L 212.53876 223.379297
+z
+M 214.036545 229.182919
+L 211.641512 229.182919
+L 212.785621 226.367747
+C 212.798795 226.336715 212.830346 226.317593 212.863952 226.320273
+C 212.898059 226.317988 212.930084 226.336826 212.944657 226.367747
+L 214.036545 229.182919
+z
+M 228.822133 227.70887
+C 229.496513 227.753847 230.12058 228.081396 230.540669 228.610864
+L 230.583395 228.665459
+L 232.128654 228.665459
+L 232.033707 228.463697
+C 231.428383 227.231859 230.193868 226.433485 228.822133 226.386736
+L 228.822133 227.70887
+z
+M 226.063929 229.857041
+C 226.190484 228.817251 226.964158 227.972982 227.988975 227.756343
+L 227.988975 226.41522
+C 226.199105 226.60703 224.807781 228.060502 224.694321 229.857041
+L 226.063929 229.857041
+z
+M 230.675968 231.699008
+L 230.633242 231.760724
+C 230.032586 232.587397 228.994667 232.973112 227.99992 232.739329
+C 227.005173 232.505545 226.247719 231.697884 226.078171 230.690199
+L 224.708563 230.690199
+C 224.905578 232.703071 226.465079 234.124899 228.561029 234.124899
+C 230.210729 234.124899 231.544732 233.289367 232.121533 231.893649
+L 232.202238 231.699008
+L 230.675968 231.699008
+z
+"  style="fill: #040000"/>
+   </g>
+   <g id="patch_166">
+    <path d="M 201.297061 216.068395
+C 201.599156 215.743809 202.065616 215.630478 202.482965 215.780269
+C 202.900314 215.93006 203.188245 216.31415 203.214986 216.756759
+L 203.214986 216.756759
+L 203.241096 223.44576
+C 199.796901 224.701431 195.75929 227.452514 191.804756 231.912639
+L 191.804756 231.912639
+L 191.797635 231.922133
+L 185.799372 238.620629
+C 185.385533 239.084502 184.755657 239.292357 184.147012 239.165898
+C 183.538367 239.03944 183.043421 238.597879 182.848615 238.007548
+C 182.653809 237.417216 182.788739 236.7678 183.202578 236.303927
+L 183.202578 236.303927
+L 198.277753 219.329817
+L 201.297061 216.068395
+z
+M 195.754542 230.194102
+C 197.840998 228.553896 200.274009 227.419282 203.241096 227.730233
+L 203.241096 227.730233
+L 203.112918 235.596574
+C 203.134021 236.12887 202.839723 236.623684 202.361921 236.859249
+C 201.88412 237.094814 201.312414 237.026956 200.903031 236.686088
+L 200.903031 236.686088
+L 195.754542 230.194102
+z
+"  style="fill: #c31d20"/>
+   </g>
+  </g>
+<path d="M548 398v5 M548 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M557 398v5 M557 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M566 398v5 M566 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M575 398v5 M575 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M584 398v5 M584 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M593 398v5 M593 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M602 398v5 M602 435v5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M537 407h5 M608 407h5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M537 415h5 M608 415h5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M537 423h5 M608 423h5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<path d="M537 431h5 M608 431h5" fill="none" stroke="#4E5864" stroke-width="1.8" />
+<rect x="542" y="403" width="66" height="32" rx="2" fill="#20262D" stroke="#20262D" stroke-width="1.25"/>
+<rect x="545" y="406" width="60" height="26" rx="1" fill="#355982" stroke="#a0b1c2" stroke-width="0.9"/>
+<text x="575" y="425" font-family="Arial, Liberation Sans, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#fff">NPU</text>
+<path d="M309 404H339l7 6h15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="361" cy="410" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+<path d="M309 419H345l7 0h15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="367" cy="419" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+<path d="M309 434H351l7 -6h15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="373" cy="428" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+<path d="M708 404H678l-7 6h-15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="656" cy="410" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+<path d="M708 419H672l-7 0h-15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="650" cy="419" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+<path d="M708 434H666l-7 -6h-15" fill="none" stroke="#9DA7B0" stroke-width="1.15" />
+<circle cx="644" cy="428" r="2" fill="#9DA7B0" stroke="#9DA7B0" stroke-width="1.25"/>
+
+</g>
+</g>
+<g id="host-device-interactions" transform="translate(0 0)">
+<path d="M370 423L370 467" stroke="#20262D" stroke-width="1.8" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(370 467) rotate(90) scale(1)"/>
+<path d="M400 467L400 423" stroke="#20262D" stroke-width="1.8" fill="none" />
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#20262D" transform="translate(400 423) rotate(-90) scale(1)"/>
+<text x="361" y="445" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="500" fill="#20262D" text-anchor="end">Dispatch</text>
+<text x="409" y="457" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="500" fill="#20262D" text-anchor="start">Completion</text>
+<path d="M620 423L620 467" stroke="#906021" stroke-width="1.8" fill="none" stroke-dasharray="5 3"/>
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#906021" transform="translate(620 467) rotate(90) scale(1)"/>
+<path d="M650 467L650 423" stroke="#906021" stroke-width="1.8" fill="none" stroke-dasharray="5 3"/>
+<path d="M0 0L-7.5 -3.75V3.75Z" fill="#906021" transform="translate(650 423) rotate(-90) scale(1)"/>
+<text x="611" y="445" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="500" fill="#906021" text-anchor="end">Trace setup</text>
+<text x="659" y="457" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="500" fill="#906021" text-anchor="start">Events</text>
+</g>
+<g id="offline-cost-analysis">
+<text x="878" y="203" font-family="Arial, Liberation Sans, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#20262D">Offline cost analysis</text>
+<path d="M725 258L765 258" fill="none" stroke="#956421" stroke-width="1.9" stroke-dasharray="5 3"/>
+<path d="M0 0L-8 -4L-8 4Z" fill="#956421" transform="translate(765 258) rotate(0)"/>
+<text x="745" y="246" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="17" text-anchor="middle" fill="#956421">F, L</text>
+<rect x="765" y="215" width="224" height="115" rx="3" fill="#fff" stroke="#4E5864" stroke-width="1.3"/>
+<text x="877" y="237" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="700" text-anchor="middle" fill="#20262D">First-call overhead</text>
+<text x="877" y="262" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="18.5" text-anchor="middle" fill="#355982">H = F<tspan font-size="72%" dy="4">c</tspan><tspan dy="-4">&#8203;</tspan> − F<tspan font-size="72%" dy="4">p</tspan><tspan dy="-4">&#8203;</tspan></text>
+<path d="M779 272H975" fill="none" stroke="#9DA7B0" stroke-width="1" />
+<text x="877" y="294" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="700" text-anchor="middle" fill="#20262D">Steady-state savings</text>
+<text x="877" y="318" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="18.5" text-anchor="middle" fill="#355982">D = L<tspan font-size="72%" dy="4">p</tspan><tspan dy="-4">&#8203;</tspan> − L<tspan font-size="72%" dy="4">c</tspan><tspan dy="-4">&#8203;</tspan></text>
+<path d="M877 330L877 349" fill="none" stroke="#956421" stroke-width="1.7" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#956421" transform="translate(877 349) rotate(90)"/>
+<text x="877" y="368" font-family="Arial, Liberation Sans, sans-serif" font-size="16.5" font-weight="700" text-anchor="middle" fill="#20262D">Cumulative savings</text>
+<path d="M794 490L794 380" fill="none" stroke="#20262D" stroke-width="1.3" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(794 380) rotate(-90)"/>
+<path d="M794 490L983 490" fill="none" stroke="#20262D" stroke-width="1.3" />
+<path d="M0 0L-8 -4L-8 4Z" fill="#20262D" transform="translate(983 490) rotate(0)"/>
+<path d="M794 424H978" fill="none" stroke="#9DA7B0" stroke-width="1.2" />
+<text x="785" y="429" font-family="Arial, Liberation Sans, sans-serif" font-size="14" font-weight="400" text-anchor="end" fill="#4E5864">0</text>
+<path d="M805 462L969 380" fill="none" stroke="#355982" stroke-width="2.5" />
+<path d="M805 462L969 482" fill="none" stroke="#956421" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="805" cy="462" r="3.4" fill="#355982" stroke="#355982" stroke-width="1.25"/>
+<path d="M881 424V490" fill="none" stroke="#4E5864" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="881" cy="424" r="4.4" fill="#fff" stroke="#355982" stroke-width="2"/>
+<text x="852" y="408" font-family="Arial, Liberation Sans, sans-serif" font-size="15.5" font-weight="600" text-anchor="middle" fill="#355982">Break-even</text>
+<text x="776" y="467" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="16" text-anchor="middle" fill="#4E5864">−H</text>
+<text x="978" y="457" font-family="Arial, Liberation Sans, sans-serif" font-size="15" font-weight="600" text-anchor="end" fill="#956421">No payback</text>
+<text x="881" y="510" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="16" text-anchor="middle" fill="#20262D">1 + K</text>
+<text x="978" y="510" font-family="Times New Roman, Liberation Serif, serif" font-style="italic" font-size="16" text-anchor="middle" fill="#20262D">N</text>
+<text x="805" y="510" font-family="Times New Roman, Liberation Serif, serif" font-size="16" text-anchor="middle" fill="#20262D">1</text></g>
+
+<g id="evaluation-dimensions" transform="translate(0 69)">
+<path d="M10 458V464H131L141 470L151 464H272V458" fill="none" stroke="#20262D" stroke-width="1.65" />
+<text x="141" y="494" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#20262D">Applicability</text>
+
+<path d="M295 458V464H498.5L508.5 470L518.5 464H722V458" fill="none" stroke="#20262D" stroke-width="1.65" />
+<text x="508.5" y="494" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#20262D">Performance</text>
+
+<path d="M762 458V464H866L876 470L886 464H990V458" fill="none" stroke="#20262D" stroke-width="1.65" />
+<text x="876" y="494" font-family="Arial, Liberation Sans, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#20262D">Profitability</text>
+
+</g>
+
+</svg>
