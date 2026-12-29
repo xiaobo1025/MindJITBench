@@ -40,9 +40,17 @@
 
 （3）刻画 MindSpore JIT 在有限执行预算下的累积性能收益。 通过联合分析首次调用成本与稳态执行收益，量化不同 JIT 配置的成本摊销条件，进一步刻画不同执行预算下的累计性能及最优配置的适用区间，为实际工作负载的 JIT 配置选择提供定量指导。
 
-## 2 Background and Motivation
+## 2 Background
 
-### 2.1 PyNative and JIT Execution
+### 2.1 Ascend NPU Architecture
+
+// todo
+
+### 2.2 MindSpore Software Stack
+
+// todo
+
+### 2.3 PyNative and JIT Execution
 
 MindSpore 采用 Python 作为前端接口，并通过 C++ 运行时完成算子推导、内存准备与设备任务提交。在 PyNative 模式下，Python 程序按照其执行路径逐算子发起张量运算。一次典型的算子调用涉及 Python 接口处理、输出形状与数据类型推导、设备内存分配以及设备任务下发。
 
@@ -54,37 +62,21 @@ MindSpore 采用 Python 作为前端接口，并通过 C++ 运行时完成算子
 
 **图 1　PyNative 逐算子调度与 JIT 图级调度。** (a) PyNative 对每个算子执行推导、内存分配和任务提交。(b) 复用编译图时，主机仍需准备输入、调度计算图和处理输出。I、A 和 L 分别表示算子属性推导、内存分配和任务下发，D1–D3 表示示意性的设备任务。
 
-### 2.2 Graph Capture, Optimization, and Reuse
+### 2.4 Graph Capture, Optimization, and Reuse
 
 MindSpore 2.8.0 提供 AST、Bytecode 和 Trace 三种 JIT 图捕获方式。AST 通过解析 Python 函数的抽象语法树，结合输入信息构建计算图。Bytecode 在程序运行期间分析 Python 字节码及其执行状态，将可捕获的计算区域转换为计算图。在允许部分捕获的情况下，未能转换为计算图的程序部分可以回退至动态图逐算子执行模式，从而形成动态图与编译图相结合的执行方式。Trace 通过追踪 Python 程序的实际执行过程，记录其中的张量运算及其依赖关系，并据此构建计算图。其捕获过程依赖于实际执行路径及运行条件。
 
 MindSpore 允许通过 `fullgraph` 参数约束 AST 和 Bytecode 的图捕获行为。如果为False，jit会尽可能地尝试兼容函数中的所有Python语法。如果为True，即当启用完整图捕获要求时，无法满足捕获条件的程序将执行失败。Trace 不提供相同的完整图捕获约束机制。完成图捕获后，计算区域被表示为 MindIR，编译器可以进一步开展如算子融合等优化。MindSpore JIT 提供 O0 和 O1 两种编译优化等级。其中，O0 保留保证功能所需的优化，而 O1 进一步启用常用编译优化和自动算子融合。捕获方式决定编译器能够处理的计算区域，优化等级则影响该区域内的编译变换与最终执行计划。当后续调用满足复用条件时，框架可以复用相应产物，从而避免重复捕获与编译。
 
-### 2.3 Motivation
+## 3 Benchmark Framework
 
-//TODO
-
-MindSpore JIT 为减少主机端调度开销和实施跨算子优化提供了机会，但成功的图捕获并不必然带来稳态性能提升，而稳态性能提升也不一定能够转化为累积性能收益。如图 2 所示，我们固定编译优化等级为 O1，通过三个代表性工作负载说明评估 MindSpore JIT 实际收益时需要考虑的关键问题。
-
-![O1 下 AlexNet、CBAM Block 和 ResNet-50 的性能对比](figs/motivation.svg)
-
-**图 2　O1 下的三个动机示例。** (a) AlexNet 在 PyNative 和 AST 下的稳态延迟。(b) CBAM Block 在 AST 和 Bytecode 下的稳态延迟。(c) ResNet-50 在 PyNative 和 AST 下的 100 次调用累计耗时，包含首次调用。
-
-整图捕获不保证性能收益。如图 2(a) 所示，AlexNet 在 AST 下通过了严格整图捕获，但其默认 JIT 配置下的稳态延迟为 1.963 ms，高于 PyNative 的 1.254 ms，加速比仅为 0.639×。这一现象表明，即使计算区域能够被完整捕获，跨算子优化和主机端开销节省也可能不足以抵消图调用引入的额外成本。此外，不同捕获方式在支持的程序结构与捕获边界上存在差异。因此，需要分别评估 JIT 的执行兼容性、图捕获能力及实际执行性能。
-
-性能分析需兼顾主机侧和设备侧。如图 2(b) 所示，在 CBAM Block 中，从 AST 切换到 Bytecode 后，设备任务从 30 个减少到 27 个，稳态延迟却从 1.499 ms 增至 5.772 ms。CPU/NPU 时间线显示，Bytecode 在逐算子执行期间多次调用计算图，设备任务之间出现较长的空闲间隙。因此，JIT 性能分析需要综合考察主机侧和设备侧指标。[前向计时](all-metrics.csv) · [CPU/NPU 时间线](profile6-selected.csv)
-
-稳态性能收益不保证累计性能收益。如图 2(c) 所示，ResNet-50 在 AST 下的稳态延迟从 PyNative 的 27.579 ms 降至 11.226 ms，实现了 2.457× 的加速。然而，JIT 引入了 3.496 s 的额外首次调用开销，预计需要在首次调用之后再执行 214 次才能摊销该成本。在实测的 100 次调用中，AST 的累计耗时为 14.070 s，仍高于 PyNative 的 12.203 s。因此，仅依据稳态加速比难以判断 JIT 在实际任务中的收益，还需要联合考虑首次调用成本、稳态延迟和预期执行次数。[前向计时](all-metrics.csv)
-
-## 3 Methodology
-
-### 3.1 Benchmark Overview
+### 3.1 Overview
 
 MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基准，旨在系统性地评估不同工作负载和 JIT 配置下的适用性、执行性能以及累积性能收益。MindJITBench 从三个计算粒度组织工作负载。
 
 - **Operator-level** 涵盖 12 类常用算子，包括逐元素运算、归约、矩阵计算及数据操作等，用于评估基本计算单元在 JIT 执行下的性能表现。
 - **Subgraph-level** 涵盖 12 个神经网络子图，包括残差连接、注意力机制、门控结构以及多分支计算等，用于评估跨算子优化和图级调度带来的性能影响。
-- **Model-level** 包含 69 个模型，用于考察 JIT 在完整神经网络前向执行中的适用性和性能。
+- **Model-level** 包含 69 个模型，用于考察 JIT 在完整神经网络前向执行中的适用性和性能。模型分为 x 类，或者 x 领域的。
 
 用 $w$ 表示具体工作负载实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
 
@@ -97,13 +89,40 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 \qquad (1)
 ```
 
-对于每个工作负载，MindJITBench 在 PyNative 和六种 JIT 配置下分别进行评测。如图 3 所示，MindJITBench 通过统一的工作负载与执行协议，从三个相互关联的维度开展评估，即通过执行状态与图捕获检查评估 Applicability，通过端到端计时及 CPU/NPU 性能剖析评估 Performance，并结合首次调用成本和稳态性能评估 Profitability。
-
 ![MindJITBench 评估协议](figs/MindJITBench-overview-refined.svg)
 
 **图 3　MindJITBench 评测框架。 在统一的输入、模型状态及执行协议下，以 PyNative 为基线评估不同 JIT 配置。**
 
-### 3.2 Applicability Evaluation
+### 3.2 Workloads
+
+MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个子图，与 69 个完整模型共构成 249 个工作负载实例。每类算子分别取 14 个输入规模，覆盖从 1 到 8,192 的所有二次幂，表 1 给出了工作负载实例数及 JIT 配置，表 2 给出规模参数与实际张量形状的对应关系。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
+
+**表 1　工作负载实例与配置。** 每个实例分别测试 PyNative 和六种 JIT 配置。
+
+| 粒度 | 实例 | JIT 组合 | 覆盖范围 |
+|---|---:|---:|---|
+| 算子 | 168 | 1,008 | 12 类，每类 14 个输入规模 |
+| 子图 | 12 | 72 | 残差、门控、注意力、嵌入与多分支计算 |
+| 模型 | 69 | 414 | TorchBench 45 个、Hugging Face 15 个、TIMM 8 个及 Qwen3-0.6B |
+| 合计 | 249 | 1,494 | 加上 249 个 PyNative 基线，共 1,743 条配置记录 |
+
+**表 2　算子输入规格。** 规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$。同一参数对不同算子代表不同的输入维度。
+
+| 算子 | 张量形状与参数 |
+|---|---|
+| ReLU、NonZero、TopK | 输入 $[n]$，TopK 取 $\min(16,n)$ |
+| ReduceSum、LayerNorm、Softmax | 输入 $[32,n]$，沿末维归约或归一化 |
+| MatMul | $[128,n]$ 与 $[n,128]$ |
+| Conv2D | 输入 $[1,16,1,n]$，卷积核 $[32,16,1,3]$ |
+| Gather | 数据和索引均为 $[n,16]$，沿第 0 维取值 |
+| Transpose、Reshape | $[n,16]\rightarrow[16,n]$ |
+| Split | $[2,n]$ 沿第 0 维切分，每份长度为 1 |
+
+子图包括 ResNet block、GQA、MQA、Falcon、CBAM、DARTS、Embedding mixer、Fan-out、MoE branches、NASNet cell、SENet block 和 SwiGLU，保留多算子之间的实际数据依赖。GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。
+
+69 个模型包括 TorchBench、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
+
+#### 3.3 Metrics
 
 MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
 
@@ -115,8 +134,6 @@ C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
 ```
 
 **图捕获能力。** 对于 AST 和 Bytecode，通过设置 fullgraph=True 启用严格整图捕获约束。在该约束下，若工作负载能够成功完成前向执行及设备同步，则记为通过严格整图捕获检查。对于未通过检查的工作负载，进一步结合运行日志分析其失败原因。由于 Trace 不支持相同的严格整图捕获约束，我们通过分析前向生成的 MindIR 计算图，考察其图结构及输入输出之间的数据依赖关系判断是否支持整图捕获。
-
-### 3.3 Performance Evaluation
 
 **首次与稳态延迟。** 记 $`t_{w,c,i}`$ 为实例 $w$ 在配置 $c$ 下第 $i$ 次同步前向的端到端延迟。首次调用延迟 $`F_{w,c}`$ 取第 1 次调用的测量值，包含本次前向计算及按需触发的初始化、图捕获和编译等开销。稳态延迟 $`L_{w,c}`$ 取纳入稳态统计的各次同步前向延迟的算术平均值。
 
@@ -131,8 +148,6 @@ R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
 \end{aligned}
 \qquad (3)
 ```
-
-### 3.4 Performance Characterization
 
 我们通过 MindIR 检查算子及其数据依赖，并以首末设备任务为界划分 CPU/NPU 时间线，定位图调用、设备执行和结果处理开销。设步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。记 $`\lvert U\rvert`$ 为并集时长，重叠任务仅计一次。
 
@@ -151,8 +166,6 @@ T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\math
 ![设备活动区间与步时分解](figs/E2E-Latency-Breakdown-single-column.svg)
 
 **图 4　端到端执行延迟的时间线分解。**  a 和 b 分别表示调用的起止时刻，s 和 e 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。设备活动时间按任务区间并集计算，重叠任务仅计一次。
-
-### 3.5 Profitability Evaluation
 
 **回本条件。** 对成功配对的 JIT 配置，定义首次额外成本 $`H_{w,c}`$ 和每次稳态节省 $`D_{w,c}`$，二者采用相同时间单位。
 
@@ -197,40 +210,9 @@ c_w^{*}(N)\in
 \qquad (8)
 ```
 
-## 4 Evaluation
+## 4 Eeperiment
 
-### 4.1 Experimental Setup
-
-#### 4.1.1 Workloads
-
-MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个子图，与 69 个完整模型共构成 249 个工作负载实例。每类算子分别取 14 个输入规模，覆盖从 1 到 8,192 的所有二次幂，表 1 给出了工作负载实例数及 JIT 配置，表 2 给出规模参数与实际张量形状的对应关系。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
-
-**表 1　工作负载实例与配置。** 每个实例分别测试 PyNative 和六种 JIT 配置。
-
-| 粒度 | 实例 | JIT 组合 | 覆盖范围 |
-|---|---:|---:|---|
-| 算子 | 168 | 1,008 | 12 类，每类 14 个输入规模 |
-| 子图 | 12 | 72 | 残差、门控、注意力、嵌入与多分支计算 |
-| 模型 | 69 | 414 | TorchBench 45 个、Hugging Face 15 个、TIMM 8 个及 Qwen3-0.6B |
-| 合计 | 249 | 1,494 | 加上 249 个 PyNative 基线，共 1,743 条配置记录 |
-
-**表 2　算子输入规格。** 规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$。同一参数对不同算子代表不同的输入维度。
-
-| 算子 | 张量形状与参数 |
-|---|---|
-| ReLU、NonZero、TopK | 输入 $[n]$，TopK 取 $\min(16,n)$ |
-| ReduceSum、LayerNorm、Softmax | 输入 $[32,n]$，沿末维归约或归一化 |
-| MatMul | $[128,n]$ 与 $[n,128]$ |
-| Conv2D | 输入 $[1,16,1,n]$，卷积核 $[32,16,1,3]$ |
-| Gather | 数据和索引均为 $[n,16]$，沿第 0 维取值 |
-| Transpose、Reshape | $[n,16]\rightarrow[16,n]$ |
-| Split | $[2,n]$ 沿第 0 维切分，每份长度为 1 |
-
-子图包括 ResNet block、GQA、MQA、Falcon、CBAM、DARTS、Embedding mixer、Fan-out、MoE branches、NASNet cell、SENet block 和 SwiGLU，保留多算子之间的实际数据依赖。GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。
-
-69 个模型包括 TorchBench、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
-
-#### 4.1.2 Platforms
+### 4.1 Platforms
 
 实验采用 Ascend 910 NPU，主机配备 4 颗 HiSilicon Kunpeng 920 处理器，每颗 48 核，共 192 核。操作系统为 EulerOS 2.0（SP10），Linux 内核版本为 5.10.0-182.0.0.95.r3450_281.hce2.aarch64。软件环境包括 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟数据](all-metrics.csv)
 
@@ -522,11 +504,15 @@ K_{w,c}=\left\lceil\frac{H_{w,c}}{L_{w,p}(1-1/S_{w,c})}\right\rceil .
 
 **判断是否启用 JIT 的收益。** 简化策略保留了稳态最快的 JIT 配置，只在该配置与 PyNative 之间比较预计累计耗时。在 250 次预算下，这一判断将 69 个模型中的最大预计耗时增量从 72.95% 降至 1.80%。在其余三个预算下，简化策略的最大增量均不超过 1.35%。这说明，在所测模型和四个预算下，判断是否启用 JIT 比进一步区分 JIT 配置对降低最大累计耗时损失的作用更大。
 
-## 5 讨论
+## Case Study
 
 // todo
 
-## 6 相关工作
+## 5 Discusiion
+
+// todo
+
+## 6 Related Work
 
 // TODO
 
@@ -542,8 +528,12 @@ AIbench 通过微基准表征昇腾处理器的矩阵计算、向量计算和数
 
 Deep500 将深度学习评测分为算子、网络处理、训练和分布式训练等层次，提供模块化、可复现的基准基础设施。TorchBench 通过代表性模型扩大框架 API 覆盖，支持在真实的调用组合中发现性能回归。MindJITBench 将其中与推理相关的测量组织为算子、子图和模型三个粒度，并让每个入口使用同一套配对计时协议。单算子与子图提供局部程序的执行尺度，完整模型保留应用入口和实际组合关系。本文进一步用首次额外成本与稳态单次节省估计回本阈值，并在同一调用预算下比较多个前端和优化级别。
 
-## 7 结论
+## 7 Conclusion
 
 // todo
 
 [逐实例附表](Performance-appendix.md) · [全部配对数据](all-metrics.csv) · [模型预算分析](model-budgets.csv) · [图表复算脚本](build_figures.py)
+
+## Reference
+
+// todo
