@@ -1,6 +1,6 @@
-# Ascend NPU 上 MindSpore JIT 的性能与适用性研究
+# MindJITBench：面向昇腾 NPU 上 MindSpore JIT 的多粒度表征基准
 
-*Characterizing the Performance and Applicability of MindSpore JIT on Ascend NPUs*
+*MindJITBench: A Multi-Granularity Benchmark for Characterizing MindSpore JIT on Ascend NPUs*
 
 ## 摘要
 
