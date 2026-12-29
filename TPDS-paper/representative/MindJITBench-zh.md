@@ -107,7 +107,7 @@ MindJITBench 从算子、子图和完整模型三个计算粒度构建工作负�
 
 **表 1　工作负载实例与配置。** 每个实例分别测试 PyNative 和六种 JIT 配置。
 
-| Granularty | Workloads | Instances | JIT Configurations |
+| Granularity | Workloads | Instances | JIT Conbinations |
 |---|---:|---:|---|
 | Operator-level | 12 | 168 | 1008 |
 | Subgraph-level | 12 | 12 | 72 |
@@ -120,7 +120,7 @@ Operator-level Workloads. 算子级工作负载涵盖逐元素运算、归约与
 
 | Operator | Input Shape and Parameters |
 |---|---|
-| ReLU、NonZero | $[n]$，TopK 取 $\min(16,n)$ |
+| ReLU、NonZero | $[n]$ |
 | TopK | $[n]$，k = $\min(16,n)$ |
 | ReduceSum、LayerNorm、Softmax | $[32,n]$，沿末维计算 |
 | MatMul | $[128,n]$ 与 $[n,128]$ |
@@ -129,7 +129,7 @@ Operator-level Workloads. 算子级工作负载涵盖逐元素运算、归约与
 | Transpose、Reshape | $[n,16]\rightarrow[16,n]$ |
 | Split | $[2,n]$ 沿第 0 维切分，每份长度为 1 |
 
-Subgraph-level Workloads. 子图级工作负载选取神经网络中的典型计算结构，包括残差连接、多分支计算、注意力机制、门控结构和专家分支等。与单算子不同，子图保留多个算子之间的数据依赖及函数调用关系，用于考察不同计算结构下的图捕获能力、跨算子优化与图级执行性能。 GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。 MindJITBench 包含 12 个子图，具体组成如表 3 所示。
+Subgraph-level Workloads. 子图级工作负载选取神经网络中的典型计算结构，包括残差连接、多分支计算、注意力机制、门控结构和专家分支等。与单算子不同，子图保留多个算子之间的数据依赖及函数调用关系，用于考察不同计算结构下的图捕获能力、跨算子优化与图级执行性能。MindJITBench 包含 12 个子图，其计算结构及输入规格如表 3 所示。
 
 **表 3　子图级工作负载及其计算结构。**
 
@@ -164,7 +164,7 @@ Performance Profiling. MindJITBench 对作负载独立开展性能剖析，采�
 
 ### 3.4 Metrics
 
-MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
+MindJITBench 从适用性、稳态执行性能和累积性能收益三个维度定义评测指标。
 
 **执行兼容性。** 对实例集合 $`\mathcal{W}`$，记在配置 $`c\in\mathcal{C}`$ 下完成全部 100 次同步前向的实例集合为 $`\mathcal{W}_c`$。执行覆盖率为
 
