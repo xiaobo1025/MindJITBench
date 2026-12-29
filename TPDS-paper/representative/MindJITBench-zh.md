@@ -144,7 +144,7 @@ Graph Capture Verification. 对于 AST 和 Bytecode，通过启用严格整图�
 
 Performance Profiling. MindJITBench 对作负载独立开展性能剖析，采集首次调用及稳态执行阶段的 CPU/NPU 时间线，并结合不同编译阶段生成的 MindIR，分析图变换、设备任务组织、主机端调度及运行时开销。
 
-#### 3.4 Metrics
+### 3.4 Metrics
 
 MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
 
