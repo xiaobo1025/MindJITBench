@@ -134,19 +134,19 @@ Subgraph-level Workloads. 子图级工作负载选取神经网络中的典型计
 **表 3　子图级工作负载及其计算结构。**
 
 | Workload | Input Shape | Computational Structure |
-|---|---|
-| ResNet Block |  | Residual connection |
-| CBAM Block |  | Channel and spatial attention |
-| SENet Block |  | Channel-wise feature recalibration |
-| GQA |  | Grouped-query attention |
-| MQA |  | Multi-query attention |
-| Falcon |  | Attention computation |
-| SwiGLU |  | Gated feed-forward computation |
-| MoE Branches |  | Expert-wise computation |
-| DARTS | | Multi-branch cell |
-| NASNet Cell |  | Multi-branch cell |
-| Fan-out |  | Branching data dependencies |
-| Embedding Mixer |  | Embedding feature mixing |
+|---|---|---|
+| ResNet Block | $[4,32,28,28]$ | Residual connection |
+| CBAM Block | $[4,32,28,28]$ | Channel and spatial attention |
+| SENet Block | $[4,32,28,28]$ | Channel-wise feature recalibration |
+| GQA | $[4,128,256]$ | Grouped-query attention |
+| MQA | $[4,128,256]$ | Multi-query attention |
+| Falcon | $[4,128,256]$ | Attention computation |
+| SwiGLU | $[4,128,256]$ | Gated feed-forward computation |
+| MoE Branches | $[48,256]$, $[24,256]$, $[16,256]$, $[8,256]$ | Expert-wise computation |
+| DARTS | $[4,32,28,28]$ | Multi-branch cell |
+| NASNet Cell | $[4,32,28,28]$ | Multi-branch cell |
+| Fan-out | $[4,128,256]$ | Branching data dependencies |
+| Embedding Mixer | $4\times[4,128]$ | Embedding feature mixing |
 
 Model-level Workloads. 模型级工作负载涵盖 69 个完整模型，包括来自 TorchBench、Hugging Face 和 TIMM 的 45、15 和 8 个模型，以及 Qwen3-0.6B。这些模型覆盖视觉识别、语言建模、语音识别、多模态学习及图像生成等应用领域，用于评估不同网络结构和计算复杂度下 JIT 的执行兼容性、稳态性能及累积性能收益。各模型采用基准适配器指定的批量大小及输入张量规格。
 
