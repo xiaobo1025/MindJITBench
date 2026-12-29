@@ -89,9 +89,9 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 \qquad (1)
 ```
 
-![MindJITBench 评估协议](figs/MindJITBench-overview-refined.svg)
+![MindJITBench 评估协议](figs/MindJITBench-overview-v7.svg)
 
-**图 3　MindJITBench 评测框架。 在统一的输入、模型状态及执行协议下，以 PyNative 为基线评估不同 JIT 配置。**
+**图 3　MindJITBench 评测框架。**
 
 ### 3.2 Workloads
 
