@@ -44,11 +44,21 @@
 
 ### 2.1 Ascend NPU Architecture
 
-// todo
+昇腾（Ascend）NPU 采用面向人工智能计算的达芬奇（Da Vinci）架构。在典型的 Host-Device 异构计算系统中，主机侧 CPU 负责应用程序执行与计算任务提交，设备侧 NPU 负责执行计算任务。昇腾 NPU 包含 AI Core、AI CPU 及设备侧任务管理单元。其中，AI Core 主要承担矩阵乘法、向量运算等计算密集型任务，AI CPU 则用于执行不适合通过 AI Core 跑的部分算子。
+
+在 Ascend 910B 系列 NPU 中，AI Core 采用矩阵计算与向量计算分离的架构，由矩阵核（AI Cube，AIC）和向量核（AI Vector，AIV）组成，两类计算核具有独立的 Scalar 单元，分别负责指令发射、地址计算及控制流处理。AIC 主要执行矩阵乘加运算，并配备 L1、L0A、L0B 和 L0C 等片上缓冲区；AIV 主要执行逐元素运算、归约和数据重排等向量计算，并使用统一缓冲区（Unified Buffer，UB）存储计算数据。设备侧采用分层存储体系，包括高带宽内存（HBM）、L2 Cache 和核内缓冲区，并通过内存搬运引擎（Memory Transfer Engine，MTE）实现数据传输。AIC 与 AIV 之间的数据交换经过全局内存地址空间，而非直接共享核内缓冲区。
+
+在这种异构执行架构下，端到端执行性能不仅取决于设备侧计算能力和数据搬运效率，还受到主机侧任务提交及设备任务之间衔接效率的影响。
 
 ### 2.2 MindSpore Software Stack
 
-// todo
+MindSpore 是支持训练和推理的深度学习框架，在 Ascend、GPU 和 CPU 等硬件平台上提供统一的编程接口。MindSpore 软件栈主要包括 Python 编程接口、框架核心组件以及面向底层硬件的适配机制。开发者通过 Tensor、Operator、nn.Cell 等接口表达张量计算与神经网络结构，框架核心提供自动微分、编译优化和运行时管理等能力。
+
+MindSpore 的编译器以 MindIR（MindSpore Intermediate Representation）作为中间表示，支持计算图的构建及多级编译优化。其中，前端优化主要执行硬件无关的图变换，如代数化简、函数内联和冗余消除；后端优化则结合目标硬件特性进行算子选择、图算融合等变换。MindSpore 运行时负责组织计算执行、管理执行相关资源，并通过硬件适配接口调用底层计算能力。
+
+在昇腾平台上，MindSpore 依赖 CANN（Compute Architecture for Neural Networks）提供底层计算支持。CANN 包含算子库、编译组件和运行时组件等功能模块，并提供 AscendCL 等接口，用于算子与模型执行、内存管理、设备管理及流（Stream）管理。Graph Engine（GE）提供面向昇腾的图编译与执行能力，底层 Runtime 负责设备任务的组织与下发，最终由 AI Core 或 AI CPU 执行相应计算。
+
+MindSpore 的框架级编译与运行时优化，以及 CANN 的底层编译与执行机制，共同构成了 Ascend NPU 上的模型执行路径。
 
 ### 2.3 PyNative and JIT Execution
 
@@ -122,7 +132,19 @@ MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个�
 
 69 个模型包括 TorchBench、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
 
-#### 3.3 Metrics
+### 3.3 Evaluation Protocol
+
+MindJITBench 建立了统一的执行与测量协议，包括工作负载准备、端到端计时、图捕获检查和性能剖析。
+
+Workload Preparation. 对于同一工作负载实例，各执行配置采用相同的计算逻辑、模型参数、输入数据及张量规格。以 PyNative 为基线，对三种图捕获方式和两种编译优化等级构成的六种 JIT 配置进行配对评测。
+
+Execution and Timing. 在完成工作负载初始化后，连续执行 100 次同步前向调用，并逐次记录端到端延迟。首次调用包含按需触发的图捕获、编译和运行时初始化开销，后续调用用于测量编译产物复用条件下的稳态执行性能。
+
+Graph Capture Verification. 对于 AST 和 Bytecode，通过启用严格整图捕获约束检查工作负载的完整图捕获能力，并记录未通过检查的执行阶段及相关错误信息。对于不支持相同约束机制的 Trace，通过分析生成的 MindIR 及其输入输出之间的值依赖关系进行图捕获审计。
+
+Performance Profiling. MindJITBench 对作负载独立开展性能剖析，采集首次调用及稳态执行阶段的 CPU/NPU 时间线，并结合不同编译阶段生成的 MindIR，分析图变换、设备任务组织、主机端调度及运行时开销。
+
+#### 3.4 Metrics
 
 MindJITBench 从执行兼容性和计算图捕获能力两个方面评估不同 JIT 策略的适用性。
 
@@ -148,24 +170,6 @@ R_{w,c}(N) &= \frac{T_{w,p}(N)}{T_{w,c}(N)}.
 \end{aligned}
 \qquad (3)
 ```
-
-我们通过 MindIR 检查算子及其数据依赖，并以首末设备任务为界划分 CPU/NPU 时间线，定位图调用、设备执行和结果处理开销。设步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。记 $`\lvert U\rvert`$ 为并集时长，重叠任务仅计一次。
-
-```math
-\begin{gathered}
-\begin{aligned}
-T_{\mathrm{pre}} &= s-a, & T_{\mathrm{dev}} &= \lvert U\rvert, \\[2pt]
-T_{\mathrm{gap}} &= e-s-\lvert U\rvert, & T_{\mathrm{post}} &= b-e.
-\end{aligned}
-\\[4pt]
-T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
-\end{gathered}
-\qquad (4)
-```
-
-![设备活动区间与步时分解](figs/E2E-Latency-Breakdown-single-column.svg)
-
-**图 4　端到端执行延迟的时间线分解。**  a 和 b 分别表示调用的起止时刻，s 和 e 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。设备活动时间按任务区间并集计算，重叠任务仅计一次。
 
 **回本条件。** 对成功配对的 JIT 配置，定义首次额外成本 $`H_{w,c}`$ 和每次稳态节省 $`D_{w,c}`$，二者采用相同时间单位。
 
@@ -210,7 +214,7 @@ c_w^{*}(N)\in
 \qquad (8)
 ```
 
-## 4 Eeperiment
+## 4 Evaluation
 
 ### 4.1 Platforms
 
@@ -272,6 +276,28 @@ Bytecode 在子图上的严格整图通过率低于算子和模型。 如图 6(a
 在通过各自捕获检查且完成默认模式计时的模型中，AST、Bytecode 和 Trace 在每个优化等级下分别仅有 39/68、27/53 和 14/64 个获得稳态加速。下一节将结合端到端延迟测量与 CPU/NPU 时间线，进一步分析不同 JIT 配置产生稳态加速或减速的原因。
 
 ### 4.3 Performance
+
+本节评估不同工作负载粒度和 JIT 配置下的稳态执行性能，并结合 MindIR 与 CPU/NPU 时间线分析不同配置产生性能差异的原因。
+
+Performance Characterization. 为分析端到端性能差异的来源，我们通过 MindIR 检查算子及其数据依赖，并以首末设备任务为界划分 CPU/NPU 时间线，定位图调用、设备执行和结果处理开销。如图4所示，设一次调用步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。端到端执行时间可分解为：
+
+```math
+\begin{gathered}
+\begin{aligned}
+T_{\mathrm{pre}} &= s-a, & T_{\mathrm{dev}} &= \lvert U\rvert, \\[2pt]
+T_{\mathrm{gap}} &= e-s-\lvert U\rvert, & T_{\mathrm{post}} &= b-e.
+\end{aligned}
+\\[4pt]
+T_{\mathrm{e2e}}=b-a=T_{\mathrm{pre}}+T_{\mathrm{dev}}+T_{\mathrm{gap}}+T_{\mathrm{post}}.
+\end{gathered}
+\qquad (4)
+```
+
+其中，设备活动时间按任务执行区间的并集计算，重叠执行的任务仅计一次。
+
+![设备活动区间与步时分解](figs/E2E-Latency-Breakdown-single-column.svg)
+
+**图 4　端到端执行延迟的时间线分解。**  a 和 b 分别表示调用的起止时刻，s 和 e 分别表示首个设备任务的开始与末个设备任务的结束时刻。Pre、Dev、Gap 和 Post 分别表示首任务前、设备活动、任务间隙及末任务后的时间。重叠任务时间按任务区间并集计算仅计一次。
 
 #### 4.3.1 Performance across Workload Granularities
 
