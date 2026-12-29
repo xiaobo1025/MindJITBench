@@ -82,13 +82,9 @@ MindSpore 允许通过 `fullgraph` 参数约束 AST 和 Bytecode 的图捕获行
 
 ### 3.1 Overview
 
-MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基准，旨在系统性地评估不同工作负载和 JIT 配置下的适用性、执行性能以及累积性能收益。MindJITBench 从三个计算粒度组织工作负载。
+MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基准，旨在系统地刻画不同 JIT 配置下的适用性、执行性能及累积性能收益。如图 3 所示，MindJITBench 由工作负载集合、执行配置、测量与分析三个部分组成。
 
-- **Operator-level** 涵盖 12 类常用算子，包括逐元素运算、归约、矩阵计算及数据操作等，用于评估基本计算单元在 JIT 执行下的性能表现。
-- **Subgraph-level** 涵盖 12 个神经网络子图，包括残差连接、注意力机制、门控结构以及多分支计算等，用于评估跨算子优化和图级调度带来的性能影响。
-- **Model-level** 包含 69 个模型，用于考察 JIT 在完整神经网络前向执行中的适用性和性能。模型分为 x 类，或者 x 领域的。
-
-用 $w$ 表示具体工作负载实例，以 $p$ 表示 PyNative。记六种 JIT 配置的集合为 $`\mathcal{J}`$，包含基线的完整配置集合为 $`\mathcal{C}`$。
+工作负载集合从算子、子图和完整模型三个粒度覆盖不同规模的张量计算、跨算子数据依赖及神经网络结构。对于每个工作负载实例，MindJITBench 提供统一的前向执行入口，以 PyNative 为基线，评估三种图捕获方式与两种编译优化等级的组合。记 $p$ 为 PyNative，六种 JIT 配置的集合为 $`\mathcal{J}`$，完整执行配置集合为 $`\mathcal{C}`$。
 
 ```math
 \begin{aligned}
@@ -99,38 +95,60 @@ MindJITBench 是一个面向 Ascend NPU 上 MindSpore JIT 的多粒度评测基�
 \qquad (1)
 ```
 
+MindJITBench 通过端到端计时、图捕获检查和性能剖析获取不同执行配置下的测量结果，并结合 MindIR 与 CPU/NPU 时间线分析性能差异的来源。上述评测流程共同支撑适用性（Applicability）、稳态执行性能（Performance）和累积性能收益（Profitability）三个维度的评估。
+
 ![MindJITBench 评估协议](figs/MindJITBench-overview-v7.svg)
 
 **图 3　MindJITBench 评测框架。**
 
 ### 3.2 Workloads
 
-MindJITBench 按计算类型和数据依赖结构选取 12 类算子和 12 个子图，与 69 个完整模型共构成 249 个工作负载实例。每类算子分别取 14 个输入规模，覆盖从 1 到 8,192 的所有二次幂，表 1 给出了工作负载实例数及 JIT 配置，表 2 给出规模参数与实际张量形状的对应关系。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
+MindJITBench 从算子、子图和完整模型三个计算粒度构建工作负载集合，以覆盖从基本张量运算到完整神经网络执行的不同计算结构。三个粒度分别用于考察 JIT 执行对计算规模的敏感性、跨算子计算结构的捕获与优化，以及完整应用中的执行表现。如表 1 所示，MindJITBench 包含 12 类算子、12 个子图和 69 个模型，共构成 249 个工作负载实例。[逐实例附表](Performance-appendix.md)列出各实例的 PyNative 延迟及六种 JIT 配置的稳态加速比。
 
 **表 1　工作负载实例与配置。** 每个实例分别测试 PyNative 和六种 JIT 配置。
 
-| 粒度 | 实例 | JIT 组合 | 覆盖范围 |
+| Granularty | Workloads | Instances | JIT Configurations |
 |---|---:|---:|---|
-| 算子 | 168 | 1,008 | 12 类，每类 14 个输入规模 |
-| 子图 | 12 | 72 | 残差、门控、注意力、嵌入与多分支计算 |
-| 模型 | 69 | 414 | TorchBench 45 个、Hugging Face 15 个、TIMM 8 个及 Qwen3-0.6B |
-| 合计 | 249 | 1,494 | 加上 249 个 PyNative 基线，共 1,743 条配置记录 |
+| Operator-level | 12 | 168 | 1008 |
+| Subgraph-level | 12 | 12 | 72 |
+| Model-level | 69 | 69 | 414 |
+| Total | 93 | 249 | 1494 |
 
-**表 2　算子输入规格。** 规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$。同一参数对不同算子代表不同的输入维度。
+Operator-level Workloads. 算子级工作负载涵盖逐元素运算、归约与归一化、矩阵与卷积计算、索引操作及张量变换等基本计算类型，用于考察 JIT 执行开销与算子类型、输入规模之间的关系。每类算子设置 14 个输入规模，规模参数 $`n\in\lbrace 2^k\mid k=0,1,\ldots,13\rbrace`$，共构成 168 个算子实例。不同算子的输入张量规格如表 2 所示。
 
-| 算子 | 张量形状与参数 |
+**表 2　算子级工作负载及输入规格。** 同一参数对不同算子代表不同的输入维度。
+
+| Operator | Input Shape and Parameters |
 |---|---|
-| ReLU、NonZero、TopK | 输入 $[n]$，TopK 取 $\min(16,n)$ |
-| ReduceSum、LayerNorm、Softmax | 输入 $[32,n]$，沿末维归约或归一化 |
+| ReLU、NonZero | $[n]$，TopK 取 $\min(16,n)$ |
+| TopK | $[n]$，k = $\min(16,n)$ |
+| ReduceSum、LayerNorm、Softmax | $[32,n]$，沿末维计算 |
 | MatMul | $[128,n]$ 与 $[n,128]$ |
 | Conv2D | 输入 $[1,16,1,n]$，卷积核 $[32,16,1,3]$ |
 | Gather | 数据和索引均为 $[n,16]$，沿第 0 维取值 |
 | Transpose、Reshape | $[n,16]\rightarrow[16,n]$ |
 | Split | $[2,n]$ 沿第 0 维切分，每份长度为 1 |
 
-子图包括 ResNet block、GQA、MQA、Falcon、CBAM、DARTS、Embedding mixer、Fan-out、MoE branches、NASNet cell、SENet block 和 SwiGLU，保留多算子之间的实际数据依赖。GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。
+Subgraph-level Workloads. 子图级工作负载选取神经网络中的典型计算结构，包括残差连接、多分支计算、注意力机制、门控结构和专家分支等。与单算子不同，子图保留多个算子之间的数据依赖及函数调用关系，用于考察不同计算结构下的图捕获能力、跨算子优化与图级执行性能。 GQA、MQA 与 Falcon 使用 4×128×256 输入，CBAM 与 DARTS 使用 4×32×28×28 特征图。MoE branches 的四个专家接收固定分配的 48、24、16 与 8 个 token。 MindJITBench 包含 12 个子图，具体组成如表 3 所示。
 
-69 个模型包括 TorchBench、Hugging Face 和 TIMM 中的模型及 Qwen3-0.6B，涵盖视觉分类、语音识别、语言建模、多模态学习和图像生成等任务。各模型采用基准适配器指定的默认批量和输入规格。
+**表 3　子图级工作负载及其计算结构。**
+
+| Workload | Input Shape | Computational Structure |
+|---|---|
+| ResNet Block |  | Residual connection |
+| CBAM Block |  | Channel and spatial attention |
+| SENet Block |  | Channel-wise feature recalibration |
+| GQA |  | Grouped-query attention |
+| MQA |  | Multi-query attention |
+| Falcon |  | Attention computation |
+| SwiGLU |  | Gated feed-forward computation |
+| MoE Branches |  | Expert-wise computation |
+| DARTS | | Multi-branch cell |
+| NASNet Cell |  | Multi-branch cell |
+| Fan-out |  | Branching data dependencies |
+| Embedding Mixer |  | Embedding feature mixing |
+
+Model-level Workloads. 模型级工作负载涵盖 69 个完整模型，包括来自 TorchBench、Hugging Face 和 TIMM 的 45、15 和 8 个模型，以及 Qwen3-0.6B。这些模型覆盖视觉识别、语言建模、语音识别、多模态学习及图像生成等应用领域，用于评估不同网络结构和计算复杂度下 JIT 的执行兼容性、稳态性能及累积性能收益。各模型采用基准适配器指定的批量大小及输入张量规格。
 
 ### 3.3 Evaluation Protocol
 
@@ -218,7 +236,7 @@ c_w^{*}(N)\in
 
 ### 4.1 Platforms
 
-实验采用 Ascend 910 NPU，主机配备 4 颗 HiSilicon Kunpeng 920 处理器，每颗 48 核，共 192 核。操作系统为 EulerOS 2.0（SP10），Linux 内核版本为 5.10.0-182.0.0.95.r3450_281.hce2.aarch64。软件环境包括 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟数据](all-metrics.csv)
+实验采用 Ascend 910B NPU，主机配备 4 颗 HiSilicon Kunpeng 920 处理器，每颗 48 核，共 192 核。操作系统为 EulerOS 2.0（SP10），Linux 内核版本为 5.10.0-182.0.0.95.r3450_281.hce2.aarch64。软件环境包括 MindSpore 2.8.0、CANN 8.3.RC1、Python 3.11.14 和 NumPy 1.26.4。[端到端延迟数据](all-metrics.csv)
 
 ### 4.2 Applicability
 
@@ -279,7 +297,7 @@ Bytecode 在子图上的严格整图通过率低于算子和模型。 如图 6(a
 
 本节评估不同工作负载粒度和 JIT 配置下的稳态执行性能，并结合 MindIR 与 CPU/NPU 时间线分析不同配置产生性能差异的原因。
 
-Performance Characterization. 为分析端到端性能差异的来源，我们通过 MindIR 检查算子及其数据依赖，并以首末设备任务为界划分 CPU/NPU 时间线，定位图调用、设备执行和结果处理开销。如图4所示，设一次调用步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。端到端执行时间可分解为：
+Latency Breakdown. 为分析端到端性能差异的来源，我们通过 MindIR 检查算子及其数据依赖，并以首末设备任务为界划分 CPU/NPU 时间线，定位图调用、设备执行和结果处理开销。如图4所示，设一次调用步区间为 $`[a,b]`$，其中设备任务区间的并集为 $U$，首任务启动于 $s$，末任务结束于 $e$。端到端执行时间可分解为：
 
 ```math
 \begin{gathered}
