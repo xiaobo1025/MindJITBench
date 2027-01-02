@@ -1,0 +1,10 @@
+run,case,level,variant,precompute,rope_reshape,phi_path,restore_if,reverse,status,must_be_call,pi_error,checks,input_order,max_abs,exact_values
+20261221_153534_095609,phi4,O0,original,,,,,,tensor_if,6,1,0,,,
+20261221_153534_095609,phi4,O1,original,,,,,,tensor_if,6,1,0,,,
+20261229_221500_861666,rope,O0,rewrite,0,0,0,0,0,factor_construction,0,0,0,,,
+20270102_201440_415603,phi4,O0,rewrite,1,0,0,0,0,PI_internal_error,10,1,4,ABCA,0.0,1
+20270102_205334_458986,rope,O0,rewrite,1,1,0,0,0,verified,0,0,4,ABCA,1.1920928955078125e-07,0
+20270102_205420_602906,rope,O0,original,0,0,0,0,0,tensor_if,0,0,0,,,
+20270102_205507_300767,phi4,O0,rewrite,1,1,1,0,0,verified,0,0,4,ABCA,9.012222290039062e-05,0
+20270102_210103_628643,rope,O0,rewrite,1,0,0,0,0,PI_internal_error,1,1,4,ABCA,0.0,1
+20270102_210149_265078,phi4,O0,rewrite,1,1,1,1,0,tensor_if,0,0,0,,,

@@ -1,0 +1,12 @@
+run,level,axes,reverse,status,checks,input_order,max_abs,exact_values,bio_options,pi_error,isolated_node_warning
+20261229_220925_765950,O0,0,0,attention_transpose,0,,,,,1,1
+20270102_200955_810958,O0,1,0,attention_shape,0,,,,,1,1
+20270102_202858_935353,O0,1,0,no_locals,1,A,0.0,1,inline=replay,1,1
+20270102_202959_536381,O0,1,0,no_locals,1,A,0.0,1,inline=replay+mindone,1,1
+20270102_203300_362400,O0,1,0,causal_mask_guard,0,,,,local_axes;slices,0,0
+20270102_203729_379744,O0,1,0,attention_mask_guard,0,,,,local_axes;slices;mask_guard,0,0
+20270102_204205_734139,O0,1,0,output_filter,0,,,,local_axes;slices;mask_guard;required_mask,0,0
+20270102_203602_378987,O0,1,0,verified,4,ABCA,0.0,1,local_axes;slices;mask_guard;required_mask;fixed_output,0,1
+20270102_203823_673355,O1,1,1,verified,4,CBAC,0.0,1,local_axes;slices;mask_guard;required_mask;fixed_output,0,1
+20270102_203948_397400,O0,1,0,attention_shape,0,,,,slices;mask_guard;required_mask;fixed_output,0,0
+20270102_204040_401669,O0,1,0,verified,4,ABCA,0.0,1,slices;mask_guard;required_mask;fixed_output;inline=replay,0,1

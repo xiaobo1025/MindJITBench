@@ -15,8 +15,8 @@
 | 严格检查结果 | 模型数 | 证据 |
 |---|---:|---|
 | 通过 | 53 | 前向执行和设备同步成功 |
-| 首次报告不支持日志调用 | 6 | BART、T5 各三个条目，均指向 `logger.warning` |
-| 首次报告不支持数据依赖条件 | 2 | BioGPT 的 mask 判断、Phi-4 的 LongRoPE 判断 |
+| 严格检查异常指向日志调用 | 6 | BART、T5 各三个条目，均指向 `logger.warning` |
+| 严格检查异常指向数据依赖条件 | 2 | BioGPT 的 mask 判断、Phi-4 的 LongRoPE 判断 |
 | 其他不支持的函数 | 1 | Qwen3 的入口调用 |
 | 运行时错误 | 7 | 拷贝、同步等错误，无法据此归因为 Python 分支 |
 
@@ -87,3 +87,76 @@ python report.py --latest
 - `--precompute` 在调用 LongRoPE 前算好配置决定的两组逆频率向量，在图内保留依赖位置编号的选择。
 - `python report.py` 读取本机全部尝试，含脚本调试。加 `--latest` 按模型、改写、前端、优化级别和各开关保留最近一次，用于生成 pilot.csv。运行 ID 对应 runs 下目录的时间前缀。失败行的 calls=0 表示没有完整计时文件，不能据此断言未调用过模型。checks 是已记录的比较次数，包含可能失败的比较。exact_values 只比较数值，NaN 要求位置相同。replay_ok 表示通过指定输入检查，不代表已经查明图缓存复用机制。
 - 验证 BART/T5 时以 PyNative 输出类型选择绝对和相对容差，FP32 均为 1e-4，FP16 均为 1e-2。其他重放均为 1e-4。steady_ms 只对成功完成 100 次的 BART 或 T5 计算，沿用后 80 次排序取中间 40 次均值。外部版本、路径、日志、编译模式或预热流程不同的两个批次不能直接计算加速比。
+
+## 第 5.1 节的模型级修复验证
+
+在上述 MindSpore 环境下，运行 `bash verify.sh O0` 可逐项复查改写后的严格检查。脚本遇到失败会继续检查其余模型，最后用非零退出码表示有未通过项。只复查某一项时可运行以下命令。
+
+```bash
+bash run.sh bart-large-cnn both bytecode --strict --verify-only --restore-fp32
+bash run.sh biogpt rewrite bytecode --strict --verify-only --axes
+bash run.sh phi4 rewrite bytecode --strict --verify-only --rope-reshape --phi-path
+bash run.sh t5-small logs bytecode --strict --verify-only
+bash run.sh t5-small bias bytecode --strict --verify-only
+```
+
+- `--verify-only` 跳过计时。BART 和 T5 对同一输入检查首次调用和一次重放。BioGPT 和 Phi-4 按 ABCA 检查三个输入以及返回 A 后的结果。前者改变二值掩码，后者固定长度 512，将位置编号整体平移 0、3584 或 3585，使最大位置编号加一分别为 512、4096 和 4097。Phi-4 比较完整 logits。
+- 先用原模型取得 PyNative 参考，再在同一进程内复用权重进行改写。T5 的 `bias` 在外移日志的基础上用 `ops.expand_dims` 代替增加首维的切片。Phi-4 的 `rewrite` 在所有层复用相同配置下预计算的两组频率向量。
+- `runs/` 保存各进程的源码副本、设置、输出比较与日志。`python report.py --latest` 中 `verified` 表示短验证通过，`calls` 只统计计时文件的行数。即使数值通过，出现 PI 编译错误也不记为整图修复成功。
+
+[repairs.csv](repairs.csv) 汇总严格检查及单项对照，保留运行 ID，不含性能指标。`pi_error` 表示日志是否出现 PI 错误。`replay_ok` 与 `verified` 分别对应已有重放流程和新增的短验证流程。bart-base 的组合改写和 t5-base 的仅日志对照等已有记录可按运行 ID 与 [pilot.csv](pilot.csv) 交叉核对。bart-large-cnn 在启用短验证开关前运行了 4 次，比较首尾输出。Phi-4 的 `checks` 记录完整 logits 的比较次数，`ABCA` 对应短位置、阈值、越过阈值、短位置。未取得输出时保留失败状态，不填误差。
+
+### BioGPT 的 Bytecode 内联对照
+
+[逐项检查](biogpt-capture.csv)使用原模型的 24 个解码层和原始权重。所有改写仅作用于独立子进程，原版参考在替换方法前生成。检查覆盖无缓存、FP32、二值掩码、仅返回 logits 的推理配置，输入长度 512。A 为全一掩码，B 屏蔽最后一个位置，C 在 B 的基础上再屏蔽下标 256。每次比较完整输出，包括首次编译的输入和切回该输入后的结果。
+
+```bash
+base=(biogpt rewrite bytecode --strict --verify-only --axes)
+fixed=(--slices --mask-guard --required-mask --fixed-output)
+# 原模块内改写，不添加内联模块
+bash run.sh "${base[@]}" "${fixed[@]}" --local-axes
+bash run.sh "${base[@]}" "${fixed[@]}" --local-axes --level O1 --reverse
+# 保留独立的 replay 模块，仅改变内联范围
+bash run.sh "${base[@]}" "${fixed[@]}"
+bash run.sh "${base[@]}" "${fixed[@]}" --inline replay
+```
+
+- `axes` 表示三处转置改为完整轴排列。默认改写把两个方法放在独立模块 `replay`。加 `--local-axes` 后保留原方法的模块与限定名。独立模块是实验脚本引入的，不能将该边界归因于上游 BioGPT。
+- `--inline replay` 沿用[第 4.2.2 节的内部配置](../../TPDS-paper/representative/check_bytecode_boundary.py)。内联范围会在进程中保留，每个条件均需使用独立进程。
+- `--slices` 去掉无缓存时位置编码的恒等切片，将两个掩码的扩维索引改为 reshape。`--mask-guard` 复用创建因果掩码的原始条件。`--required-mask` 直接使用适配器保证存在的掩码，保留形状检查。`--fixed-output` 在禁用其他输出时直接构造单元素元组。
+- `pi_error` 和 `isolated_node_warning` 分别表示 PI 编译错误及静态分析器的 ClearIsolatedNodes 警告。默认内联策略下的完整改写在 O0 和 O1 均有此警告，涉及因果掩码构造及 arange。两档各 4 次完整输出均与参考逐元素一致。严格检查不能证明其他输入下的正确性或性能收益。
+
+### Phi-4 的分支与索引对照
+
+本节使用 Ascend 910B2、Python 3.11.14、MindSpore 2.8.0 本地构建（源码 afba8da321c）和 MindOne a327a675。运行时使用与主实验相同的本地 MindSpore 包。下列命令逐项运行，原版、恢复分支以及保留问题索引的对照预期会失败或记录 PI 错误。所有模型命令均跳过计时。
+
+```bash
+bash run.sh rope original bytecode --strict --verify-only
+bash run.sh rope rewrite bytecode --strict --verify-only --precompute
+bash run.sh rope rewrite bytecode --strict --verify-only --precompute --rope-reshape
+bash run.sh phi4 rewrite bytecode --strict --verify-only
+bash run.sh phi4 rewrite bytecode --strict --verify-only --rope-reshape --phi-path
+bash run.sh phi4 rewrite bytecode --strict --verify-only --rope-reshape --phi-path --restore-if
+```
+
+[逐项结果](phi4-capture.csv)中，`rope` 是 LongRoPE 模块，`phi4` 是完整模型。保有主实验原始日志和本机重放日志时，可使用 `python phi_report.py` 重新汇总。原模型的两档诊断来自批次 20261221_153534_095609，计数范围为抛出条件异常之前的日志。其余行取各改写在独立进程中的最新完整记录，`must_be_call` 为日志出现次数，不能当作独立图中断数量。
+
+- `precompute` 在图外按原公式计算频率。完整模型的 `rewrite` 自动启用该步骤。运行时仍按最大位置编号加一选择频率，输入长度、掩码和词元固定，A、B、C 对应 512、4096、4097。
+- `rope_reshape` 将两处切片扩维改为 reshape 和 expand_dims。`phi_path` 在相同 32 层和原始参数上继续改写 QKV、部分旋转和重复 KV 的索引，消除无缓存路径上等长掩码的切片与原地赋值。仅取 logits，设定 `return_dict=False`，比较完整 logits，不验证可选返回字段。组合实验不能证明这些附加改动逐项必要。
+- `restore_if` 保留相同的频率、扩维方式和完整模型改写，仅用原阈值的 Python 条件替换 ops.where。完整改写通过时仍有 ClearIsolatedNodes 警告，指向因果掩码与 arange。将静态分析警告和 PI 编译错误分开记录。
+
+#### 无条件分支的最小对照
+
+```bash
+export PYTHONPATH="${MINDBENCH_MS_PACKAGE:-/home/ma-user/work/mindspore/build/package}:${PYTHONPATH:-}"
+python index_probe.py indexed
+python index_probe.py reshaped
+```
+
+[最小对照结果](index-probe.csv)保留实际反汇编指令和 PI 错误计数。两个进程分别检查同一组 48 元素 FP32 输入的两次调用。索引版本即使输出一致并正常退出，日志也记录了 `must be call`，须同时检查标准错误流。
+
+本地源码提供了与实验相符的解释。下列路径相对于 MindSpore 的 `mindspore/ccsrc/frontend/jit/pi/`。这些检查用于解释该构建下的观测，未修改或重编译框架。
+
+1. `graph_capture/graph_build.cc:1750` 将 BINARY_SUBSCR 交给 DoGetItem。第 1464–1472 行在张量路径中加载 `__getitem__`，随后以 CALL_FUNCTION 调用 DoCall。
+2. 构建所用 Python 3.11 的 opcode.h 没有定义 CALL_FUNCTION。`utils/opcode_declare.h:135–137` 将缺失的指令映射到 ILLEGAL_OPCODE。`utils/opcode_util.cc:24` 将其归为 kNop。
+3. `utils/opcode_util.h:84` 的 IsCall 要求 kCall。`graph_capture/graph_build.cc:672` 在此检查失败时给出与实测日志一致的错误。这个最小例子只定位出一条可触发该错误的路径。

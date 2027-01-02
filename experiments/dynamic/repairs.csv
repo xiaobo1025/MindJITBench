@@ -1,0 +1,17 @@
+run,case,variant,mode,level,strict,axes,restore_fp32,status,checks,input_order,actual_dtype,reference_dtype,max_abs,exact_values,pi_error,bio_options,precompute,rope_reshape,phi_path,restore_if
+20261229_220925_765950,biogpt,rewrite,bytecode,O0,1,0,0,attention_transpose,0,,,,,,1,,0,0,0,0
+20261229_221132_800534,t5-base,logs,bytecode,O0,1,0,0,no_locals,0,,,,,,1,,0,0,0,0
+20261229_221338_810716,bart-base,logs,bytecode,O0,1,0,0,tensor_if,0,,,,,,0,,0,0,0,0
+20261229_222017_205851,bart-base,both,bytecode,O0,1,0,1,replay_ok,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_200827_770372,bart-large-cnn,both,bytecode,O0,1,0,1,replay_ok,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_200955_810958,biogpt,rewrite,bytecode,O0,1,1,0,attention_shape,0,,,,,,1,,0,0,0,0
+20270102_201144_118740,BartForConditionalGeneration,logs,bytecode,O0,1,0,0,verified,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_201314_911002,T5ForConditionalGeneration,logs,bytecode,O0,1,0,0,no_locals,0,,,,,,1,,0,0,0,0
+20270102_201440_415603,Phi-4-mini-instruct,rewrite,bytecode,O0,1,0,0,PI_internal_error,4,ABCA,,,0.0,1,1,,1,0,0,0
+20270102_202008_103340,t5-small,bias,bytecode,O0,1,0,0,verified,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_202121_930242,t5-base,bias,bytecode,O0,1,0,0,verified,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_202239_040915,T5ForConditionalGeneration,bias,bytecode,O0,1,0,0,verified,2,,float32,float32,0.0,1,0,,0,0,0,0
+20270102_202400_694595,t5-small,logs,bytecode,O0,1,0,0,no_locals,0,,,,,,1,,0,0,0,0
+20270102_203602_378987,biogpt,rewrite,bytecode,O0,1,1,0,verified,4,ABCA,,,0.0,1,0,local_axes;slices;mask_guard;required_mask;fixed_output,0,0,0,0
+20270102_205507_300767,Phi-4-mini-instruct,rewrite,bytecode,O0,1,0,0,verified,4,ABCA,,,9.012222290039062e-05,0,0,,1,1,1,0
+20270102_210440_304973,bart-large-cnn,logs,bytecode,O0,1,0,0,tensor_if,0,,,,,,0,,0,0,0,0

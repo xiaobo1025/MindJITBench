@@ -18,9 +18,14 @@ GUARD = """        if x.dtype == ms.float16:
 """
 
 
-def variant_module(family, move_log, tensor_guard):
+def variant_module(family, move_log, tensor_guard, expand_bias=False):
     """Only edit a private source copy. Retain the module's logger and warning text."""
     source = Path(src.__file__).read_text()
+    if expand_bias:
+        assert family == "T5" and move_log
+        old = "embedding(buckets).transpose((2, 0, 1))[None, :, :, :]"
+        assert source.count(old) == 1
+        source = source.replace(old, "ops.expand_dims(embedding(buckets).transpose((2, 0, 1)), 0)")
     lines = source.splitlines(True)
     classes = {n.name: n for n in ast.parse(source).body if isinstance(n, ast.ClassDef)}
     def body(name):
@@ -49,14 +54,14 @@ def variant_module(family, move_log, tensor_guard):
 
 
 def ablate(args):
-    family = "Bart" if args.case.startswith("bart") else "T5"
-    move = args.variant in ("logs", "both")
+    family = "Bart" if args.case.lower().startswith("bart") else "T5"
+    move = args.variant in ("logs", "both", "bias")
     guard = args.variant in ("guard", "both")
     forward, sample, _, _ = prepare("huggingface/" + args.case, 0, None)
     model = forward.__self__
     expected = forward(*sample).asnumpy().copy()
     assert np.isfinite(expected).all()
-    mod, messages = variant_module(family, move, guard)
+    mod, messages = variant_module(family, move, guard, args.variant == "bias")
     # Restrict the switch to this child process. Reuse the same cells and weights.
     # Keep all local helper classes in the same module as the compiled entry.
     # Splitting them across files changes Bytecode's default inlining policy.
@@ -71,7 +76,8 @@ def ablate(args):
     rows = []
     ms.runtime.synchronize()
     for step in range(1 + args.cycles):
-        start = time.perf_counter_ns()
+        if not args.verify_only:
+            start = time.perf_counter_ns()
         for message in messages:
             src.logger.warning(message)
         result = run(*sample)
@@ -79,7 +85,8 @@ def ablate(args):
             assert expected.dtype == np.float32
             result = ms.ops.cast(result, ms.float32)
         ms.runtime.synchronize()
-        rows.append((time.perf_counter_ns()-start)/1e6)
+        if not args.verify_only:
+            rows.append((time.perf_counter_ns()-start)/1e6)
         if step in (0, args.cycles):
             actual = result.asnumpy()
             print("output", actual.shape, actual.dtype, "eager", expected.shape, expected.dtype, flush=True)
@@ -94,5 +101,8 @@ def ablate(args):
                                       expected=str(expected.dtype), max_abs=error, mean_abs=float(diff.mean()),
                                       close=close, tol=tol, exact=bool(np.array_equal(actual, expected)))), file=f)
             assert actual.dtype == expected.dtype and close, "failed output validation"
+    if args.verify_only:
+        print("PASS", args.case, args.variant, args.mode)
+        return
     Path("times.csv").write_text("step,ms\n" + "".join(f"{i},{t}\n" for i,t in enumerate(rows)))
     print("PASS", args.case, args.variant, args.mode, np.median(rows[1:]))

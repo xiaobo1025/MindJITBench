@@ -38,7 +38,7 @@ def bart_guard():
     return mod.original, mod.rewrite, inputs
 
 
-def rope(precompute=False):
+def rope(precompute=False, reshape=False, restore_if=False):
     from benchmark_models.huggingface.graphmend_cases import (
         Phi4LongRoPEWithOriginalDC, _phi4_mini_config)
     original = Phi4LongRoPEWithOriginalDC(_phi4_mini_config())
@@ -61,7 +61,20 @@ def rope(precompute=False):
         lines[guard.lineno-1:end] = [
             "    inv_freq = ops.where(seq_len > self.original_max_position_embeddings,\n",
             "                         self.long_freq, self.short_freq)\n"]
-    mod = load("".join(lines))
+        if restore_if:
+            # Negative control: keep both precomputed vectors, change only selection.
+            lines[guard.lineno-1:guard.lineno+1] = [
+                "    if seq_len > self.original_max_position_embeddings:\n",
+                "        inv_freq = self.long_freq\n",
+                "    else:\n",
+                "        inv_freq = self.short_freq\n"]
+    source = "".join(lines)
+    if reshape:
+        assert precompute
+        assert "inv_freq[None, :, None]" in source and "position_ids[:, None, :]" in source
+        source = source.replace("inv_freq[None, :, None]", "inv_freq.reshape((1, -1, 1))")
+        source = source.replace("position_ids[:, None, :]", "ops.expand_dims(position_ids, 1)")
+    mod = load(source)
     x = ops.zeros((1, 8, 512, 128), ms.float32)
     inputs = {key: (x, ms.Tensor(np.arange(end-512, end, dtype=np.int32)[None, :]))
               for key, end in zip("ABC", [512, 4096, 4097])}
