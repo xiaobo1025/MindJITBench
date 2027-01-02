@@ -1,5 +1,23 @@
-\section{Background and Motivation}
+\section{Background}
 \label{sec:background}
+
+\subsection{Ascend NPU Architecture}
+\label{sec:ascend}
+
+Ascend NPUs use the Da Vinci architecture. The host CPU runs the application and submits tasks to the device. On the NPU, a task management unit coordinates execution. AI Cores perform compute-intensive operations such as matrix multiplication and vector arithmetic. The AI CPU handles operators that are poorly suited to AI Cores.
+
+The Ascend 910B series separates matrix and vector computation. The AI Cube (AIC) core performs matrix multiply--accumulate operations using the L1, L0A, L0B, and L0C buffers. The AI Vector (AIV) core uses the Unified Buffer (UB) for elementwise operations, reductions, and data rearrangement. Each core has its own scalar unit for instruction issue, address calculation, and control flow. Memory Transfer Engines (MTEs) move data through a hierarchy of high-bandwidth memory (HBM), L2 cache, and local buffers. AIC and AIV exchange data through the global address space.
+
+End-to-end latency therefore depends on device computation and data movement as well as how quickly the host submits tasks and how closely consecutive device tasks follow one another.
+
+\subsection{MindSpore Software Stack}
+\label{sec:stack}
+
+MindSpore provides a common Python interface for training and inference on Ascend NPUs, GPUs, and CPUs. Developers use tensors, operators, and \texttt{nn.Cell} to express computations and network structure. The framework provides automatic differentiation, compilation, and runtime support.
+
+The compiler represents computation graphs in MindSpore Intermediate Representation (MindIR). The front end applies hardware-independent transformations such as algebraic simplification, function inlining, and redundancy elimination. The back end selects operators and applies hardware-specific transformations such as graph kernel fusion. The runtime schedules computation and manages resources through device-specific interfaces.
+
+On Ascend, MindSpore relies on the Compute Architecture for Neural Networks (CANN) for operator libraries, compilation, and execution. AscendCL provides interfaces for executing operators and models and managing memory, devices, and streams. The Graph Engine (GE) compiles and executes graphs, and the CANN runtime dispatches tasks to the AI Cores or AI CPU.
 
 \subsection{PyNative and JIT Execution}
 \label{sec:pynative}
@@ -26,21 +44,3 @@ MindSpore 2.8.0 supports three JIT graph capture strategies. AST parses the abst
 MindSpore uses the \texttt{fullgraph} parameter to control graph capture in AST and Bytecode. With \texttt{fullgraph=False}, JIT attempts to support as many Python constructs in the function as possible. With \texttt{fullgraph=True}, execution fails if the front end cannot capture the entire function as a graph. Trace provides no equivalent constraint. MindSpore represents captured regions in MindIR, enabling compiler optimizations such as operator fusion.
 
 MindSpore JIT offers two optimization levels, O0 and O1. O0 retains the optimizations required for correct execution. O1 also enables common compiler optimizations and automatic operator fusion. The capture strategy determines which regions the compiler can process, while the optimization level influences the transformations within each region and the resulting execution plan. When subsequent invocations meet the reuse conditions, MindSpore reuses the compiled artifacts without repeating capture and compilation.
-
-\subsection{Motivation}
-\label{sec:motivation}
-
-MindSpore JIT provides opportunities to reduce host-side scheduling overhead and enable cross-operator optimizations. However, successful graph capture does not necessarily lead to steady-state performance improvements, and steady-state performance improvements do not necessarily translate into cumulative performance benefits. As illustrated in Figure~\ref{fig:motivation}, we fix the compilation optimization level at O1 and use three representative workloads to demonstrate the key issues that must be considered when evaluating the practical benefits of MindSpore JIT.
-
-\begin{figure}[pos=t]
-\centering
-\includegraphics[width=\columnwidth]{figs/motivation.pdf}
-\caption{Three motivating examples at O1. (a) Steady-state latency of AlexNet under PyNative and AST. (b) Steady-state latency of CBAM Block under AST and Bytecode. (c) Cumulative time for 100 invocations of ResNet-50 under PyNative and AST, including the first invocation.}
-\label{fig:motivation}
-\end{figure}
-
-Full-graph capture does not guarantee a speedup. As shown in Figure~\ref{fig:motivation}(a), AlexNet passes the strict full-graph check under AST. However, its steady-state latency under the default JIT configuration is 1.963~ms, higher than the 1.254~ms observed under PyNative, resulting in a speedup of only 0.639$\times$. This observation demonstrates that even when a computational region is fully captured, the benefits of cross-operator optimizations and reduced host-side overhead may be insufficient to offset the additional costs introduced by graph invocation. Furthermore, different capture strategies differ in the program structures they support and their capture boundaries. Therefore, execution compatibility, graph capture capability, and actual execution performance must be evaluated separately.
-
-Performance analysis must account for both host and device behavior. For CBAM Block, switching from AST to Bytecode reduces the number of device tasks from 30 to 27 but increases steady-state latency from 1.499~ms to 5.772~ms, as shown in Figure~\ref{fig:motivation}(b). The CPU/NPU timeline shows that Bytecode repeatedly invokes computational graphs during operator-by-operator execution, leaving long gaps between device tasks. Analyzing JIT performance therefore requires both host-side and device-side metrics.
-
-A steady-state speedup does not guarantee cumulative savings. As shown in Figure~\ref{fig:motivation}(c), AST reduces the steady-state latency of ResNet-50 from 27.579~ms under PyNative to 11.226~ms, achieving a speedup of 2.457$\times$. However, JIT introduces an additional first-invocation overhead of 3.496~s, requiring an estimated 214 subsequent invocations to amortize this cost. Over 100 measured invocations, the cumulative execution time of AST is 14.070~s, which remains higher than the 12.203~s of PyNative. Therefore, steady-state speedup alone is insufficient to determine the practical benefits of JIT, necessitating joint consideration of first-invocation costs, steady-state latency, and the expected number of invocations.

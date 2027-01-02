@@ -1,0 +1,192 @@
+\section{Benchmark Framework}
+\label{sec:benchmark-framework}
+
+\subsection{Overview}
+\label{sec:overview}
+
+MindJITBench characterizes the applicability, steady-state performance, and cumulative benefits of MindSpore JIT on Ascend NPUs. Figure~\ref{fig:overview} shows how the benchmark combines a workload suite, a set of execution configurations, and a common measurement and analysis protocol.
+
+Each workload instance $w$ exposes the same forward entry point across configurations. We compare each JIT configuration $c$ with PyNative on the same instance. Let $p$ denote PyNative, $\mathcal{J}$ the six combinations of capture strategy and optimization level, and $\mathcal{C}$ the full set of execution modes.
+\begin{equation}
+\label{eq:configs}
+\begin{aligned}
+\mathcal{J} &= \{\mathrm{AST},\mathrm{Bytecode},\mathrm{Trace}\}\\
+            &\quad {}\times\{\mathrm{O0},\mathrm{O1}\},\\
+\mathcal{C} &= \{p\}\cup\mathcal{J}.
+\end{aligned}
+\end{equation}
+
+We measure end-to-end latency and check graph capture separately. We use MindIR and CPU/NPU timelines from independent profiling runs to explain performance differences.
+
+\begin{figure*}[pos=t]
+\centering
+\includegraphics[width=\textwidth]{figs/MindJITBench-overview-v7.pdf}
+\caption{MindJITBench evaluation framework.}
+\label{fig:overview}
+\end{figure*}
+
+\subsection{Workloads}
+\label{sec:workloads}
+
+The suite contains 249 instances spanning 12 operator types, 12 subgraphs, and 69 models (Table~\ref{tab:workloads}). These three levels let us examine sensitivity to input size, optimizations across operator boundaries, and performance on complete applications.
+
+\begin{table}[t]
+\centering
+\caption{Workload instances and configurations. The last column counts all instance--JIT pairs, including incomplete runs. It excludes the 249 PyNative baselines.}
+\label{tab:workloads}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Granularity & Workloads & Instances & \shortstack[r]{JIT\\combinations}\\
+\midrule
+Operator & 12 & 168 & 1,008\\
+Subgraph & 12 & 12 & 72\\
+Model & 69 & 69 & 414\\
+\midrule
+Total & 93 & 249 & 1,494\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Operator-level workloads.}
+We evaluate each operator at 14 input sizes, giving 168 instances. Table~\ref{tab:shapes} specifies how the size parameter changes the input to each operator.
+
+\begin{table}[t]
+\centering
+\caption{Operator input specifications. The size parameter $n=2^k$, $k=0,\ldots,13$, controls different dimensions across operators.}
+\label{tab:shapes}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{.36\columnwidth}>{\raggedright\arraybackslash}p{.60\columnwidth}@{}}
+\toprule
+Operator & Tensor shapes and parameters\\
+\midrule
+ReLU, NonZero & $[n]$\\
+TopK & $[n]$, $k=\min(16,n)$\\
+ReduceSum, LayerNorm, Softmax & Input $[32,n]$. Reduce or normalize along the last dimension.\\
+MatMul & Inputs $[128,n]$ and $[n,128]$.\\
+Conv2D & Input $[1,16,1,n]$ and kernel $[32,16,1,3]$.\\
+Gather & Data and indices both have shape $[n,16]$. Gather along axis 0.\\
+Transpose, Reshape & $[n,16]\rightarrow[16,n]$.\\
+Split & Split $[2,n]$ along axis 0 into two tensors of shape $[1,n]$.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\noindent\textbf{Subgraph-level workloads.}
+The subgraphs retain data dependencies and function calls across operators. They exercise capture and optimization across residual connections, attention modules, gates, and branches. Table~\ref{tab:subgraphs} lists the inputs and computation patterns.
+
+\begin{table*}[t]
+\centering
+\caption{Subgraph workloads. Shapes describe feature or index tensors and omit parameters such as weights and biases. A multiplier gives the number of tensors with the same shape.}
+\label{tab:subgraphs}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll>{\raggedright\arraybackslash}p{.42\textwidth}@{}}
+\toprule
+Workload & Input shape & Computational structure\\
+\midrule
+ResNet Block & $[4,32,28,28]$ & Residual connection\\
+CBAM Block & $[4,32,28,28]$ & Channel and spatial attention\\
+SENet Block & $[4,32,28,28]$ & Channel-wise feature recalibration\\
+GQA & $[4,128,256]$ & Grouped-query attention\\
+MQA & $[4,128,256]$ & Multi-query attention\\
+Falcon Block & $[4,128,256]$ & Parallel MQA and SwiGLU branches with a residual connection\\
+SwiGLU & $[4,128,256]$ & Gated feed-forward computation\\
+MoE Branches & $[48,256]$, $[24,256]$, $[16,256]$, $[8,256]$ & Per-expert computation\\
+DARTS Cell & $2\times[4,32,28,28]$ & Multi-branch cell\\
+NASNet Cell & $[4,32,28,28]$ & Multi-branch cell\\
+Fan-out & $[4,128,256]$ & Branching data dependencies\\
+Embedding Mixer & $4\times[4,128]$ & Embedding feature mixing\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\noindent\textbf{Model-level workloads.}
+The suite includes 45 models from TorchBench, 15 from Hugging Face, eight from TIMM, and Qwen3-0.6B. They cover visual recognition, language modeling, speech recognition, multimodal learning, and image generation. Each benchmark adapter specifies the batch size and input tensor shapes.
+
+\subsection{Evaluation Protocol}
+\label{sec:protocol}
+
+\noindent\textbf{Workload preparation.}
+For each instance, we hold the computation, model parameters, input values, and tensor specifications fixed across PyNative and all six JIT configurations.
+
+\noindent\textbf{Execution and timing.}
+After initialization, we time 100 consecutive synchronized forward passes with profiling disabled. The first call includes any graph capture, compilation, and runtime initialization it triggers. Subsequent calls measure performance as the runtime reuses the compiled artifacts.
+
+\noindent\textbf{Graph capture verification.}
+A run can complete even if the front end captures no graph. We therefore check capture independently of timing. We record the failure stage and diagnostic messages for unsuccessful full-graph checks under AST and Bytecode. For Trace, we audit the generated MindIR and its input--output dependencies.
+
+\noindent\textbf{Performance profiling.}
+In separate runs, we collect CPU/NPU timelines for the first invocation and steady-state execution. We compare these timelines with MindIR from different compilation stages to relate graph transformations to device tasks, host scheduling, and runtime overhead.
+
+\subsection{Metrics}
+\label{sec:metrics}
+
+We assess applicability, steady-state performance, and profitability. Failed runs count toward the coverage denominator. We compute speedups and break-even points only for pairs that complete timing.
+
+\noindent\textbf{Execution compatibility.}
+For a set of instances $\mathcal{W}$, let $\mathcal{W}_c$ contain the instances that complete all 100 synchronized forward passes under configuration $c\in\mathcal{C}$. We define execution coverage as
+\begin{equation}
+\label{eq:coverage}
+C(c)=\frac{\lvert\mathcal{W}_c\rvert}{\lvert\mathcal{W}\rvert}.
+\end{equation}
+
+\noindent\textbf{Graph capture capability.}
+For AST and Bytecode, we set \texttt{fullgraph=True} to require full-graph capture. A workload passes the strict full-graph check if the forward pass and subsequent device synchronization both succeed. For workloads that fail the check, we examine the runtime logs to identify the cause. Trace does not support the same strict constraint. To assess whether Trace can capture the full computation graph, we examine the structure of the MindIR graph generated during the forward pass and the data dependencies between its inputs and outputs.
+
+\noindent\textbf{First-invocation and steady-state latency.}
+Let $t_{w,c,i}$ denote the end-to-end latency of the $i$th synchronized forward pass of instance $w$ under configuration $c$. The first-invocation latency $F_{w,c}$ is the measured latency of the first call and includes the forward computation and any initialization, graph capture, and compilation triggered by that call. The steady-state latency $L_{w,c}$ is the arithmetic mean of the latencies of the synchronized forward passes included in the steady-state analysis.
+
+\noindent\textbf{Steady-state speedup.}
+For the same instance, we divide the PyNative latency $L_{w,p}$ by the JIT latency $L_{w,c}$ to obtain $S_{w,c}$. A ratio above one indicates a speedup, a ratio of one indicates parity, and a ratio below one indicates a slowdown. We denote the equally weighted geometric mean of these ratios over an instance set $A$ by $G_c(A)$.
+
+\noindent\textbf{Cumulative speedup.}
+For $1\leq N\leq 100$, we sum the first $N$ measured latencies, including the first invocation, transient behavior, and long delays. We compare PyNative and JIT execution over the same number of invocations.
+\begin{equation}
+\label{eq:measured}
+\begin{aligned}
+T_{w,c}(N)&=\sum_{i=1}^{N}t_{w,c,i},\\
+R_{w,c}(N)&=\frac{T_{w,p}(N)}{T_{w,c}(N)}.
+\end{aligned}
+\end{equation}
+
+\noindent\textbf{Break-even condition.}
+For each JIT configuration that completes the run along with its PyNative baseline, we express the additional first-invocation cost $H_{w,c}$ and the saving per steady-state invocation $D_{w,c}$ in the same time unit.
+\begin{equation}
+\label{eq:cost}
+\begin{aligned}
+H_{w,c}&=F_{w,c}-F_{w,p},\\
+D_{w,c}&=L_{w,p}-L_{w,c}.
+\end{aligned}
+\end{equation}
+
+We assume that input specifications remain fixed, compiled artifacts remain reusable, and steady-state latency approximates the cost of every subsequent invocation. For a total of $N$ invocations, we estimate cumulative time and speedup as
+\begin{equation}
+\label{eq:estimated}
+\begin{aligned}
+\widehat{T}_{w,c}(N)&=F_{w,c}+(N-1)L_{w,c},\\
+\widehat{R}_{w,c}(N)&=\frac{\widehat{T}_{w,p}(N)}{\widehat{T}_{w,c}(N)}.
+\end{aligned}
+\end{equation}
+
+For a fixed instance and configuration, write $H=H_{w,c}$ and $D=D_{w,c}$. The break-even count $K_{w,c}$ is the smallest nonnegative integer $k$ satisfying $H-kD\leq 0$. We set it to infinity if no such integer exists.
+\begin{equation}
+\label{eq:breakeven}
+K_{w,c}=
+\begin{cases}
+0, & H\leq 0,\\
+\lceil H/D\rceil, & H>0,\ D>0,\\
++\infty, & H>0,\ D\leq 0.
+\end{cases}
+\end{equation}
+
+Since $K$ counts only invocations after the first, JIT first matches or beats PyNative after $1+K$ total invocations when $K$ is finite. In every successful comparison, the first JIT invocation takes longer than the first PyNative invocation.
+
+\noindent\textbf{Configuration selection under a budget.}
+For a positive integer budget $N$, let $\mathcal{C}_w=\{c\in\mathcal{C}\mid w\in\mathcal{W}_c\}$ be the configurations that complete the run for $w$. We select any configuration that minimizes estimated cumulative time, allowing ties.
+\begin{equation}
+\label{eq:choice}
+c_w^{*}(N)\in\operatorname*{arg\,min}_{c\in\mathcal{C}_w}\,
+\widehat{T}_{w,c}(N).
+\end{equation}

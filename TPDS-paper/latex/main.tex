@@ -102,6 +102,7 @@
 }
 
 \usepackage{flushend}
+\IfFileExists{stix.sty}{}{\usepackage{lmodern}}
 \usepackage[scale=.92]{tgheros}
 \setlength{\emergencystretch}{2em}
 \begin{document}
@@ -116,7 +117,7 @@
 \shortauthors{Y Wu et~al.}
 
 % Main title of the paper
-\title [mode = title]{Characterizing the Performance and Applicability of MindSpore JIT on Ascend NPUs}
+\title [mode = title]{MindJITBench: A Multi-Granularity Benchmark for Characterizing MindSpore JIT on Ascend NPUs}
 % Title footnote mark
 % eg: \tnotemark[1]
 %\tnotemark[1]
@@ -210,15 +211,17 @@ Performance characterization \sep MindSpore \sep Just-in-time compilation \sep A
 
 \input{2_background}
 
-\input{3_method}
+\input{3_benchmark_framework}
 
 \input{4_evaluation}
 
-\input{5_discussion}
+\input{5_case_study}
 
-\input{6_related_work}
+\input{6_discussion}
 
-\input{7_conclusion}
+\input{7_related_work}
+
+\input{8_conclusion}
 
 \section*{Acknowledgments}
 This work is supported by the National Key Research and Development Program of China (2024YFB4505603), the National Natural Science Foundation of China (62232015, 62302479, U23B2020), the Beijing Natural Science Foundation (L2607013), and the China Postdoctoral Science Foundation (2023M733566). This work is sponsored by CAAI-MindSpore Open Fund, developed on OpenI Community.
