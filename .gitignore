@@ -27,6 +27,7 @@
 !/experiments/ops/
 !/experiments/subgraph/
 !/experiments/model/
+!/experiments/dynamic/
 !/experiments/data/
 /experiments/model/*.md
 /experiments/model/benchmark_models/torchbench/benchmark

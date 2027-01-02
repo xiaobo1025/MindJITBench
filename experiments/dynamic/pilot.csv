@@ -1,0 +1,17 @@
+run,case,variant,mode,level,strict,precompute,axes,restore_fp32,reverse,status,checks,input_order,actual_dtype,reference_dtype,max_abs,exact_values,calls,steady_ms
+20261229_220433_960779,biogpt,rewrite,ast,O0,0,0,0,0,0,attention_transpose,0,,,,,,0,
+20261229_220845_722916,bart-base,original,bytecode,O0,1,0,0,0,0,logger,0,,,,,,0,
+20261229_220925_765950,biogpt,rewrite,bytecode,O0,1,0,0,0,0,attention_transpose,0,,,,,,0,
+20261229_221034_797152,bart-base,both,bytecode,O0,1,0,0,0,0,dtype_mismatch,1,,float16,float32,0.0,1,0,
+20261229_221132_800534,t5-base,logs,bytecode,O0,1,0,0,0,0,no_locals,0,,,,,,0,
+20261229_221300_462276,bart_guard,rewrite,bytecode,O0,1,0,0,0,0,replay_ok,12,ABCDDCBAABCD,,,0.0,1,40,
+20261229_221338_810716,bart-base,logs,bytecode,O0,1,0,0,0,0,tensor_if,0,,,,,,0,
+20261229_221420_857241,bart-base,guard,bytecode,O0,1,0,0,0,0,logger,0,,,,,,0,
+20261229_221500_861666,rope,rewrite,bytecode,O0,1,0,0,0,0,factor_construction,0,,,,,,0,
+20261229_221643_934174,biogpt,rewrite,ast,O0,1,0,1,0,0,replay_ok,9,ABCCBAABC,,,0.0,1,30,
+20261229_221813_989392,bart_guard,original,trace,O0,0,0,0,0,0,value_mismatch,2,AB,,,inf,0,0,
+20261229_221850_942891,bart_guard,rewrite,trace,O0,0,0,0,0,0,replay_ok,12,ABCDDCBAABCD,,,0.0,1,40,
+20261229_221931_012599,rope,rewrite,bytecode,O0,1,1,0,0,0,PI_internal_error,9,ABCCBAABC,,,0.0,1,30,
+20261229_222017_205851,bart-base,both,bytecode,O0,1,0,0,1,0,replay_ok,2,,float32,float32,0.0,1,100,22.524355
+20261229_222119_113436,biogpt,rewrite,ast,O0,1,0,0,0,0,attention_transpose,0,,,,,,0,
+20261229_222213_377106,bart_guard,original,trace,O0,0,0,0,0,1,value_mismatch,4,DCBA,,,992.0,0,0,

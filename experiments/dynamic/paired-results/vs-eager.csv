@@ -1,0 +1,14 @@
+eager,jit,reference,case,mode,level,variant,steady_ratio,cumulative_100_ratio,extra_first_ms,saving_ms,extra_calls
+00,02,original,bart-base,bytecode,O0,fixed,1.692665,0.555307,18898.589155,20.492286,923
+07,02,fixed,bart-base,bytecode,O0,fixed,1.479864,0.534111,19178.59974,14.196626,1351
+00,03,original,bart-base,bytecode,O1,fixed,1.787748,0.570742,17984.445462,22.065768,816
+07,03,fixed,bart-base,bytecode,O1,fixed,1.562993,0.548956,18264.456047,15.770108,1159
+00,06,original,bart-base,bytecode,O0,guard,1.995001,0.594766,16862.23769,24.975744,676
+08,10,original,guard,trace,O0,fixed,0.05962,0.908612,805.83737,-6.191404,inf
+15,10,fixed,guard,trace,O0,fixed,0.068435,0.900087,927.522149,-6.133365,inf
+08,11,original,guard,trace,O1,fixed,0.061206,0.928802,490.54933,-6.020732,inf
+15,11,fixed,guard,trace,O1,fixed,0.070256,0.920087,612.234109,-5.962693,inf
+16,18,original,biogpt,ast,O0,fixed,0.183252,0.330732,15097.504255,-137.564164,inf
+21,18,fixed,biogpt,ast,O0,fixed,0.218805,0.329244,15521.024637,-131.576109,inf
+16,19,original,biogpt,ast,O1,fixed,0.186781,0.329599,15294.115567,-134.38251,inf
+21,19,fixed,biogpt,ast,O1,fixed,0.223018,0.328116,15717.635949,-128.394455,inf

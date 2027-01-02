@@ -1,0 +1,13 @@
+original,modified,case,mode,level,reverse,variant,original_status,modified_status,first_ratio,steady_ratio,total_ratio
+01,02,bart-base,bytecode,O0,False,fixed,mismatch,ok,,,
+04,03,bart-base,bytecode,O1,False,fixed,mismatch,ok,,,
+01,05,bart-base,bytecode,O0,False,logs,mismatch,mismatch,,,
+01,06,bart-base,bytecode,O0,False,guard,mismatch,ok,,,
+00,07,bart-base,eager,O0,False,fixed,ok,ok,1.01744,1.143798,1.039685
+09,10,guard,trace,O0,False,fixed,mismatch,ok,,,
+12,11,guard,trace,O1,False,fixed,mismatch,ok,,,
+13,14,guard,trace,O0,True,fixed,mismatch,ok,,,
+08,15,guard,eager,O0,False,fixed,ok,ok,1.008504,0.871188,1.009471
+17,18,biogpt,ast,O0,False,fixed,error,ok,,,
+20,19,biogpt,ast,O1,False,fixed,error,ok,,,
+16,21,biogpt,eager,O0,False,fixed,ok,ok,1.041635,0.837516,1.00452
